@@ -483,6 +483,9 @@ limitations under the License.
     <string name="settings_recording_title">Recording</string>
     <string name="settings_weekly_goal_title">Weekly goal</string>
     <string name="settings_weekly_goal_summary">Distance in meters (minimum 1000 m, 0 turns the goal off).</string>
+    <string name="settings_recording_gps_confidence_key" translatable="false">show_gps_confidence</string>
+    <string name="settings_recording_gps_confidence_title">Show GPS confidence</string>
+    <string name="settings_recording_gps_confidence_summary">Add one factual GPS quality line to a saved activity.</string>
     <string name="gps_confidence_good">GPS signal was good for this activity.</string>
     <string name="gps_confidence_weak">GPS signal was weak — distance may be understated.</string>
     <string name="menu_share_weekly">Share weekly summary</string>

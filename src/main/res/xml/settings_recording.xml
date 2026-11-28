@@ -25,6 +25,12 @@
 
     <androidx.preference.SwitchPreferenceCompat
         android:defaultValue="true"
+        android:key="@string/settings_recording_gps_confidence_key"
+        android:summary="@string/settings_recording_gps_confidence_summary"
+        android:title="@string/settings_recording_gps_confidence_title" />
+
+    <androidx.preference.SwitchPreferenceCompat
+        android:defaultValue="true"
         android:key="@string/settings_recording_pause_confirmation_key"
         android:summary="@string/settings_recording_pause_confirmation_summary"
         android:title="@string/settings_recording_pause_confirmation_title" />

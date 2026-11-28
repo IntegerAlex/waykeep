@@ -307,6 +307,11 @@ public class PreferencesUtils {
         return sharedPreferences.getString(getKey(keyId), defaultValue);
     }
 
+    /** True unless the user hid the GPS confidence line on saved activities. */
+    public static boolean shouldShowGpsConfidence() {
+        return getBoolean(R.string.settings_recording_gps_confidence_key, true);
+    }
+
     /** True unless the user opted out of the accidental-pause guard. */
     public static boolean shouldConfirmPause() {
         return getBoolean(R.string.settings_recording_pause_confirmation_key, true);

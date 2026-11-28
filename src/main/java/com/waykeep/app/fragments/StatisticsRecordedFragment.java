@@ -158,6 +158,9 @@ public class StatisticsRecordedFragment extends Fragment {
 
     /** Reads the finished recording journal off the UI thread and adds one calm, factual line. */
     private void updateGpsConfidence() {
+        if (!PreferencesUtils.shouldShowGpsConfidence()) {
+            return;
+        }
         zoneExecutor.execute(() -> {
             DiagnosticsStore store = new DiagnosticsStore(requireContext());
             DiagnosticsStore.SessionFile session = store.sessions().stream()
