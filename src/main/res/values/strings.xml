@@ -517,6 +517,11 @@ limitations under the License.
     <string name="settings_recording_track_name_number_option">Number</string>
     <string name="settings_recording_track_name_title">Default track name</string>
     <string name="settings_recording_idle_timeout_title">Idle threshold</string>
+    <string name="settings_recording_pause_confirmation_key" translatable="false">pause_confirmation</string>
+    <string name="settings_recording_pause_confirmation_title">Confirm pause</string>
+    <string name="settings_recording_pause_confirmation_summary">Ask before pausing so a pocket tap cannot split a recording. Resume stays one tap.</string>
+    <string name="pause_confirmation_title">Pause recording?</string>
+    <string name="pause_confirmation_message">Pausing splits this activity into segments. Keep recording if you only meant to check the map.</string>
     <string name="settings_recording_haptics_key" translatable="false">recording_haptics</string>
     <string name="settings_recording_haptics_title">Recording feedback</string>
     <string name="settings_recording_haptics_summary">Distinct, silent patterns for start, pause and stop. Follows the system touch-feedback setting.</string>

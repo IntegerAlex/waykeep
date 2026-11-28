@@ -28,6 +28,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.Observer;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -50,6 +51,7 @@ import com.waykeep.app.fragments.ChooseActivityTypeDialogFragment;
 import com.waykeep.app.fragments.StatisticsRecordingFragment;
 import com.waykeep.app.sensors.GpsStatusValue;
 import com.waykeep.app.services.HeartRateAlert;
+import com.waykeep.app.services.PauseGuard;
 import com.waykeep.app.services.RecordingData;
 import com.waykeep.app.services.RecordingLiveStatus;
 import com.waykeep.app.services.RecordingStatus;
@@ -220,6 +222,17 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
                 UiHaptics.perform(view, UiHaptics.Action.START);
                 service.resumeCurrentTrack();
                 Toast.makeText(TrackRecordingActivity.this, getString(R.string.track_resumed), Toast.LENGTH_SHORT).show();
+            } else if (PauseGuard.requiresConfirmation(false, PreferencesUtils.shouldConfirmPause())) {
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.pause_confirmation_title)
+                        .setMessage(R.string.pause_confirmation_message)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.action_pause, (dialog, which) -> {
+                            UiHaptics.perform(view, UiHaptics.Action.PAUSE);
+                            service.pauseCurrentTrack();
+                            Toast.makeText(this, R.string.track_paused_hint, Toast.LENGTH_SHORT).show();
+                        })
+                        .show();
             } else {
                 UiHaptics.perform(view, UiHaptics.Action.PAUSE);
                 service.pauseCurrentTrack();

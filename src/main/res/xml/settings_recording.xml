@@ -23,6 +23,12 @@
         android:title="@string/settings_recording_idle_timeout_title"
         app:useSimpleSummaryProvider="true" />
 
+    <androidx.preference.SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/settings_recording_pause_confirmation_key"
+        android:summary="@string/settings_recording_pause_confirmation_summary"
+        android:title="@string/settings_recording_pause_confirmation_title" />
+
     <ListPreference
         android:defaultValue="@string/settings_recording_haptics_default"
         android:entries="@array/haptic_mode_entries"

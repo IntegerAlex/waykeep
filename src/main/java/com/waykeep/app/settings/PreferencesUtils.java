@@ -307,6 +307,11 @@ public class PreferencesUtils {
         return sharedPreferences.getString(getKey(keyId), defaultValue);
     }
 
+    /** True unless the user opted out of the accidental-pause guard. */
+    public static boolean shouldConfirmPause() {
+        return getBoolean(R.string.settings_recording_pause_confirmation_key, true);
+    }
+
     /** Recording feedback mode; falls back to distinct patterns for an unrecognised stored value. */
     public static HapticPattern.Mode getHapticMode() {
         String value = getString(R.string.settings_recording_haptics_key,
