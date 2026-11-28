@@ -15,13 +15,21 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.File;
 import java.io.OutputStream;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import com.waykeep.app.R;
 import com.waykeep.app.data.ContentProviderUtils;
+import com.waykeep.app.data.TrackListIterator;
+import com.waykeep.app.data.insights.InsightSummary;
+import com.waykeep.app.data.models.DistanceFormatter;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.databinding.ActivityShareTrackImageBinding;
+import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.util.RouteSampler;
 
 /**
@@ -32,6 +40,7 @@ import com.waykeep.app.util.RouteSampler;
 public class ShareTrackImageActivity extends AppCompatActivity {
 
     public static final String EXTRA_TRACK_ID = "track_id";
+    public static final String EXTRA_WEEKLY_SUMMARY = "weekly_summary";
 
     private static final int IMAGE_WIDTH_PX = 1080;
     private static final int HEIGHT_4_5_PX = 1350;
@@ -51,9 +60,11 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     private Track track;
     private RouteSampler.Route route;
     private Bitmap previewBitmap;
-    private Aspect aspect = Aspect.PORTRAIT_4_5;
+    private Aspect aspect = defaultAspect();
     private TrackShareImageGenerator.Style style = TrackShareImageGenerator.Style.STATS_CARD;
     private TrackShareImageGenerator.Background background = TrackShareImageGenerator.Background.DARK;
+    private boolean weeklySummary;
+    private List<TrackShareImageGenerator.StatCard> weeklyCards = List.of();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,8 +74,9 @@ public class ShareTrackImageActivity extends AppCompatActivity {
 
         executor = Executors.newSingleThreadExecutor();
 
+        weeklySummary = getIntent().getBooleanExtra(EXTRA_WEEKLY_SUMMARY, false);
         trackId = getIntent().getParcelableExtra(EXTRA_TRACK_ID);
-        if (trackId == null) {
+        if (!weeklySummary && trackId == null) {
             finish();
             return;
         }
@@ -114,6 +126,11 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         renderPreview();
     }
 
+    /** Instagram Stories are the overwhelmingly dominant destination for run photos. */
+    static Aspect defaultAspect() {
+        return Aspect.STORY_9_16;
+    }
+
     static int heightFor(Aspect aspect) {
         return switch (aspect) {
             case SQUARE_1_1 -> HEIGHT_1_1_PX;
@@ -143,6 +160,10 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     }
 
     private void loadTrackAsync() {
+        if (weeklySummary) {
+            loadWeeklyAsync();
+            return;
+        }
         viewBinding.shareImageProgress.setVisibility(View.VISIBLE);
         executor.execute(() -> {
             ContentProviderUtils contentProviderUtils = new ContentProviderUtils(this);
@@ -167,8 +188,45 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         });
     }
 
+    private void loadWeeklyAsync() {
+        viewBinding.shareImageProgress.setVisibility(View.VISIBLE);
+        executor.execute(() -> {
+            ContentProviderUtils contentProviderUtils = new ContentProviderUtils(this);
+            List<TrackListIterator.Item> tracks = new ArrayList<>();
+            try (TrackListIterator iterator = contentProviderUtils.searchTracks(null)) {
+                while (iterator.hasNext()) {
+                    tracks.add(iterator.next());
+                }
+            }
+            InsightSummary summary = InsightSummary.compute(tracks, Instant.now(), ZoneId.systemDefault(),
+                    PreferencesUtils.getWeeklyGoalDistance());
+            DistanceFormatter formatter = DistanceFormatter.Builder()
+                    .setUnit(PreferencesUtils.getUnitSystem())
+                    .setDecimalPlaces(1)
+                    .build(this);
+            List<TrackShareImageGenerator.StatCard> cards = new ArrayList<>();
+            cards.add(new TrackShareImageGenerator.StatCard(
+                    formatter.formatDistance(summary.sevenDayDistance()), getString(R.string.stats_distance)));
+            if (summary.hasGoal()) {
+                cards.add(new TrackShareImageGenerator.StatCard(
+                        formatter.formatDistance(summary.weeklyGoal()), getString(R.string.share_weekly_goal)));
+            }
+            cards.add(new TrackShareImageGenerator.StatCard(
+                    Integer.toString(summary.weeklyStreak().consecutiveWeeks()),
+                    getString(R.string.share_weekly_streak)));
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                weeklyCards = cards;
+                viewBinding.shareImageProgress.setVisibility(View.GONE);
+                renderPreview();
+            });
+        });
+    }
+
     private void renderPreview() {
-        if (track == null || route == null) {
+        if (!weeklySummary && (track == null || route == null)) {
             return;
         }
         viewBinding.shareImageProgress.setVisibility(View.VISIBLE);
@@ -178,7 +236,11 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         executor.execute(() -> {
             Bitmap rendered;
             try {
-                rendered = TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
+                rendered = weeklySummary
+                        ? TrackShareImageGenerator.renderStats(this, getString(R.string.share_weekly_title),
+                        getString(R.string.share_weekly_subtitle), weeklyCards, selectedBackground,
+                        IMAGE_WIDTH_PX, heightFor(selectedAspect))
+                        : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect));
             } catch (RuntimeException e) {
                 runOnUiThread(() -> {
@@ -213,7 +275,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
      * The receiver owns the bitmap (must recycle); it is recycled here if dead.
      */
     private void renderForExport(BitmapCallback callback) {
-        if (track == null || route == null) {
+        if (!weeklySummary && (track == null || route == null)) {
             return;
         }
         viewBinding.shareImageProgress.setVisibility(View.VISIBLE);
@@ -223,7 +285,11 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         executor.execute(() -> {
             Bitmap bitmap;
             try {
-                bitmap = TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
+                bitmap = weeklySummary
+                        ? TrackShareImageGenerator.renderStats(this, getString(R.string.share_weekly_title),
+                        getString(R.string.share_weekly_subtitle), weeklyCards, selectedBackground,
+                        IMAGE_WIDTH_PX, heightFor(selectedAspect))
+                        : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect));
             } catch (RuntimeException e) {
                 reportShareError();
@@ -242,7 +308,8 @@ public class ShareTrackImageActivity extends AppCompatActivity {
 
     private void shareImage() {
         renderForExport(bitmap -> {
-            File file = ShareImageStore.save(this, bitmap, "share-track-" + trackId.id());
+            File file = ShareImageStore.save(this, bitmap,
+                    weeklySummary ? "share-weekly" : "share-track-" + trackId.id());
             bitmap.recycle();
             if (file == null) {
                 reportShareError();
@@ -254,7 +321,8 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_image_subject))
-                    .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_image_body_track, track.name()));
+                    .putExtra(Intent.EXTRA_TEXT, weeklySummary ? getString(R.string.share_weekly_body)
+                            : getString(R.string.share_image_body_track, track.name()));
             startActivity(Intent.createChooser(intent, null));
         });
     }
@@ -278,7 +346,8 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     }
 
     private boolean saveToGallery(Bitmap bitmap) {
-        String name = "opentracks-" + trackId.id() + "-" + System.currentTimeMillis() + ".png";
+        String name = weeklySummary ? "waykeep-weekly-" + System.currentTimeMillis() + ".png"
+                : "opentracks-" + trackId.id() + "-" + System.currentTimeMillis() + ".png";
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ContentValues values = new ContentValues();
             values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
@@ -294,7 +363,8 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 return false;
             }
         }
-        File file = ShareImageStore.save(this, bitmap, "share-track-" + trackId.id());
+        File file = ShareImageStore.save(this, bitmap,
+                weeklySummary ? "share-weekly" : "share-track-" + trackId.id());
         if (file == null) {
             return false;
         }

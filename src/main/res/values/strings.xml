@@ -483,6 +483,12 @@ limitations under the License.
     <string name="settings_recording_title">Recording</string>
     <string name="settings_weekly_goal_title">Weekly goal</string>
     <string name="settings_weekly_goal_summary">Distance in meters (minimum 1000 m, 0 turns the goal off).</string>
+    <string name="menu_share_weekly">Share weekly summary</string>
+    <string name="share_weekly_title">Last 7 days · all activities</string>
+    <string name="share_weekly_subtitle">Activity distance · rolling seven days</string>
+    <string name="share_weekly_goal">Distance goal</string>
+    <string name="share_weekly_streak">Active weeks in a row</string>
+    <string name="share_weekly_body">My last seven days of activity.</string>
     <string name="settings_theme_switch_restart">Theme changes may require a manual restart.</string>
     <string name="settings_ui_dynamic_colors_title">Dynamic Colors</string>
     <string name="settings_ui_dynamic_colors_summary">Use user-defined Dynamic Colors (Android 12+ only; requires a manual restart)</string>

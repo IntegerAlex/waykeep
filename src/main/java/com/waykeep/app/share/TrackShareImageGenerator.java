@@ -99,7 +99,7 @@ public class TrackShareImageGenerator {
                 context.getString(R.string.speed_with_unit, paceParts.first, paceParts.second),
                 context.getString(reportSpeed ? R.string.stats_speed : R.string.stats_pace)));
 
-        if (stats.altitudeGainLoss() != null) {
+        if (ShareStatsPolicy.includeElevation() && stats.altitudeGainLoss() != null) {
             Pair<String, String> altitudeParts = StringUtils.getAltitudeParts(
                     context, (float) stats.altitudeGainLoss().gain_m(), unitSystem);
             cards.add(new StatCard(
@@ -107,7 +107,7 @@ public class TrackShareImageGenerator {
                     context.getString(R.string.share_image_stat_elevation_gain)));
         }
 
-        if (stats.avgHeartRate() != null) {
+        if (ShareStatsPolicy.includeHeartRate() && stats.avgHeartRate() != null) {
             cards.add(new StatCard(
                     context.getString(R.string.sensor_state_heart_rate_value, Math.round(stats.avgHeartRate().getBPM())),
                     context.getString(R.string.sensor_state_heart_rate_avg)));

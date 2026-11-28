@@ -12,4 +12,9 @@ public class ShareTrackImageActivityAspectTest {
         assertEquals(1080, ShareTrackImageActivity.heightFor(ShareTrackImageActivity.Aspect.SQUARE_1_1));
         assertEquals(1920, ShareTrackImageActivity.heightFor(ShareTrackImageActivity.Aspect.STORY_9_16));
     }
+
+    @Test
+    public void defaultAspectIsTheInstagramStorySize() {
+        assertEquals(ShareTrackImageActivity.Aspect.STORY_9_16, ShareTrackImageActivity.defaultAspect());
+    }
 }
