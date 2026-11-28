@@ -483,6 +483,8 @@ limitations under the License.
     <string name="settings_recording_title">Recording</string>
     <string name="settings_weekly_goal_title">Weekly goal</string>
     <string name="settings_weekly_goal_summary">Distance in meters (minimum 1000 m, 0 turns the goal off).</string>
+    <string name="gps_confidence_good">GPS signal was good for this activity.</string>
+    <string name="gps_confidence_weak">GPS signal was weak — distance may be understated.</string>
     <string name="menu_share_weekly">Share weekly summary</string>
     <string name="share_weekly_title">Last 7 days · all activities</string>
     <string name="share_weekly_subtitle">Activity distance · rolling seven days</string>
