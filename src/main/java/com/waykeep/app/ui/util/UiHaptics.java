@@ -53,7 +53,7 @@ public final class UiHaptics {
 
     public static void perform(@NonNull View view, @NonNull Action action) {
         HapticPattern.Mode mode = PreferencesUtils.getHapticMode();
-        if (mode == HapticPattern.Mode.OFF) {
+        if (mode == HapticPattern.Mode.OFF && action != Action.TAP) {
             return;
         }
         if (mode == HapticPattern.Mode.DISTINCT && action != Action.TAP

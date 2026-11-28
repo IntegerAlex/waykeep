@@ -228,8 +228,12 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
                         .setMessage(R.string.pause_confirmation_message)
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.action_pause, (dialog, which) -> {
+                            var current = trackRecordingServiceConnection.getTrackRecordingService();
+                            if (current == null || current.isPaused()) {
+                                return;
+                            }
                             UiHaptics.perform(view, UiHaptics.Action.PAUSE);
-                            service.pauseCurrentTrack();
+                            current.pauseCurrentTrack();
                             Toast.makeText(this, R.string.track_paused_hint, Toast.LENGTH_SHORT).show();
                         })
                         .show();

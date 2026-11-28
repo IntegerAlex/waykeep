@@ -12,7 +12,9 @@ import org.junit.Test;
 public class GpsConfidenceTest {
 
     private static final String ACCEPTED = "{\"event\":\"gps_fix\",\"data\":{\"decision\":\"accepted\"}}";
-    private static final String REJECTED = "{\"event\":\"gps_fix\",\"data\":{\"decision\":\"rejected\"}}";
+    // These are the exact values GpsHandler.java:117 writes into the journal.
+    private static final String REJECTED = "{\"event\":\"gps_fix\",\"data\":{\"decision\":\"poor_accuracy\"}}";
+    private static final String INVALID = "{\"event\":\"gps_fix\",\"data\":{\"decision\":\"invalid_location\"}}";
 
     @Test
     public void noFixesIsWeak() {
@@ -35,6 +37,13 @@ public class GpsConfidenceTest {
     @Test
     public void repeatedRejectedFixesAreWeak() {
         assertTrue(GpsConfidence.analyze(List.of(ACCEPTED, REJECTED, REJECTED, REJECTED)).weak());
+    }
+
+    @Test
+    public void invalidLocationsCountAsRejectedFixes() {
+        GpsConfidence.Result result = GpsConfidence.analyze(List.of(ACCEPTED, INVALID, INVALID, INVALID));
+        assertEquals(3, result.rejected());
+        assertTrue(result.weak());
     }
 
     @Test

@@ -102,6 +102,10 @@ public class StatisticsRecordedFragment extends Fragment {
             preferenceReportSpeed = PreferencesUtils.isReportSpeed(track);
         }
 
+        if (PreferencesUtils.isKey(R.string.settings_recording_gps_confidence_key, key) && isResumed()) {
+            updateGpsConfidence();
+        }
+
         if (key != null && updateUInecessary && isResumed()) {
             getActivity().runOnUiThread(() -> {
                 if (isResumed()) {
@@ -159,6 +163,10 @@ public class StatisticsRecordedFragment extends Fragment {
     /** Reads the finished recording journal off the UI thread and adds one calm, factual line. */
     private void updateGpsConfidence() {
         if (!PreferencesUtils.shouldShowGpsConfidence()) {
+            if (viewBinding != null) {
+                viewBinding.statsGpsConfidence.setText(null);
+                viewBinding.statsGpsConfidence.setVisibility(View.GONE);
+            }
             return;
         }
         zoneExecutor.execute(() -> {

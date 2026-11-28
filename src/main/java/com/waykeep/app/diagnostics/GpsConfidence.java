@@ -1,6 +1,8 @@
 package com.waykeep.app.diagnostics;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Summarises GPS fix decisions from a finished recording journal.
@@ -11,6 +13,9 @@ import java.util.List;
 public final class GpsConfidence {
 
     private static final int REJECTED_FIX_TOLERANCE = 2;
+    // GpsHandler writes accepted, poor_accuracy and invalid_location. Anything that is not
+    // accepted is a fix the activity did not record, so it counts against confidence.
+    private static final Pattern DECISION = Pattern.compile("\"decision\":\"([^\"]+)\"");
 
     private GpsConfidence() {
     }
@@ -25,9 +30,13 @@ public final class GpsConfidence {
             if (line == null || !line.contains("\"event\":\"gps_fix\"")) {
                 continue;
             }
-            if (line.contains("\"decision\":\"accepted\"")) {
+            Matcher decision = DECISION.matcher(line);
+            if (!decision.find()) {
+                continue;
+            }
+            if ("accepted".equals(decision.group(1))) {
                 accepted++;
-            } else if (line.contains("\"decision\":\"rejected\"")) {
+            } else {
                 rejected++;
             }
         }

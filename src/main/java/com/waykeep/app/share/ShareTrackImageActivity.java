@@ -191,37 +191,32 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     private void loadWeeklyAsync() {
         viewBinding.shareImageProgress.setVisibility(View.VISIBLE);
         executor.execute(() -> {
-            ContentProviderUtils contentProviderUtils = new ContentProviderUtils(this);
-            List<TrackListIterator.Item> tracks = new ArrayList<>();
-            try (TrackListIterator iterator = contentProviderUtils.searchTracks(null)) {
-                while (iterator.hasNext()) {
-                    tracks.add(iterator.next());
+            try {
+                ContentProviderUtils contentProviderUtils = new ContentProviderUtils(this);
+                List<TrackListIterator.Item> tracks = new ArrayList<>();
+                try (TrackListIterator iterator = contentProviderUtils.searchTracks(null)) {
+                    while (iterator.hasNext()) {
+                        tracks.add(iterator.next());
+                    }
                 }
+                InsightSummary summary = InsightSummary.compute(tracks, Instant.now(), ZoneId.systemDefault(),
+                        PreferencesUtils.getWeeklyGoalDistance());
+                DistanceFormatter formatter = DistanceFormatter.Builder()
+                        .setUnit(PreferencesUtils.getUnitSystem())
+                        .setDecimalPlaces(1)
+                        .build(this);
+                List<TrackShareImageGenerator.StatCard> cards = WeeklyShareStats.build(this, summary, formatter);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    weeklyCards = cards;
+                    viewBinding.shareImageProgress.setVisibility(View.GONE);
+                    renderPreview();
+                });
+            } catch (RuntimeException e) {
+                reportShareError();
             }
-            InsightSummary summary = InsightSummary.compute(tracks, Instant.now(), ZoneId.systemDefault(),
-                    PreferencesUtils.getWeeklyGoalDistance());
-            DistanceFormatter formatter = DistanceFormatter.Builder()
-                    .setUnit(PreferencesUtils.getUnitSystem())
-                    .setDecimalPlaces(1)
-                    .build(this);
-            List<TrackShareImageGenerator.StatCard> cards = new ArrayList<>();
-            cards.add(new TrackShareImageGenerator.StatCard(
-                    formatter.formatDistance(summary.sevenDayDistance()), getString(R.string.stats_distance)));
-            if (summary.hasGoal()) {
-                cards.add(new TrackShareImageGenerator.StatCard(
-                        formatter.formatDistance(summary.weeklyGoal()), getString(R.string.share_weekly_goal)));
-            }
-            cards.add(new TrackShareImageGenerator.StatCard(
-                    Integer.toString(summary.weeklyStreak().consecutiveWeeks()),
-                    getString(R.string.share_weekly_streak)));
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                weeklyCards = cards;
-                viewBinding.shareImageProgress.setVisibility(View.GONE);
-                renderPreview();
-            });
         });
     }
 
