@@ -83,7 +83,10 @@ public class GoalWidgetProvider extends AppWidgetProvider {
                 .setDecimalPlaces(1)
                 .build(context);
 
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_goal);
+        float fontScale = context.getResources().getConfiguration().fontScale;
+        int layout = WidgetLayoutPolicy.usesCompact(fontScale)
+                ? R.layout.widget_goal_compact : R.layout.widget_goal;
+        RemoteViews views = new RemoteViews(context.getPackageName(), layout);
         views.setTextViewText(R.id.widget_goal_distance, formatter.formatDistance(summary.goalProgressDistance()));
 
         int streakWeeks = summary.weeklyStreak().consecutiveWeeks();
