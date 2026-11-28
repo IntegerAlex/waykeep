@@ -55,6 +55,7 @@ import com.waykeep.app.ui.customRecordingLayout.DataField;
 import com.waykeep.app.ui.customRecordingLayout.RecordingLayout;
 import com.waykeep.app.ui.customRecordingLayout.RecordingLayoutIO;
 import com.waykeep.app.ui.trackmap.RouteColor;
+import com.waykeep.app.ui.util.HapticPattern;
 
 /**
  * Utilities to access preferences stored in {@link SharedPreferences}.
@@ -304,6 +305,17 @@ public class PreferencesUtils {
 
     public static String getString(int keyId, String defaultValue) {
         return sharedPreferences.getString(getKey(keyId), defaultValue);
+    }
+
+    /** Recording feedback mode; falls back to distinct patterns for an unrecognised stored value. */
+    public static HapticPattern.Mode getHapticMode() {
+        String value = getString(R.string.settings_recording_haptics_key,
+                resources.getString(R.string.settings_recording_haptics_default));
+        try {
+            return HapticPattern.Mode.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            return HapticPattern.Mode.DISTINCT;
+        }
     }
 
     @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)

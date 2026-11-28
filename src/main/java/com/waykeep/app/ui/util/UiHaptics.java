@@ -1,10 +1,16 @@
 package com.waykeep.app.ui.util;
 
+import android.content.Context;
 import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+
+import com.waykeep.app.settings.PreferencesUtils;
 
 /**
  * Click-time haptics that follow the system touch-feedback setting.
@@ -46,6 +52,15 @@ public final class UiHaptics {
     }
 
     public static void perform(@NonNull View view, @NonNull Action action) {
+        HapticPattern.Mode mode = PreferencesUtils.getHapticMode();
+        if (mode == HapticPattern.Mode.OFF) {
+            return;
+        }
+        if (mode == HapticPattern.Mode.DISTINCT && action != Action.TAP
+                && systemHapticsEnabled(view) && vibratePattern(view, action)) {
+            customFeedbackPlayed = true;
+            return;
+        }
         int constant = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
                 ? semanticFeedback(action)
                 : HapticFeedbackConstants.VIRTUAL_KEY;
@@ -53,5 +68,19 @@ public final class UiHaptics {
         if (action != Action.TAP) {
             customFeedbackPlayed = true;
         }
+    }
+
+    private static boolean systemHapticsEnabled(@NonNull View view) {
+        return Settings.System.getInt(view.getContext().getContentResolver(),
+                Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 1;
+    }
+
+    private static boolean vibratePattern(@NonNull View view, @NonNull Action action) {
+        Vibrator vibrator = (Vibrator) view.getContext().getSystemService(Context.VIBRATOR_SERVICE);
+        if (vibrator == null || !vibrator.hasVibrator()) {
+            return false;
+        }
+        vibrator.vibrate(VibrationEffect.createWaveform(HapticPattern.forAction(action), -1));
+        return true;
     }
 }

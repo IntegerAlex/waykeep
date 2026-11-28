@@ -517,6 +517,23 @@ limitations under the License.
     <string name="settings_recording_track_name_number_option">Number</string>
     <string name="settings_recording_track_name_title">Default track name</string>
     <string name="settings_recording_idle_timeout_title">Idle threshold</string>
+    <string name="settings_recording_haptics_key" translatable="false">recording_haptics</string>
+    <string name="settings_recording_haptics_title">Recording feedback</string>
+    <string name="settings_recording_haptics_summary">Distinct, silent patterns for start, pause and stop. Follows the system touch-feedback setting.</string>
+    <string name="settings_recording_haptics_default" translatable="false">DISTINCT</string>
+    <string name="haptic_mode_off">Off</string>
+    <string name="haptic_mode_subtle">Subtle (system default)</string>
+    <string name="haptic_mode_distinct">Distinct patterns</string>
+    <string-array name="haptic_mode_entries">
+        <item>@string/haptic_mode_off</item>
+        <item>@string/haptic_mode_subtle</item>
+        <item>@string/haptic_mode_distinct</item>
+    </string-array>
+    <string-array name="haptic_mode_values" translatable="false">
+        <item>OFF</item>
+        <item>SUBTLE</item>
+        <item>DISTINCT</item>
+    </string-array>
     <string name="settings_locale_title">Language</string>
     <string name="settings_locale_system_default">System default</string>
     <string name="settings_night_mode_title">UI Theme</string>

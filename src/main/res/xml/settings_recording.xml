@@ -23,4 +23,13 @@
         android:title="@string/settings_recording_idle_timeout_title"
         app:useSimpleSummaryProvider="true" />
 
+    <ListPreference
+        android:defaultValue="@string/settings_recording_haptics_default"
+        android:entries="@array/haptic_mode_entries"
+        android:entryValues="@array/haptic_mode_values"
+        android:key="@string/settings_recording_haptics_key"
+        android:summary="@string/settings_recording_haptics_summary"
+        android:title="@string/settings_recording_haptics_title"
+        app:useSimpleSummaryProvider="true" />
+
 </PreferenceScreen>
