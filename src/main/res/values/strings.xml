@@ -926,7 +926,6 @@ limitations under the License.
     <string name="share_image_body">I think you might be interested in this image.</string>
     <string name="share_image_body_track">I think you might be interested in this activity (%1$s).</string>
     <string name="share_image_body_generic">Here is an activity I recorded with Waykeep.</string>
-    <string name="share_image_include_title">Include activity title</string>
     <string name="share_image_title">Share image</string>
     <string name="share_file_title">Share file (KMZ/GPX)</string>
     <string name="share_image_preview">Share image preview</string>
