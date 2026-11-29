@@ -64,6 +64,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     private TrackShareImageGenerator.Style style = TrackShareImageGenerator.Style.STATS_CARD;
     private TrackShareImageGenerator.Background background = TrackShareImageGenerator.Background.DARK;
     private boolean weeklySummary;
+    private boolean includeTitle;
     private List<TrackShareImageGenerator.StatCard> weeklyCards = List.of();
 
     @Override
@@ -93,6 +94,14 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         viewBinding.shareImageShareButton.setOnClickListener(v -> shareImage());
         viewBinding.shareImageDownloadButton.setOnClickListener(v -> downloadImage());
         background = TrackShareImageGenerator.loadBackground(this);
+        includeTitle = TrackShareImageGenerator.loadIncludeTitle(this);
+        viewBinding.shareImageIncludeTitle.setVisibility(weeklySummary ? View.GONE : View.VISIBLE);
+        viewBinding.shareImageIncludeTitle.setChecked(includeTitle);
+        viewBinding.shareImageIncludeTitle.setOnCheckedChangeListener((button, checked) -> {
+            includeTitle = checked;
+            TrackShareImageGenerator.saveIncludeTitle(this, checked);
+            renderPreview();
+        });
         syncToggleGroups();
         updateDimensions();
 
@@ -236,7 +245,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                         getString(R.string.share_weekly_subtitle), weeklyCards, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect))
                         : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
-                        IMAGE_WIDTH_PX, heightFor(selectedAspect));
+                        includeTitle, IMAGE_WIDTH_PX, heightFor(selectedAspect));
             } catch (RuntimeException e) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
@@ -285,7 +294,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                         getString(R.string.share_weekly_subtitle), weeklyCards, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect))
                         : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
-                        IMAGE_WIDTH_PX, heightFor(selectedAspect));
+                        includeTitle, IMAGE_WIDTH_PX, heightFor(selectedAspect));
             } catch (RuntimeException e) {
                 reportShareError();
                 return;
@@ -317,7 +326,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_image_subject))
                     .putExtra(Intent.EXTRA_TEXT, weeklySummary ? getString(R.string.share_weekly_body)
-                            : getString(R.string.share_image_body_track, track.name()));
+                            : getString(R.string.share_image_body_generic));
             startActivity(Intent.createChooser(intent, null));
         });
     }
