@@ -1,14 +1,20 @@
 package com.waykeep.app.share;
 
 /**
- * Share card header: no private activity name, only the date and its activity type.
- * The activity type stays on the same line as the date, as it was before share cards existed.
+ * Share card header.
+ *
+ * <p>The optional title is the user's private activity name. The date line always keeps the
+ * activity type beside the date — it does not change when the title is switched off.</p>
  */
 public final class ShareHeader {
 
-    public static final String CARD_TITLE = "";
+    public static final boolean DEFAULT_INCLUDE_TITLE = false;
 
     private ShareHeader() {
+    }
+
+    public static String title(String trackName, boolean includeTitle) {
+        return includeTitle ? trackName : "";
     }
 
     public static String subtitle(String date, String activityType) {

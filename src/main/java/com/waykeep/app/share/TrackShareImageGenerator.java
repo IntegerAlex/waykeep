@@ -59,6 +59,7 @@ public class TrackShareImageGenerator {
 
     private static final String PREFS = "share_image_options";
     private static final String PREF_BACKGROUND = "background";
+    private static final String PREF_INCLUDE_TITLE = "include_title";
 
     public static Background loadBackground(@NonNull Context context) {
         try {
@@ -72,6 +73,16 @@ public class TrackShareImageGenerator {
     public static void saveBackground(@NonNull Context context, @NonNull Background background) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(PREF_BACKGROUND, background.name()).apply();
+    }
+
+    public static boolean loadIncludeTitle(@NonNull Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(PREF_INCLUDE_TITLE, ShareHeader.DEFAULT_INCLUDE_TITLE);
+    }
+
+    public static void saveIncludeTitle(@NonNull Context context, boolean includeTitle) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(PREF_INCLUDE_TITLE, includeTitle).apply();
     }
 
     public static List<StatCard> buildStats(@NonNull Context context, @NonNull Track track) {
@@ -121,11 +132,12 @@ public class TrackShareImageGenerator {
      */
     public static Bitmap render(@NonNull Context context, @NonNull Track track,
                                @NonNull RouteSampler.Route route, @NonNull Style style,
-                               @NonNull Background background, int widthPx, int heightPx) {
+                               @NonNull Background background, boolean includeTitle,
+                               int widthPx, int heightPx) {
         String subtitle = ShareHeader.subtitle(StringUtils.formatDateTimeWithOffset(track.startTime()),
                 track.activityTypeLocalized());
         List<StatCard> cards = style == Style.STATS_CARD ? buildStats(context, track) : List.of();
-        return renderCard(context, ShareHeader.CARD_TITLE, subtitle, route.points(), cards,
+        return renderCard(context, ShareHeader.title(track.name(), includeTitle), subtitle, route.points(), cards,
                 style == Style.ROUTE_ONLY, background,
                 background == Background.MAP_TINT ? MapTileFetcher.attribution() : null,
                 widthPx, heightPx);
