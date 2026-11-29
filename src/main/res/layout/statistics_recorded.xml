@@ -238,6 +238,15 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/stats_gps_confidence"
+                style="@style/TextAppearance.OpenTracks.ReadableMetadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                tools:text="GPS signal was weak — distance may be understated." />
         </LinearLayout>
 
         <View

@@ -43,6 +43,8 @@ import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.models.TrackBuilder;
 import com.waykeep.app.data.models.TrackPoint;
 import com.waykeep.app.databinding.StatisticsRecordedBinding;
+import com.waykeep.app.diagnostics.DiagnosticsStore;
+import com.waykeep.app.diagnostics.GpsConfidence;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.settings.UnitSystem;
 import com.waykeep.app.data.statistics.SensorStatistics;
@@ -100,6 +102,10 @@ public class StatisticsRecordedFragment extends Fragment {
             preferenceReportSpeed = PreferencesUtils.isReportSpeed(track);
         }
 
+        if (PreferencesUtils.isKey(R.string.settings_recording_gps_confidence_key, key) && isResumed()) {
+            updateGpsConfidence();
+        }
+
         if (key != null && updateUInecessary && isResumed()) {
             getActivity().runOnUiThread(() -> {
                 if (isResumed()) {
@@ -151,6 +157,45 @@ public class StatisticsRecordedFragment extends Fragment {
         PreferencesUtils.registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
 
         loadStatistics();
+        updateGpsConfidence();
+    }
+
+    /** Reads the finished recording journal off the UI thread and adds one calm, factual line. */
+    private void updateGpsConfidence() {
+        if (!PreferencesUtils.shouldShowGpsConfidence()) {
+            if (viewBinding != null) {
+                viewBinding.statsGpsConfidence.setText(null);
+                viewBinding.statsGpsConfidence.setVisibility(View.GONE);
+            }
+            return;
+        }
+        zoneExecutor.execute(() -> {
+            DiagnosticsStore store = new DiagnosticsStore(requireContext());
+            DiagnosticsStore.SessionFile session = store.sessions().stream()
+                    .filter(candidate -> candidate.cleanEnd() && trackId.equals(candidate.trackId()))
+                    .findFirst()
+                    .orElse(null);
+            if (session == null) {
+                return;
+            }
+            GpsConfidence.Result result;
+            try {
+                result = GpsConfidence.analyze(java.nio.file.Files.readAllLines(
+                        session.file().toPath(), java.nio.charset.StandardCharsets.UTF_8));
+            } catch (Exception e) {
+                Log.w(TAG, "Could not read GPS confidence for this activity.", e);
+                return;
+            }
+            String text = getString(result.weak() ? R.string.gps_confidence_weak : R.string.gps_confidence_good);
+            if (isResumed() && viewBinding != null) {
+                requireActivity().runOnUiThread(() -> {
+                    if (isResumed() && viewBinding != null) {
+                        viewBinding.statsGpsConfidence.setText(text);
+                        viewBinding.statsGpsConfidence.setVisibility(View.VISIBLE);
+                    }
+                });
+            }
+        });
     }
 
     @Override

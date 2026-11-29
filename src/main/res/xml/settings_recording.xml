@@ -23,4 +23,25 @@
         android:title="@string/settings_recording_idle_timeout_title"
         app:useSimpleSummaryProvider="true" />
 
+    <androidx.preference.SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/settings_recording_gps_confidence_key"
+        android:summary="@string/settings_recording_gps_confidence_summary"
+        android:title="@string/settings_recording_gps_confidence_title" />
+
+    <androidx.preference.SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/settings_recording_pause_confirmation_key"
+        android:summary="@string/settings_recording_pause_confirmation_summary"
+        android:title="@string/settings_recording_pause_confirmation_title" />
+
+    <ListPreference
+        android:defaultValue="@string/settings_recording_haptics_default"
+        android:entries="@array/haptic_mode_entries"
+        android:entryValues="@array/haptic_mode_values"
+        android:key="@string/settings_recording_haptics_key"
+        android:summary="@string/settings_recording_haptics_summary"
+        android:title="@string/settings_recording_haptics_title"
+        app:useSimpleSummaryProvider="true" />
+
 </PreferenceScreen>

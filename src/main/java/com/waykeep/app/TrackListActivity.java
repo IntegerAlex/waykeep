@@ -99,6 +99,7 @@ import com.waykeep.app.services.TrackRecordingServiceConnection;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.settings.SettingsActivity;
 import com.waykeep.app.settings.UnitSystem;
+import com.waykeep.app.share.ShareTrackImageActivity;
 import com.waykeep.app.share.ShareUtils;
 import com.waykeep.app.ui.TrackListAdapter;
 import com.waykeep.app.ui.aggregatedStatistics.AggregatedStatisticsActivity;
@@ -565,6 +566,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
         if (item.getItemId() == R.id.track_list_monthly_recap) {
             startActivity(IntentUtils.newIntent(this, MonthlyRecapActivity.class));
+            return true;
+        }
+
+        if (item.getItemId() == R.id.track_list_share_weekly) {
+            Intent intent = IntentUtils.newIntent(this, ShareTrackImageActivity.class)
+                    .putExtra(ShareTrackImageActivity.EXTRA_WEEKLY_SUMMARY, true);
+            startActivity(intent);
             return true;
         }
 

@@ -50,8 +50,7 @@ public class ChartValueSeriesTest {
                 R.string.description_altitude_imperial,
                 R.color.chart_altitude_fill,
                 R.color.chart_altitude_border,
-                15,
-                18) {
+                15) {
             @Override
             Double extractDataFromChartPoint(@NonNull ChartPoint chartPoint) {
                 return chartPoint.altitude();
