@@ -31,6 +31,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.Editable;
@@ -95,6 +98,7 @@ import com.waykeep.app.sensors.GpsStatusValue;
 import com.waykeep.app.services.MissingPermissionException;
 import com.waykeep.app.services.RecordingStatus;
 import com.waykeep.app.services.StartButtonPolicy;
+import com.waykeep.app.ui.AcquisitionProgress;
 import com.waykeep.app.services.TrackRecordingService;
 import com.waykeep.app.services.TrackRecordingServiceConnection;
 import com.waykeep.app.settings.PreferencesUtils;
@@ -148,6 +152,10 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private UnitSystem unitSystem = UnitSystem.defaultUnitSystem();
 
     private GpsStatusValue gpsStatusValue = TrackRecordingService.STATUS_GPS_DEFAULT;
+    private long gpsAcquisitionStartElapsedMs = -1;
+    private boolean acquisitionTickerRunning;
+    private final Handler acquisitionHandler = new Handler(Looper.getMainLooper());
+    private final Runnable acquisitionTicker = this::tickAcquisition;
     private RecordingStatus recordingStatus = TrackRecordingService.STATUS_DEFAULT;
 
     // Callback when an item is selected in the contextual action mode
@@ -453,6 +461,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             latestRouteLoader.evictAll();
         }
         searchHandler.removeCallbacksAndMessages(null);
+        acquisitionHandler.removeCallbacksAndMessages(null);
         viewBinding = null;
         recordingStatusConnection = null;
         adapter = null;
@@ -972,6 +981,41 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         } else if (buttonState == StartButtonPolicy.State.GPS_OFF) {
             viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_gps_off));
         }
+
+        viewBinding.trackListGpsProgress.setVisibility(waiting ? View.VISIBLE : View.GONE);
+        if (waiting) {
+            if (gpsAcquisitionStartElapsedMs < 0) {
+                gpsAcquisitionStartElapsedMs = SystemClock.elapsedRealtime();
+            }
+            updateAcquisitionLabel();
+            if (!acquisitionTickerRunning) {
+                acquisitionTickerRunning = true;
+                acquisitionHandler.post(acquisitionTicker);
+            }
+        } else {
+            gpsAcquisitionStartElapsedMs = -1;
+            acquisitionTickerRunning = false;
+            acquisitionHandler.removeCallbacks(acquisitionTicker);
+        }
+    }
+
+    private void tickAcquisition() {
+        if (StartButtonPolicy.forState(recordingStatus.isRecording(), recordingStatus.isPaused(), gpsStatusValue)
+                == StartButtonPolicy.State.WAITING_FOR_GPS) {
+            updateAcquisitionLabel();
+            acquisitionHandler.postDelayed(acquisitionTicker, 500);
+        } else {
+            acquisitionTickerRunning = false;
+        }
+    }
+
+    private void updateAcquisitionLabel() {
+        if (viewBinding == null) {
+            return;
+        }
+        long elapsed = gpsAcquisitionStartElapsedMs < 0
+                ? 0 : SystemClock.elapsedRealtime() - gpsAcquisitionStartElapsedMs;
+        viewBinding.trackListFabAction.setText(AcquisitionProgress.label(elapsed));
     }
 
     private void onRecordingStatusChanged(RecordingStatus status) {
