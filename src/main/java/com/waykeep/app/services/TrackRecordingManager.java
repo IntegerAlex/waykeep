@@ -27,6 +27,7 @@ import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.ActivityType;
 import com.waykeep.app.data.models.Distance;
 import com.waykeep.app.data.models.Position;
+import com.waykeep.app.data.models.Speed;
 import com.waykeep.app.data.models.Statistics;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.models.TrackBuilder;
@@ -63,9 +64,11 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
     // The first GPS fix proves the provisional start wrong only beyond this distance: closer than
     // this it may still be the real departure point of someone moving while the chip was cold.
     private static final Distance PROVISIONAL_START_DISCARD_BEYOND = Distance.of(50_000);
-    // No tracked sport covers a coordinate hop above ~30 m/s (108 km/h). A faster hop is a bad
-    // fix, not movement: it must never be added to the distance of an activity.
-    private static final double MAX_PLAUSIBLE_HOP_SPEED_MPS = 30.0;
+    // A coordinate step may outrun the chip's own speed reading by a small margin, never by
+    // more than this. The margin covers sampling jitter at a fix accuracy of a few metres.
+    private static final double HOP_SPEED_ALLOWANCE_MPS = 5.0;
+    // When the chip reports no speed, allow up to a fast ride before calling a hop impossible.
+    private static final double NO_SPEED_HOP_MAX_MPS = 15.0;
 
     private final Runnable ON_IDLE = this::onIdle;
 
@@ -261,7 +264,8 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
      * instead of inflating the activity.
      */
     @VisibleForTesting
-    static boolean isImplausibleHop(@NonNull Distance distance, @NonNull Duration elapsed) {
+    static boolean isImplausibleHop(@NonNull Distance distance, @NonNull Duration elapsed,
+                                    @Nullable Speed reportedSpeed) {
         if (distance.toM() <= 0) {
             return false;
         }
@@ -269,7 +273,10 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
             return true;
         }
         double impliedSpeedMps = distance.toM() * 1000.0 / elapsed.toMillis();
-        return impliedSpeedMps > MAX_PLAUSIBLE_HOP_SPEED_MPS;
+        double maxMps = reportedSpeed == null
+                ? NO_SPEED_HOP_MAX_MPS
+                : reportedSpeed.toMPS() + HOP_SPEED_ALLOWANCE_MPS;
+        return impliedSpeedMps > maxMps;
     }
 
     /**
@@ -523,7 +530,8 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
                 && lastStoredTrackPointWithLocation != null
                 && lastStoredTrackPointWithLocation.position().hasLocation()
                 && isImplausibleHop(distanceToLastStoredTrackPoint,
-                Duration.between(lastStoredTrackPointWithLocation.getTime(), trackPoint.getTime()))) {
+                Duration.between(lastStoredTrackPointWithLocation.getTime(), trackPoint.getTime()),
+                trackPoint.position().speed())) {
             trackPoint = trackPoint.with(TrackPoint.Type.SEGMENT_START_AUTOMATIC);
             logTrackpoint("trackpoint_decision", trackPoint, "implausible_speed_segment_start");
             insertTrackPoint(trackPoint, true);

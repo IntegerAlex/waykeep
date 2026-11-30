@@ -80,6 +80,31 @@ def distance(pts):
     return sum(d(a, b) for a, b in zip(pts, pts[1:]))
 
 
+def load_speeds(path):
+    """Reported speeds for the stored fixes; the first value belongs to the empty start row."""
+    with zipfile.ZipFile(path) as z:
+        kml = z.read("doc.kml").decode("utf-8")
+    match = re.search(r'<SimpleArrayData name="speed">(.*?)</SimpleArrayData>', kml, re.S)
+    values = [float(v) if v else 0.0 for v in re.findall(r'<value>([^<]*)</value>', match.group(1), re.S)] if match else []
+    return values[1:]
+
+
+def credible_distance(pts, speeds):
+    """Distance with steps that outrun the chip's own speed reading treated as bad fixes."""
+    total = 0.0
+    drops = 0
+    for i in range(1, len(pts)):
+        seconds = (pts[i][0] - pts[i - 1][0]).total_seconds()
+        step = d(pts[i - 1], pts[i])
+        speed = speeds[i] if i < len(speeds) else 0.0
+        implied = step / seconds if seconds > 0 else float("inf")
+        if implied > speed + 5.0:
+            drops += 1
+            continue
+        total += step
+    return total, drops
+
+
 def count_laps(pts):
     """Each lap crosses the mean latitude and longitude twice."""
     mlat = sum(p[1] for p in pts) / len(pts)
@@ -112,6 +137,8 @@ def main(path):
               f"(dropped {pts[first][3]:.0f} m-accuracy start, hop {total - distance(clean):.1f} m)")
     print(f"laps             {laps:.1f}")
     print(f"mean lap         {total / laps:.1f} m stored | {distance(clean) / laps:.1f} m clean")
+    credible, dropped = credible_distance(pts, load_speeds(path))
+    print(f"distance credible {credible:.1f} m  ({dropped} implausible steps removed)")
     print(f"mean speed       {total / secs:.2f} m/s ({total / secs * 3.6:.2f} km/h)")
 
 
