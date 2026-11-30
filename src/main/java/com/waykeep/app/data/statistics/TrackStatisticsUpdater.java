@@ -17,6 +17,7 @@
 package com.waykeep.app.data.statistics;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.VisibleForTesting;
 
 import java.time.Duration;
 import java.util.List;
@@ -98,8 +99,18 @@ public class TrackStatisticsUpdater {
         return currentSegment.getStatistics();
     }
 
+    /**
+     * Both manual and automatic segment starts end a distance chain. An automatic break is made
+     * when a hop is noise or impossible; counting that hop would turn a bad fix into movement.
+     */
+    @VisibleForTesting
+    static boolean breaksDistanceChain(@NonNull TrackPoint.Type type) {
+        return type == TrackPoint.Type.SEGMENT_START_MANUAL
+                || type == TrackPoint.Type.SEGMENT_START_AUTOMATIC;
+    }
+
     public void addTrackPoint(TrackPoint trackPoint) {
-        if (trackPoint.isSegmentManualStart()) {
+        if (breaksDistanceChain(trackPoint.type())) {
             reset(trackPoint);
         }
         if (currentSegment == null) {

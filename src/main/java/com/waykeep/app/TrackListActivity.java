@@ -94,6 +94,7 @@ import com.waykeep.app.publicapi.DataProvider;
 import com.waykeep.app.sensors.GpsStatusValue;
 import com.waykeep.app.services.MissingPermissionException;
 import com.waykeep.app.services.RecordingStatus;
+import com.waykeep.app.services.StartButtonPolicy;
 import com.waykeep.app.services.TrackRecordingService;
 import com.waykeep.app.services.TrackRecordingServiceConnection;
 import com.waykeep.app.settings.PreferencesUtils;
@@ -261,6 +262,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                     // which the button would otherwise sit unchanged on the off icon.
                     gpsStatusValue = GpsStatusValue.GPS_ENABLED;
                     updateGpsMenuItem(true, recordingStatus.isRecording());
+                    setFloatButton();
                     startSensorsOrRecording((service, connection) -> service.tryStartSensors());
                 }
             }
@@ -300,6 +302,17 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.image_stop, (dialog, which) -> stopRecordingFromFeed())
                         .show();
+                return;
+            }
+
+            StartButtonPolicy.State buttonState = StartButtonPolicy.forState(
+                    recordingStatus.isRecording(), recordingStatus.isPaused(), gpsStatusValue);
+            if (buttonState == StartButtonPolicy.State.WAITING_FOR_GPS) {
+                Toast.makeText(this, R.string.start_waiting_for_gps, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (buttonState == StartButtonPolicy.State.GPS_OFF) {
+                Toast.makeText(this, R.string.start_gps_off, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -921,6 +934,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     public void onGpsStatusChanged(GpsStatusValue newStatus) {
         gpsStatusValue = newStatus;
         updateGpsMenuItem(newStatus.isGpsStarted(), recordingStatus.isRecording());
+        setFloatButton();
     }
 
     private void setFloatButton() {
@@ -943,11 +957,21 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         viewBinding.trackListFabAction.setIconResource(icon);
         viewBinding.trackListFabAction.setText(text);
         viewBinding.trackListFabAction.setContentDescription(getString(description));
-        boolean recording = recordingStatus.isRecording();
-        viewBinding.trackListFabAction.setBackgroundTintList(ContextCompat.getColorStateList(this, recording ? R.color.opentracks : R.color.red_dark));
-        // White on dark red, black on cyan: both states stay above the 4.5:1 floor.
-        viewBinding.trackListFabAction.setIconTint(ColorStateList.valueOf(recording ? Color.BLACK : Color.WHITE));
-        viewBinding.trackListFabAction.setTextColor(recording ? Color.BLACK : Color.WHITE);
+        StartButtonPolicy.State buttonState = StartButtonPolicy.forState(
+                recordingStatus.isRecording(), recordingStatus.isPaused(), gpsStatusValue);
+        boolean recording = buttonState == StartButtonPolicy.State.RECORDING
+                || buttonState == StartButtonPolicy.State.PAUSED;
+        boolean waiting = buttonState == StartButtonPolicy.State.WAITING_FOR_GPS;
+        int background = waiting ? R.color.light_gray : recording ? R.color.opentracks : R.color.red_dark;
+        int foreground = waiting || recording ? Color.BLACK : Color.WHITE;
+        viewBinding.trackListFabAction.setBackgroundTintList(ContextCompat.getColorStateList(this, background));
+        viewBinding.trackListFabAction.setIconTint(ColorStateList.valueOf(foreground));
+        viewBinding.trackListFabAction.setTextColor(foreground);
+        if (waiting) {
+            viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_waiting_for_gps));
+        } else if (buttonState == StartButtonPolicy.State.GPS_OFF) {
+            viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_gps_off));
+        }
     }
 
     private void onRecordingStatusChanged(RecordingStatus status) {

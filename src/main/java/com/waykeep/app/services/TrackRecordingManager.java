@@ -63,6 +63,9 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
     // The first GPS fix proves the provisional start wrong only beyond this distance: closer than
     // this it may still be the real departure point of someone moving while the chip was cold.
     private static final Distance PROVISIONAL_START_DISCARD_BEYOND = Distance.of(50_000);
+    // No tracked sport covers a coordinate hop above ~30 m/s (108 km/h). A faster hop is a bad
+    // fix, not movement: it must never be added to the distance of an activity.
+    private static final double MAX_PLAUSIBLE_HOP_SPEED_MPS = 30.0;
 
     private final Runnable ON_IDLE = this::onIdle;
 
@@ -250,6 +253,23 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
     @VisibleForTesting
     static boolean provisionalStartHopIsNoise(boolean lastStoredIsProvisional, @Nullable Distance provisionalAccuracy, @NonNull Distance distance) {
         return lastStoredIsProvisional && provisionalAccuracy != null && distance.lessThan(provisionalAccuracy);
+    }
+
+    /**
+     * A coordinate jump that cannot have been covered in the elapsed time is a bad fix. This is
+     * the last line of defence for distance integrity: a bogus fix must become a segment break
+     * instead of inflating the activity.
+     */
+    @VisibleForTesting
+    static boolean isImplausibleHop(@NonNull Distance distance, @NonNull Duration elapsed) {
+        if (distance.toM() <= 0) {
+            return false;
+        }
+        if (elapsed.isZero() || elapsed.isNegative()) {
+            return true;
+        }
+        double impliedSpeedMps = distance.toM() * 1000.0 / elapsed.toMillis();
+        return impliedSpeedMps > MAX_PLAUSIBLE_HOP_SPEED_MPS;
     }
 
     /**
@@ -497,6 +517,19 @@ public class TrackRecordingManager implements SharedPreferences.OnSharedPreferen
 
         if (discardProvisionalStart(lastStoredIsProvisionalStart, distanceToLastStoredTrackPoint)) {
             discardProvisionalStartPoint(distanceToLastStoredTrackPoint);
+        }
+
+        if (trackPoint.position().hasLocation()
+                && lastStoredTrackPointWithLocation != null
+                && lastStoredTrackPointWithLocation.position().hasLocation()
+                && isImplausibleHop(distanceToLastStoredTrackPoint,
+                Duration.between(lastStoredTrackPointWithLocation.getTime(), trackPoint.getTime()))) {
+            trackPoint = trackPoint.with(TrackPoint.Type.SEGMENT_START_AUTOMATIC);
+            logTrackpoint("trackpoint_decision", trackPoint, "implausible_speed_segment_start");
+            insertTrackPoint(trackPoint, true);
+
+            scheduleNewIdleTimeout();
+            return true;
         }
 
         if (provisionalStartHopIsNoise(lastStoredIsProvisionalStart, provisionalStartAccuracy(), distanceToLastStoredTrackPoint)) {
