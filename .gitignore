@@ -87,3 +87,6 @@ Gemfile.lock
 tools/.build/
 # Spec scaffolding
 node_modules/
+
+# Isolated SDD worktrees
+.worktrees/
