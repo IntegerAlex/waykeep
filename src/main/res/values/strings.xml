@@ -229,6 +229,7 @@ limitations under the License.
     <string name="export_with_photos">with photos</string>
     <string name="export_without_photos">without photos</string>
     <string name="export_error_post_workout">Post-workout export failed, please check the export directory.</string>
+    <string name="export_unsigned_warning">Exported without verification — this device could not sign the file.</string>
     <string name="export_cannot_write_to_dir">Cannot write to export directory.</string>
     <string name="export_dir_not_writable">" (not writable!)"</string>
     <string name="export_progress_message">Exporting to %1$s…</string>

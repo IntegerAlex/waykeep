@@ -5,8 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,6 +26,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.waykeep.app.R;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.io.file.TrackFileFormat;
@@ -94,6 +98,7 @@ public class ExportUtils {
                 }
                 throw new RuntimeException("Unable to export track");
             }
+            showUnsignedWarning(context, trackExporter);
         } catch (FileNotFoundException e) {
             throw new RuntimeException("Unable to open exportDocumentFile " + exportDocumentFileUri, e);
         } catch (IOException e) {
@@ -127,10 +132,19 @@ public class ExportUtils {
                 }
                 throw new RuntimeException("Unable to export track");
             }
+            showUnsignedWarning(context, trackExporter);
         } catch (FileNotFoundException e) {
             throw new RuntimeException("Unable to open exportDocumentFile " + exportDocumentFileUri, e);
         } catch (IOException e) {
             throw new RuntimeException("Unable to close exportDocumentFile output stream", e);
+        }
+    }
+
+    /** This utility runs on a worker thread, so the warning must be posted to the UI thread. */
+    private static void showUnsignedWarning(Context context, TrackExporter exporter) {
+        if (exporter instanceof KMZTrackExporter kmzExporter && kmzExporter.lastSigningWarning() != null) {
+            new Handler(Looper.getMainLooper()).post(() ->
+                    Toast.makeText(context, R.string.export_unsigned_warning, Toast.LENGTH_LONG).show());
         }
     }
 
