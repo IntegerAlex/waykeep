@@ -172,6 +172,8 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     // Real org.json for JVM tests; android.jar only ships non-functional stubs of it.
     testImplementation 'org.json:json:20240303'
+    // XmlPullParser implementation for pure-JVM integrity tests; on-device this comes from Android.
+    testImplementation 'net.sf.kxml:kxml2:2.3.0'
 
     androidTestUtil 'androidx.test:orchestrator:1.6.1'
 }
