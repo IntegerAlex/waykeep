@@ -264,6 +264,11 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
             } else {
                 if (gpsStatusValue.isGpsStarted()) {
+                    // The service teardown is asynchronous; repaint now instead of waiting for a
+                    // fresh LiveData emission on the next bind (which only happened on resume).
+                    gpsStatusValue = GpsStatusValue.GPS_NONE;
+                    updateGpsMenuItem(false, recordingStatus.isRecording());
+                    setFloatButton();
                     recordingStatusConnection.stopService(this);
                 } else {
                     // Optimistic feedback: the service start + first fix take seconds, during
