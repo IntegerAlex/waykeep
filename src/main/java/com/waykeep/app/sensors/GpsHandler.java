@@ -7,6 +7,8 @@ import android.os.Handler;
 import android.os.SystemClock;
 import android.util.Log;
 
+import java.time.Duration;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -40,6 +42,10 @@ public class GpsHandler extends SensorHandler<Location, Position> {
     /** Satellite callbacks arrive at ~1 Hz; only changes are logged, and not more often than this. */
     @VisibleForTesting
     public static final long GNSS_STATUS_MIN_INTERVAL_MS = 5_000;
+
+    /** A GNSS cache from before location was enabled must never be stamped as a fresh fix. */
+    @VisibleForTesting
+    static final Duration STALE_FIX_MAX_AGE = Duration.ofSeconds(10);
 
     @Nullable
     private GnssStatusCompat.Callback gnssStatusCallback;
@@ -104,8 +110,26 @@ public class GpsHandler extends SensorHandler<Location, Position> {
         gpsStatusManager.onGpsDisabled();
     }
 
+    /** True when the fix is older than a current position can be, or dated in the future. */
+    @VisibleForTesting
+    static boolean isStaleFix(long fixElapsedRealtimeNanos, long nowElapsedRealtimeNanos) {
+        if (fixElapsedRealtimeNanos == 0) {
+            return false;
+        }
+        long ageNanos = nowElapsedRealtimeNanos - fixElapsedRealtimeNanos;
+        return ageNanos < 0 || ageNanos > STALE_FIX_MAX_AGE.toNanos();
+    }
+
     @Override
     public void onDataReceived(Location location) {
+        if (isStaleFix(location.getElapsedRealtimeNanos(), SystemClock.elapsedRealtimeNanos())) {
+            Position stale = Position.of(location, trackPointCreator.getNow());
+            trackPointCreator.sendRawGpsFix(stale, location.getProvider(), location.getTime(),
+                    location.getElapsedRealtimeNanos(), thresholdHorizontalAccuracy, "stale_fix",
+                    LocationCompat.isMock(location));
+            Log.d(TAG, "Ignore stale GPS fix");
+            return;
+        }
         hasFix = true;
         // Send each update to the status; please note that this TrackPoint is not stored.
         Position position = Position.of(location, trackPointCreator.getNow());
