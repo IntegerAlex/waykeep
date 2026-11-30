@@ -117,6 +117,38 @@ public class TrackIntegrityTest {
         assertEquals("suspicious", p.verdict());
     }
 
+    @Test public void activityTypePaceCeilingIsEnforced() {
+        // ~0.00072 deg latitude in 10 s ~= 80 m / 10 s = 8 m/s, above the 6 m/s running ceiling.
+        String kml = kmlWithPoints("2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:00:10Z,22.00072,78.0", "running");
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
+        assertEquals("suspicious", p.verdict());
+        assertTrue(hasReasonContaining(p, "implausible pace"));
+    }
+
+    @Test public void walkingPaceIsClean() {
+        // ~0.00018 deg latitude in 10 s ~= 20 m / 10 s = 2 m/s, below the walking ceiling.
+        String kml = kmlWithPoints("2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:00:10Z,22.00018,78.0", "walking");
+        assertEquals("clean", TrackIntegrity.analyseKml(kml.getBytes(UTF_8)).verdict());
+    }
+
+    @Test public void gxPrefixedTrackIsParsed() {
+        String kml = "<kml xmlns=\"http://www.opengis.net/kml/2.3\" xmlns:gx=\"http://www.google.com/kml/ext/2.2\">"
+                + "<Document><Placemark><name>track</name><gx:MultiTrack><gx:Track>"
+                + "<when>2026-01-01T08:00:00Z</when><gx:coord>78.0 22.0 0</gx:coord>"
+                + "<when>2026-01-01T08:01:00Z</when><gx:coord>78.0001 22.0001 0</gx:coord>"
+                + "</gx:Track></gx:MultiTrack></Placemark></Document></kml>";
+        assertEquals("clean", TrackIntegrity.analyseKml(kml.getBytes(UTF_8)).verdict());
+    }
+
+    private static boolean hasReasonContaining(Plausibility p, String fragment) {
+        for (String reason : p.reasons()) {
+            if (reason.contains(fragment)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static byte[] fixtureKmz() throws IOException {
         return kmzWithEntry("doc.kml");
     }
@@ -137,8 +169,15 @@ public class TrackIntegrityTest {
     }
 
     private static String kmlWithPoints(String spec) {
+        return kmlWithPoints(spec, null);
+    }
+
+    private static String kmlWithPoints(String spec, String activityType) {
         StringBuilder b = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
         b.append("<kml xmlns=\"http://www.opengis.net/kml/2.3\"><Document><Placemark><name>track</name>");
+        if (activityType != null) {
+            b.append("<Data name=\"activityType\"><value>").append(activityType).append("</value></Data>");
+        }
         b.append("<MultiTrack><Track>");
         for (String point : spec.split(";")) {
             String[] parts = point.split(",");
