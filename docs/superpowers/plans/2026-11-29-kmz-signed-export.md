@@ -39,7 +39,7 @@
 
 **Interfaces:**
 - Produces: `record Plausibility(String verdict, List<String> reasons)` in its own file, consumed by every later task.
-- Produces: `final class KMZManifest` with `record Manifest(byte[] bytes, int entryCount, long totalBytes)`, `static Manifest fromKmz(byte[] kmzBytes, TrackIntegrity.Plausibility plausibility) throws IOException`, and `static Manifest parse(byte[] manifestBytes) throws IOException`. `Manifest.bytes` is the exact UTF-8 JSON that gets signed.
+- Produces: `final class KMZManifest` with nested `record Manifest(byte[] bytes, int entryCount, long totalBytes)`, `static Manifest fromKmz(byte[] kmzBytes, Plausibility plausibility) throws IOException`, and `static Manifest parse(byte[] manifestBytes) throws IOException`. `Manifest.bytes` is the exact UTF-8 JSON that gets signed.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -69,6 +69,8 @@ private static Plausibility p(String verdict) { return new Plausibility(verdict,
   assertTrue(flagged.contains("\"verdict\":\"suspicious\""));
 }
 ```
+
+Test helpers used in all task snippets (`fixtureKmz()`, `fixtureKmzWithChangedKml()`, `fixtureKmzPlusExtraEntry()`, `FakeBackend`, `kmlWithPoints(...)`, `kmzWithEntry(...)`, `exportWith(...)`, `exportWithThrowingBackend()`, `exportWithCorruptedStagingOnce()`, `zipContains(...)`, `readEntry(...)`, `originalKml()`) are local to their test class. `FakeBackend` returns a fixed `TrackSigner.Signed`, so JVM tests never touch Android Keystore.
 
 - [ ] **Step 2: Run the tests**
 
@@ -136,7 +138,7 @@ Use `ZipInputStream`; read every entry to EOF so CRC is enforced; hash with `Mes
 
 **Interfaces:**
 - Consumes: `KMZManifest.Manifest` from Task 1.
-- Produces: `interface SigningBackend { Signed sign(byte[] manifestBytes) throws SigningException; }`, `record Signed(String signatureBase64, String publicKeyBase64, List<String> certificateChainBase64, boolean hardwareBacked, String attestedAt)`, `class TrackSigner`, constructor `TrackSigner(SigningBackend backend)`, `String attest(Manifest manifest, String appVersion) throws SigningException` returning the exact UTF-8 `attestation.json` bytes as a String. Also `TrackSigner.android(Context)` factory using the real Keystore backend.
+- Produces: nested `public interface SigningBackend { Signed sign(byte[] manifestBytes) throws SigningException; }`, nested `public static class SigningException extends Exception`, nested `public record Signed(String signatureBase64, String publicKeyBase64, List<String> certificateChainBase64, boolean hardwareBacked, String attestedAt)`, `class TrackSigner`, constructor `TrackSigner(SigningBackend backend)`, `String attest(Manifest manifest, String appVersion) throws SigningException` returning the exact UTF-8 `attestation.json` bytes as a String (including `appVersion`, `hardwareBacked`, `attestedAt`, and no plausibility). Also `TrackSigner.android(Context)` factory using the real Keystore backend.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -148,16 +150,18 @@ Use `ZipInputStream`; read every entry to EOF so CRC is enforced; hash with `Mes
   assertTrue(json.contains("\"hardwareBacked\":true"));
   assertFalse(json.contains("plausibility")); // it lives in the manifest, not here
 }
-@Test(expected = SigningException.class)
+@Test(expected = TrackSigner.SigningException.class)
 public void backendFailureThrowsSigningException() throws Exception {
-  new TrackSigner(bytes -> { throw new SigningException("no key"); }).attest(m, "v1.2.0");
+  Manifest m = KMZManifest.fromKmz(fixtureKmz(), new Plausibility("clean", List.of()));
+  new TrackSigner(bytes -> { throw new TrackSigner.SigningException("no key"); })
+      .attest(m, "v1.2.0");
 }
 ```
 
 - [ ] **Step 2: Run tests** — Expected: FAIL.
 - [ ] **Step 3: Implement `TrackSigner`**
 
-Generate a per-export P-256 key with `KeyGenParameterSpec.Builder(alias, PURPOSE_SIGN)`, `setDigests(DIGEST_SHA256)`, `setSignatureAlgorithm(SIGNATURE_ALGORITHM_ECDSA_P256_WITH_SHA256)`, `setAttestationChallenge(hash(manifest.bytes))`. Require `KeyInfo.isInsideSecureHardware()`; otherwise throw `SigningException`. Sign `manifest.bytes`, export the cert chain, delete the alias after success. Backend is injected so JVM tests never touch Android Keystore.
+Generate a per-export P-256 key with `KeyGenParameterSpec.Builder(alias, PURPOSE_SIGN)`, `setDigests(DIGEST_SHA256)`, `setSignatureAlgorithm(SIGNATURE_ALGORITHM_ECDSA_P256_WITH_SHA256)`, `setAttestationChallenge(MessageDigest.getInstance("SHA-256").digest(manifest.bytes))`. Require `KeyInfo.isInsideSecureHardware()`; otherwise throw `SigningException`. Sign `manifest.bytes`, export the cert chain, delete the alias after success. Backend is injected so JVM tests never touch Android Keystore.
 
 - [ ] **Step 4: Re-run tests and compile check** — Expected: PASS.
 - [ ] **Step 5: Commit** — `git commit -m "feat: hardware-backed KMZ signature with manifest-bound attestation"`.
@@ -194,16 +198,21 @@ Generate a per-export P-256 key with `KeyGenParameterSpec.Builder(alias, PURPOSE
   byte[] out = exportWithThrowingBackend();
   assertTrue(zipContains(out, "doc.kml"));
 }
+@Test public void manifestMismatchRetriesThenFallsBack() throws Exception {
+  byte[] out = exportWithCorruptedStagingOnce();
+  assertTrue(zipContains(out, "doc.kml"));
+  assertNotNull(exporter.lastSigningWarning());
+}
 ```
 
 - [ ] **Step 2: Run tests** — Expected: FAIL.
 - [ ] **Step 3: Implement two-phase export**
 
-Write normal entries to a `FileOutputStream` in app-private `cacheDir`, close it, read bytes, run `checkArchive`, build manifest with `analyseKml` verdict, call signer, append the two files via a second `ZipOutputStream` copy, then copy finished bytes to the caller's `OutputStream` and `flush()`. Catch `Exception` around signing only; on any failure rebuild from the unsigned staged archive and set `lastSigningWarning` to a string resource. After writing the signed copy, reopen it and compare every entry hash with its own manifest; on mismatch retry once from the same staging file, then fall back to unsigned. Where a caller supplies a file path, write to a temp file and rename atomically; where it supplies an `OutputStream`, flush and do not claim atomicity. Existing callers keep working unchanged.
+Write normal entries to a `FileOutputStream` in app-private `cacheDir`, close it, read bytes, run `checkArchive`, build the manifest with `TrackIntegrity.analyseKml` as its plausibility, call the signer, append the two files via a second `ZipOutputStream` copy into a **final staging file**, then copy those finished bytes to the caller's `OutputStream` and `flush()`. Catch `Exception` around signing only; on any failure rebuild from the unsigned staged archive and set `lastSigningWarning` to a string resource. Before the final copy, reopen the final staging file and verify: every hash in `files` matches, and the entry set equals `files` plus exactly `waykeep/manifest.json` and `waykeep/attestation.json`. On mismatch retry once with a fresh final staging file, then fall back to unsigned. Do not retry after copying has begun. Preserve the existing caller threading; never move this work to the main thread. Where a caller supplies a file path, write to a temp file and rename atomically; where it supplies an `OutputStream`, flush and do not claim atomicity. Existing callers keep working unchanged.
 
 - [ ] **Step 4: Add the warning string and display**
 
-Add `export_unsigned_warning` = "Exported without verification — this device could not sign the file." In `ExportUtils`, after a successful KMZ export, if `lastSigningWarning() != null`, show it through the existing Toast/snackbar helper used in that file. Do not block the user's share flow.
+Add `export_unsigned_warning` = "Exported without verification — this device could not sign the file." In both `ExportUtils.exportTrack(...)` overloads, after a successful KMZ export, if `lastSigningWarning() != null`, post a `Toast.makeText(context, R.string.export_unsigned_warning, Toast.LENGTH_LONG)` from `new Handler(Looper.getMainLooper())` — the utility runs off the main thread. Do not block the user's share flow.
 
 - [ ] **Step 5: Run tests, compile check, and full unit suite**
 
@@ -214,7 +223,7 @@ Expected: PASS, including all pre-existing tests.
 
 ---
 
-### Task 5: Device verification of the release facts
+### Task 5: Build and release-facts verification
 
 **Files:** none (verification task)
 

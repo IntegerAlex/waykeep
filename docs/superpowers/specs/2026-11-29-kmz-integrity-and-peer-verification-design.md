@@ -44,7 +44,7 @@ This is **integrity and origin evidence, not proof of a run**. A phone carried i
 Keep `doc.kml`, `images/` and `memories.json` byte-for-byte as today. Add exactly two entries when signing succeeds:
 
 - `waykeep/manifest.json` — UTF-8, deterministic key order. Contains `formatVersion` (integer, starts at 1), `entryCount`, `totalBytes`, a `files` array sorted by name, and a `plausibility` object (`verdict` plus `reasons`). Each file item is `{ "name": String, "size": number, "sha256": lowercase hex }`. It covers every archive entry **except the two `waykeep/` files themselves**. The `plausibility` object lives here — not in `attestation.json` — so the signature covers it and a peer can trust that the verdict was not edited after export. The app signs the exact UTF-8 bytes of this JSON.
-- `waykeep/attestation.json` — UTF-8 JSON containing `formatVersion`, `signature` (base64, ECDSA SHA-256 over the manifest bytes), `publicKey` (base64 DER SubjectPublicKeyInfo), `certificateChain` (array of base64 DER X.509 certs), `appVersion`, `attestedAt` (device-reported ISO-8601 time, explicitly labeled as device time), `hardwareBacked` (boolean), and `plausibility` (an object with `verdict` and `reasons`).
+- `waykeep/attestation.json` — UTF-8 JSON containing `formatVersion`, `signature` (base64, ECDSA SHA-256 over the manifest bytes), `publicKey` (base64 DER SubjectPublicKeyInfo), `certificateChain` (array of base64 DER X.509 certs), `appVersion`, `attestedAt` (device-reported ISO-8601 time, explicitly labeled as device time), and `hardwareBacked` (boolean). It deliberately contains **no plausibility data** — that lives in the signed manifest.
 
 A verifier must treat unknown `formatVersion` as "unverified, newer format" rather than guessing. Unsigned exports contain neither file.
 
@@ -56,7 +56,7 @@ A verifier must treat unknown `formatVersion` as "unverified, newer format" rath
 - `io.file.integrity.KMZManifest` — builds and parses the canonical manifest; SHA-256 via `MessageDigest`.
 - `io.file.integrity.TrackSigner` — Keystore key creation, attestation challenge, signing, cert chain extraction.
 - `io.file.integrity.TrackIntegrity` — bounded ZIP/KML checks and plausibility verdict; reused by signer and optional self-check.
-- `io.file.integrity.ExportResult` — small result type: `Signed`, `Unsigned(reason)`, `Failed`.
+- Signing status is exposed as `KMZTrackExporter.lastSigningWarning()`; no separate result class is needed.
 
 All are plain Java in `src/main/java`; no new dependency, no SQLite on the main thread.
 
@@ -67,7 +67,7 @@ All are plain Java in `src/main/java`; no new dependency, no SQLite on the main 
 3. Generate a **new per-export P-256 key pair** in Android Keystore with purpose `SIGN`, digest SHA-256, signature algorithm `SHA256withECDSA`, and `setAttestationChallenge(SHA-256(manifestBytes))`. Check `KeyInfo.isInsideSecureHardware()`; require it for a "verified" export.
 4. Sign the manifest bytes with that key, read the certificate chain, then delete the key alias after the archive is successfully finalized so the keystore does not grow.
 5. Append `waykeep/manifest.json` and `waykeep/attestation.json` to the staged archive, then copy the finished bytes to the caller's `OutputStream`.
-6. Reopen the final archive and verify its manifest against itself. On mismatch, retry once with a fresh staging file; on second failure, export unsigned.
+6. Before copying anything to the caller's stream, reopen the finalized staging archive and verify every manifest hash against it. The entry set must equal the manifest's `files` list **plus exactly the two `waykeep/` files**, which the manifest deliberately excludes. On mismatch, retry once with a fresh staging file; on second failure, export unsigned. Once the final copy has started, do not retry — a partial `OutputStream` cannot be rewound.
 7. `flush()` the target stream; where the caller uses a file path, use temp-file + atomic rename. Where the caller supplies an `OutputStream`, flush and never claim atomicity we cannot provide.
 
 ### Failure policy — export must never break
@@ -84,7 +84,7 @@ Bounded parsing and resource limits apply to both app and verifier: archive size
 
 A new route `/verify` on the Waykeep website, in the website's own git repository. A small Rust crate compiled to WASM (`wasm-bindgen`) provides the verifier core: `zip` + `quick-xml` for parsing and `sha2` + `p256` + `x509-parser` for crypto and chain parsing. It is bundled lazily — loaded only when a KMZ is dropped — so the homepage does not pay for it.
 
-Checks, in order: archive limits and entry names; recompute every SHA-256 and compare with the manifest; entry set equality; ECDSA signature over the exact manifest bytes; X.509 chain to a bundled Google hardware attestation root; attestation challenge equals the manifest hash; `attestationApplicationId` signing-certificate digest equals the official Waykeep Play signing certificate fingerprint; security level; then display the signed plausibility verdict.
+Checks, in order: archive limits and entry names; recompute every SHA-256 and compare with the manifest; entry set equality; ECDSA signature over the exact manifest bytes; X.509 chain to a bundled Google hardware attestation root; attestation challenge equals the manifest hash; `attestationApplicationId` signing-certificate digest equals one of the accepted Waykeep release signing-certificate fingerprints (no Play listing); security level; then display the signed plausibility verdict. The verifier's entry-set check must expect the manifest's `files` array **plus exactly `waykeep/manifest.json` and `waykeep/attestation.json`** — those two are excluded from the manifest by design, not extra files.
 
 Trust anchors and the official signing certificate fingerprint are constants in the website release facts, kept beside the existing APK SHA-256 and signer fingerprint. Waykeep has **no Google Play listing**: distribution is a signed APK from GitHub releases, so the pinned identity is the existing release signing certificate SHA-256 already published in `website/src/lib/site.ts`, not a Play App Signing key. Maintain a small list of accepted fingerprints so key rotation can be added without changing the format. Debug, nightly and irreproducible builds signed with another key produce "Unknown signer"; no Play release is part of this work.
 

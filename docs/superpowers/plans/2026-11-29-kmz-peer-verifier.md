@@ -22,7 +22,7 @@
 
 ## Review Focus
 
-- A KMZ with no `waykeep/` entries must report `unverified`, not an error — Task 2 test `legacyKmzIsUnverified`.
+- A KMZ with no `waykeep/` entries must report `unverified`, not an error — Task 1 test `legacy_kmz_is_unverified`.
 - A certificate chain rooted outside the bundled anchors must report `unknown signer`, never `modified` — Task 1 test `foreignRootIsUnknownSigner`.
 - A flipped byte in `doc.kml` must report `modified` — Task 1 test `flippedKmlByteIsModified`.
 - The signed `plausibility` verdict must be displayed, and a flipped verdict must break the signature — Task 1 tests `flaggedFileReportsFlagged` and `editedPlausibilityIsModified`.
@@ -39,7 +39,7 @@
 
 **Interfaces:**
 - Consumes: the KMZ format in the design doc; anchors passed as `VerifierAnchors { roots: Vec<Vec<u8>>, acceptedSignerFingerprints: Vec<String> }`.
-- Produces: `pub fn verify_kmz(bytes: &[u8], anchors: &VerifierAnchors) -> Result<Verdict, VerifyError>` where `Verdict { status: &'static str, reasons: Vec<String>, plausibility: Option<Plausibility> }` and `Plausibility { verdict: String, reasons: Vec<String> }`; `wasm_bindgen` export `verify_kmz_wasm(bytes: &[u8], anchors_json: &str) -> Result<String, JsValue>` returning the verdict as JSON.
+- Produces: `pub struct VerifierAnchors { roots: Vec<Vec<u8>>, accepted_signers: Vec<String> }` (roots are DER bytes, signers are lowercase hex SHA-256); `pub fn verify_kmz(bytes: &[u8], anchors: &VerifierAnchors) -> Result<Verdict, VerifyError>` where `Verdict { status: &'static str, reasons: Vec<String>, plausibility: Option<Plausibility> }` and `Plausibility { verdict: String, reasons: Vec<String> }`; `wasm_bindgen` export `verify_kmz_wasm(bytes: &[u8], anchors_json: &str) -> Result<String, JsValue>` returning the verdict as JSON. `anchors_json` is `{"roots":["<base64 DER>",...],"accepted_signers":["<lowercase hex sha256>",...]}`, produced from the constants in Task 2. Test fixtures and `test_anchors()` are local to the `#[cfg(test)]` module.
 
 - [ ] **Step 1: Write the failing Rust tests**
 
@@ -71,7 +71,7 @@ Expected: FAIL — functions do not exist.
 
 - [ ] **Step 3: Implement the core**
 
-Enforce the limits from the design doc; read entries with `zip`; compare the entry set and each SHA-256 against `waykeep/manifest.json`; verify the P-256 ECDSA signature over the exact manifest bytes; parse the cert chain with `x509-parser`, chain to a supplied root, check the attestation challenge equals `sha256(manifestBytes)`, check `attestationApplicationId` signing-cert fingerprint is in the accepted list, and accept only `TRUSTED_ENVIRONMENT`/`STRONG_BOX`. Map content mismatch to `modified`, credential/chain problems to `unknown signer`, absence of `waykeep/` files to `unverified`, and a signed `suspicious` plausibility to `flagged`. Expose the WASM wrapper; anchors are injectable in Rust tests and passed as JSON from the browser.
+Enforce the limits from the design doc; read entries with `zip`; compare the entry set and each SHA-256 against `waykeep/manifest.json` — the expected set is the manifest's `files` array **plus exactly `waykeep/manifest.json` and `waykeep/attestation.json`**, which the manifest excludes by design; verify the P-256 ECDSA signature over the exact manifest bytes; parse the cert chain with `x509-parser`, chain to a supplied root, check the attestation challenge equals `sha256(manifestBytes)`, check `attestationApplicationId` signing-cert fingerprint is in the accepted list, and accept only `TRUSTED_ENVIRONMENT`/`STRONG_BOX`. Map content mismatch to `modified`, credential/chain problems to `unknown signer`, absence of `waykeep/` files to `unverified`, and a signed `suspicious` plausibility to `flagged`. Expose the WASM wrapper; anchors are injectable in Rust tests and passed as JSON from the browser.
 
 - [ ] **Step 4: Re-run `cargo test`** — Expected: PASS.
 - [ ] **Step 5: Build the WASM bundle**
@@ -135,7 +135,7 @@ Use Vitest + jsdom + `@testing-library/react` (already installed). Spy on `globa
 
 ```ts
 it("noNetworkOnVerify", async () => {
-  const kmzFile = new File([legacyKmzFixtureBytes], "track.kmz");
+  const kmzFile = new File([legacyKmzFixtureBytes], "track.kmz"); // fixture local to the test
   const fetchSpy = vi.spyOn(globalThis, "fetch");
   render(<VerifyRoute />);
   fireEvent.change(screen.getByLabelText(/choose kmz/i), { target: { files: [kmzFile] } });
