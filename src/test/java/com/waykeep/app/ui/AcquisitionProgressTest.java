@@ -18,4 +18,14 @@ public class AcquisitionProgressTest {
         assertEquals("Locating · 2m 05s", AcquisitionProgress.label(125_000));
         assertEquals("Locating · 10m 00s", AcquisitionProgress.label(600_000));
     }
+
+    @Test
+    public void longWaitsExplainWhatTheReceiverIsDoing() {
+        String status = "Searching for satellites (0/3) · acquiring 5m 12s";
+        assertEquals(status, AcquisitionProgress.detail(120_000, status));
+        assertEquals("No GPS fix after 5m 00s: " + status,
+                AcquisitionProgress.detail(300_000, status));
+        assertEquals("No GPS fix after 9m 30s: " + status,
+                AcquisitionProgress.detail(570_000, status));
+    }
 }

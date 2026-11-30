@@ -152,6 +152,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private UnitSystem unitSystem = UnitSystem.defaultUnitSystem();
 
     private GpsStatusValue gpsStatusValue = TrackRecordingService.STATUS_GPS_DEFAULT;
+    private String gpsStatusText = "";
     private long gpsAcquisitionStartElapsedMs = -1;
     private boolean acquisitionTickerRunning;
     private final Handler acquisitionHandler = new Handler(Looper.getMainLooper());
@@ -218,6 +219,11 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
         service.getGpsStatusObservable()
                 .observe(TrackListActivity.this, this::onGpsStatusChanged);
+        service.getGpsStatusTextObservable()
+                .observe(TrackListActivity.this, text -> {
+                    gpsStatusText = text == null ? "" : text;
+                    updateAcquisitionLabel();
+                });
 
         updateGpsMenuItem(gpsStatusValue.isGpsStarted(), recordingStatus.isRecording());
     };
@@ -1020,7 +1026,15 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         }
         long elapsed = gpsAcquisitionStartElapsedMs < 0
                 ? 0 : SystemClock.elapsedRealtime() - gpsAcquisitionStartElapsedMs;
-        viewBinding.trackListFabAction.setText(AcquisitionProgress.label(elapsed));
+        boolean waiting = StartButtonPolicy.forState(recordingStatus.isRecording(),
+                recordingStatus.isPaused(), gpsStatusValue) == StartButtonPolicy.State.WAITING_FOR_GPS;
+        if (waiting) {
+            viewBinding.trackListFabAction.setText(AcquisitionProgress.label(elapsed));
+        }
+        viewBinding.trackListGpsDetail.setVisibility(waiting ? View.VISIBLE : View.GONE);
+        if (waiting) {
+            viewBinding.trackListGpsDetail.setText(AcquisitionProgress.detail(elapsed, gpsStatusText));
+        }
     }
 
     private void onRecordingStatusChanged(RecordingStatus status) {
