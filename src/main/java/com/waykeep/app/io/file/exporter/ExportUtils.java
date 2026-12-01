@@ -140,9 +140,22 @@ public class ExportUtils {
         }
     }
 
+    /**
+     * Returns the KMZ unsigned-fallback warning, or null when the export was signed (or is not a
+     * KMZ). Pure so the user-initiated share path can be checked in JVM tests; the display is a
+     * separate concern handled by {@link #showUnsignedWarning}.
+     */
+    @Nullable
+    public static String unsignedWarning(TrackExporter exporter) {
+        if (exporter instanceof KMZTrackExporter kmzExporter) {
+            return kmzExporter.lastSigningWarning();
+        }
+        return null;
+    }
+
     /** This utility runs on a worker thread, so the warning must be posted to the UI thread. */
-    private static void showUnsignedWarning(Context context, TrackExporter exporter) {
-        if (exporter instanceof KMZTrackExporter kmzExporter && kmzExporter.lastSigningWarning() != null) {
+    public static void showUnsignedWarning(Context context, TrackExporter exporter) {
+        if (unsignedWarning(exporter) != null) {
             new Handler(Looper.getMainLooper()).post(() ->
                     Toast.makeText(context, R.string.export_unsigned_warning, Toast.LENGTH_LONG).show());
         }

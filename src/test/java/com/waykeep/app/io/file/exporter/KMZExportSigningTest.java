@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.UnaryOperator;
@@ -126,6 +127,91 @@ public class KMZExportSigningTest {
         assertEquals(ORIGINAL_KML, readEntry(archive, "doc.kml"));
         assertFalse(zipContains(archive, "waykeep/manifest.json"));
         assertNotNull(e2e.lastSigningWarning());
+    }
+
+    @Test
+    public void finalArchiveOverEntryLimitFallsBackToUnsigned() throws Exception {
+        // 512 entries is exactly the unsigned cap; the two waykeep/ files push the final
+        // archive to 514, which the verifier would reject. matchesManifest must refuse it.
+        byte[] unsigned = unsignedKmzWithEntries(TrackIntegrity.MAX_ENTRIES);
+        assertTrue("staging is itself within limits", TrackIntegrity.checkArchive(unsigned).isEmpty());
+        byte[] out = exporter.finalizeWithSigning(unsigned, new TrackSigner(new FakeBackend()),
+                "v1.2.0", cacheDir, UnaryOperator.identity());
+        assertFalse(zipContains(out, "waykeep/manifest.json"));
+        assertFalse(zipContains(out, "waykeep/attestation.json"));
+        assertEquals(TrackIntegrity.MAX_ENTRIES, entryNames(out).size());
+        assertNotNull(exporter.lastSigningWarning());
+    }
+
+    @Test
+    public void oversizedKmlFallsBackToUnsigned() throws Exception {
+        // Incompressible so checkArchive's ratio cap still passes; readEntry must cap doc.kml
+        // itself and degrade to unsigned instead of materialising/analysing a huge KML.
+        byte[] hugeKml = new byte[TrackIntegrity.MAX_KML_BYTES + 1];
+        new Random(1).nextBytes(hugeKml);
+        byte[] unsigned = unsignedKmzWithDocKml(hugeKml);
+        assertTrue("staging passes the archive checks; the KML limit is what forces the fallback",
+                TrackIntegrity.checkArchive(unsigned).isEmpty());
+        byte[] out = exporter.finalizeWithSigning(unsigned, new TrackSigner(new FakeBackend()),
+                "v1.2.0", cacheDir, UnaryOperator.identity());
+        assertFalse(zipContains(out, "waykeep/manifest.json"));
+        assertFalse(zipContains(out, "waykeep/attestation.json"));
+        assertTrue(zipContains(out, "doc.kml"));
+        assertNotNull(exporter.lastSigningWarning());
+    }
+
+    @Test
+    public void stagingFallbackDoesNotCloseCallerStream() throws Exception {
+        KMZTrackExporter e2e = new KMZTrackExporter(null, null, false) {
+            @Override
+            boolean writeEntries(List<Track> tracks, ZipOutputStream zip)
+                    throws InterruptedException, IOException {
+                put(zip, KMZTrackExporter.KMZ_KML_FILE, ORIGINAL_KML.getBytes(UTF_8));
+                return true;
+            }
+        };
+        TrackingOutputStream out = new TrackingOutputStream();
+        assertTrue(e2e.writeTrack(List.of(), out));
+        assertFalse("the caller owns the stream; the fallback must not close it", out.closed);
+        assertTrue(zipContains(out.toByteArray(), "doc.kml")); // finish() still yields a valid ZIP
+    }
+
+    @Test
+    public void unsignedWarningIsSurfacedForSharePath() throws Exception {
+        // Pure decision shared by ExportUtils and the ShareContentProvider share path.
+        assertNull(ExportUtils.unsignedWarning(exporter));          // no fallback yet
+        assertNull(ExportUtils.unsignedWarning((tracks, out) -> true)); // non-KMZ exporter
+        exportWith(bytes -> { throw new SigningException("no key"); }); // force a fallback
+        assertNotNull(ExportUtils.unsignedWarning(exporter));
+    }
+
+    private static final class TrackingOutputStream extends ByteArrayOutputStream {
+        boolean closed;
+
+        @Override
+        public void close() throws IOException {
+            closed = true;
+            super.close();
+        }
+    }
+
+    private static byte[] unsignedKmzWithEntries(int count) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(out)) {
+            put(zip, KMZTrackExporter.KMZ_KML_FILE, ORIGINAL_KML.getBytes(UTF_8));
+            for (int i = 1; i < count; i++) {
+                put(zip, "f" + i + ".txt", new byte[] {(byte) i});
+            }
+        }
+        return out.toByteArray();
+    }
+
+    private static byte[] unsignedKmzWithDocKml(byte[] docKml) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(out)) {
+            put(zip, KMZTrackExporter.KMZ_KML_FILE, docKml);
+        }
+        return out.toByteArray();
     }
 
     private byte[] exportWith(TrackSigner.SigningBackend backend) throws IOException {

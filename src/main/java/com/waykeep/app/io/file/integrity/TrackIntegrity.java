@@ -30,6 +30,12 @@ public final class TrackIntegrity {
     public static final int MAX_ENTRIES = 512;
     public static final int MAX_XML_DEPTH = 64;
     public static final int MAX_DECOMPRESSION_RATIO = 100;
+    /** Absolute cap on one entry's uncompressed size; was archive size * ratio = 2.5 GB. */
+    public static final long MAX_UNCOMPRESSED_ENTRY_BYTES = MAX_ARCHIVE_BYTES;
+    /** Absolute cap on doc.kml, bounding the byte[] materialised before KML analysis. */
+    public static final int MAX_KML_BYTES = 8 * 1024 * 1024;
+    /** Bound on retained track points so KML analysis cannot grow without limit. */
+    public static final int MAX_TRACK_POINTS = 250_000;
 
     private static final int BUFFER_SIZE = 8192;
     // Android's XmlPullParser omits the CDSECT constant; Android reports CDATA as TEXT,
@@ -62,7 +68,7 @@ public final class TrackIntegrity {
             return errors;
         }
 
-        long maxUncompressed = MAX_ARCHIVE_BYTES * (long) MAX_DECOMPRESSION_RATIO;
+        long maxUncompressed = MAX_UNCOMPRESSED_ENTRY_BYTES;
         CountingInputStream counting = new CountingInputStream(new ByteArrayInputStream(kmzBytes));
         try (ZipInputStream zip = new ZipInputStream(counting)) {
             byte[] buffer = new byte[BUFFER_SIZE];
@@ -85,7 +91,8 @@ public final class TrackIntegrity {
                 while ((read = zip.read(buffer)) != -1) {
                     uncompressed += read;
                     if (uncompressed > maxUncompressed) {
-                        errors.add("decompression ratio exceeded for " + name);
+                        errors.add("uncompressed entry exceeds " + MAX_UNCOMPRESSED_ENTRY_BYTES
+                                + " bytes for " + name);
                         return errors;
                     }
                 }
@@ -105,10 +112,23 @@ public final class TrackIntegrity {
 
     /** Parses a KML document and returns a {@code clean} or {@code suspicious} verdict. */
     public static Plausibility analyseKml(byte[] kmlBytes) {
+        return analyseKml(kmlBytes, MAX_TRACK_POINTS);
+    }
+
+    /**
+     * Visible for testing: a small {@code maxPoints} exercises the point bound without a giant
+     * fixture. Points and their activity type are grouped per {@code <Track>}, so a fast track
+     * followed by a slower one is judged with each track's own pace ceiling, not the last one.
+     * Retained samples are bounded by {@code maxPoints}, so a large KML cannot exhaust memory.
+     */
+    static Plausibility analyseKml(byte[] kmlBytes, int maxPoints) {
         List<String> reasons = new ArrayList<>();
-        List<Instant> times = new ArrayList<>();
-        List<LatLng> points = new ArrayList<>();
-        String activityType = null;
+        List<TrackData> tracks = new ArrayList<>();
+        String currentActivityType = null;
+        TrackData current = null;
+        int sampleBudget = maxPoints * 2; // each point contributes a <when> and a <coord>
+        int samples = 0;
+        boolean capped = false;
 
         // XmlPullParserFactory returns the same XmlPullParser implementation as
         // android.util.Xml.newPullParser() on-device, but also works in pure-JVM unit tests.
@@ -134,6 +154,10 @@ public final class TrackIntegrity {
                         String name = parser.getName();
                         if ("Track".equals(name)) {
                             trackDepth++;
+                            if (trackDepth == 1) {
+                                current = new TrackData(currentActivityType);
+                                tracks.add(current);
+                            }
                         }
                         if ("Data".equals(name) || "SimpleArrayData".equals(name)) {
                             dataName = parser.getAttributeValue(null, "name");
@@ -157,25 +181,40 @@ public final class TrackIntegrity {
                     case XmlPullParser.END_TAG -> {
                         String name = parser.getName();
                         if ("when".equals(capture) && "when".equals(name)) {
-                            Instant instant = parseInstant(text.toString().trim());
-                            if (instant == null) {
-                                add(reasons, "unparseable track timestamp");
+                            if (++samples > sampleBudget) {
+                                capped = true;
                             } else {
-                                times.add(instant);
+                                Instant instant = parseInstant(text.toString().trim());
+                                if (instant == null) {
+                                    add(reasons, "unparseable track timestamp");
+                                } else if (current != null) {
+                                    current.times.add(instant);
+                                }
                             }
                         } else if ("coord".equals(capture) && "coord".equals(name)) {
-                            LatLng point = parseCoord(text.toString().trim());
-                            if (point == null) {
-                                add(reasons, "unparseable track coordinate");
+                            if (++samples > sampleBudget) {
+                                capped = true;
                             } else {
-                                points.add(point);
+                                LatLng point = parseCoord(text.toString().trim());
+                                if (point == null) {
+                                    add(reasons, "unparseable track coordinate");
+                                } else if (current != null) {
+                                    current.points.add(point);
+                                }
                             }
                         } else if ("value".equals(capture) && "value".equals(name)
                                 && "activityType".equals(dataName)) {
-                            activityType = text.toString().trim();
+                            String value = text.toString().trim();
+                            currentActivityType = value;
+                            if (current != null) {
+                                current.activityType = value;
+                            }
                         }
                         if ("Track".equals(name)) {
                             trackDepth--;
+                            if (trackDepth == 0) {
+                                current = null;
+                            }
                         }
                         if ("Data".equals(name) || "SimpleArrayData".equals(name)) {
                             dataName = null;
@@ -188,7 +227,7 @@ public final class TrackIntegrity {
                         // Comments, processing instructions and whitespace are not track data.
                     }
                 }
-                if (tooDeep) {
+                if (capped || tooDeep) {
                     break;
                 }
                 event = parser.next();
@@ -196,53 +235,75 @@ public final class TrackIntegrity {
             if (tooDeep) {
                 add(reasons, "XML depth exceeds " + MAX_XML_DEPTH);
             }
+            if (capped) {
+                add(reasons, "track exceeds " + maxPoints + " analysable points");
+            }
         } catch (XmlPullParserException | IOException | RuntimeException e) {
             add(reasons, "malformed KML");
         }
 
-        if (times.size() != points.size()) {
-            add(reasons, "mismatched timestamps and coordinates");
+        int totalTimes = 0;
+        int totalPoints = 0;
+        boolean moved = false;
+        for (TrackData track : tracks) {
+            totalTimes += track.times.size();
+            totalPoints += track.points.size();
+            if (track.times.size() != track.points.size()) {
+                add(reasons, "mismatched timestamps and coordinates");
+            }
+            for (int i = 1; i < track.times.size(); i++) {
+                if (track.times.get(i).isBefore(track.times.get(i - 1))) {
+                    add(reasons, "track time goes backwards");
+                    break;
+                }
+            }
+            for (LatLng point : track.points) {
+                if (point.lat() < -90 || point.lat() > 90 || point.lng() < -180 || point.lng() > 180) {
+                    add(reasons, "latitude/longitude out of range");
+                    break;
+                }
+            }
+            double ceiling = paceCeiling(track.activityType);
+            for (int i = 1; i < track.times.size() && i < track.points.size(); i++) {
+                long millis = Duration.between(track.times.get(i - 1), track.times.get(i)).toMillis();
+                double distance = distanceMeters(track.points.get(i - 1), track.points.get(i));
+                moved |= distance > 0;
+                if (distance == 0) {
+                    add(reasons, "duplicate or zero-length segment");
+                }
+                if (millis <= 0) {
+                    if (distance > 0) {
+                        add(reasons, "non-positive segment duration");
+                    }
+                    continue;
+                }
+                double speed = distance * 1000.0 / millis;
+                if (speed > MAX_JUMP_SPEED_MPS) {
+                    add(reasons, "teleport jump between track points");
+                } else if (track.activityType != null && speed > ceiling) {
+                    add(reasons, "implausible pace for " + track.activityType);
+                }
+            }
         }
-        if (times.isEmpty()) {
+        if (totalTimes == 0) {
             add(reasons, "no timestamped track points");
         }
-        for (int i = 1; i < times.size(); i++) {
-            if (times.get(i).isBefore(times.get(i - 1))) {
-                add(reasons, "track time goes backwards");
-                break;
-            }
-        }
-        for (LatLng point : points) {
-            if (point.lat() < -90 || point.lat() > 90 || point.lng() < -180 || point.lng() > 180) {
-                add(reasons, "latitude/longitude out of range");
-                break;
-            }
-        }
-
-        double ceiling = paceCeiling(activityType);
-        boolean moved = false;
-        for (int i = 1; i < times.size() && i < points.size(); i++) {
-            long millis = Duration.between(times.get(i - 1), times.get(i)).toMillis();
-            double distance = distanceMeters(points.get(i - 1), points.get(i));
-            moved |= distance > 0;
-            if (millis <= 0) {
-                if (distance > 0) {
-                    add(reasons, "non-positive segment duration");
-                }
-                continue;
-            }
-            double speed = distance * 1000.0 / millis;
-            if (speed > MAX_JUMP_SPEED_MPS) {
-                add(reasons, "teleport jump between track points");
-            } else if (activityType != null && speed > ceiling) {
-                add(reasons, "implausible pace for " + activityType);
-            }
-        }
-        if (!moved && points.size() > 1) {
+        if (!moved && totalPoints > 1) {
             add(reasons, "no movement recorded");
         }
 
         return new Plausibility(reasons.isEmpty() ? "clean" : "suspicious", reasons);
+    }
+
+    /** Points and activity type of a single {@code <Track>}, kept together for per-track checks. */
+    private static final class TrackData {
+        String activityType;
+        final List<Instant> times = new ArrayList<>();
+        final List<LatLng> points = new ArrayList<>();
+
+        TrackData(String activityType) {
+            this.activityType = activityType;
+        }
     }
 
     private static void add(List<String> reasons, String reason) {

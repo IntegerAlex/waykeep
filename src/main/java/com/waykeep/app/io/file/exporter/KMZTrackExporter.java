@@ -123,10 +123,14 @@ public class KMZTrackExporter implements TrackExporter {
                 throw e;
             } catch (Exception e) {
                 // Staging is a signing precondition; if it fails, keep the legacy direct path.
+                // The caller owns the stream: finalise the ZIP with finish() but never close it,
+                // matching the normal path below, which only flushes.
                 setUnsignedWarning();
-                try (ZipOutputStream zip = new ZipOutputStream(outputStream)) {
-                    return writeEntries(tracks, zip);
-                }
+                ZipOutputStream zip = new ZipOutputStream(outputStream);
+                boolean ok = writeEntries(tracks, zip);
+                zip.finish();
+                outputStream.flush();
+                return ok;
             }
 
             byte[] finished;
@@ -215,8 +219,8 @@ public class KMZTrackExporter implements TrackExporter {
                     delete(finalFile);
                 }
             }
-        } catch (Exception e) {
-            // Signing must never break an export; the unsigned copy is returned below.
+        } catch (Exception | OutOfMemoryError e) {
+            // Signing must never break an export, including a KML that still exhausts memory.
         }
         setUnsignedWarning();
         return unsignedKmz;
@@ -266,6 +270,12 @@ public class KMZTrackExporter implements TrackExporter {
     /** Checks hashes and the exact entry set against the signed manifest. */
     private static boolean matchesManifest(byte[] finalKmz, byte[] manifestBytes) {
         try {
+            // The two signing entries can push a staging archive that passed its own checks over
+            // the verifier's limits; reject it here so we fall back to unsigned instead of
+            // returning a signed archive the verifier would reject.
+            if (finalKmz.length > TrackIntegrity.MAX_ARCHIVE_BYTES) {
+                return false;
+            }
             JSONObject root = new JSONObject(new String(manifestBytes, StandardCharsets.UTF_8));
             JSONArray files = root.getJSONArray("files");
             Map<String, JSONObject> expected = new HashMap<>();
@@ -278,9 +288,13 @@ public class KMZTrackExporter implements TrackExporter {
             ByteArrayOutputStream storedManifest = new ByteArrayOutputStream();
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] buffer = new byte[BUFFER_SIZE];
+            int entryCount = 0;
             try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(finalKmz))) {
                 ZipEntry entry;
                 while ((entry = zip.getNextEntry()) != null) {
+                    if (++entryCount > TrackIntegrity.MAX_ENTRIES) {
+                        return false; // signing entries pushed the entry count over the cap
+                    }
                     String name = entry.getName();
                     if (!seen.add(name)) {
                         return false; // duplicate entry
@@ -334,11 +348,32 @@ public class KMZTrackExporter implements TrackExporter {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 if (name.equals(entry.getName())) {
-                    return readAll(zip);
+                    // doc.kml is the one entry we materialise in full: bound it so a large but
+                    // permitted KML cannot exhaust memory before the plausibility check.
+                    byte[] kml = readBounded(zip, TrackIntegrity.MAX_KML_BYTES);
+                    if (kml == null) {
+                        throw new IOException("doc.kml exceeds " + TrackIntegrity.MAX_KML_BYTES
+                                + " uncompressed bytes");
+                    }
+                    return kml;
                 }
             }
         }
         return null;
+    }
+
+    /** Reads at most {@code limit} bytes; returns null if the entry is larger. */
+    private static byte[] readBounded(InputStream input, int limit) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[BUFFER_SIZE];
+        int count;
+        while ((count = input.read(buffer)) != -1) {
+            if (out.size() + count > limit) {
+                return null;
+            }
+            out.write(buffer, 0, count);
+        }
+        return out.toByteArray();
     }
 
     private static byte[] readAll(File file) throws IOException {

@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.tables.TracksColumns;
 import com.waykeep.app.io.file.TrackFileFormat;
+import com.waykeep.app.io.file.exporter.ExportUtils;
 import com.waykeep.app.io.file.exporter.TrackExporter;
 
 /**
@@ -203,7 +204,17 @@ public class ShareContentProvider extends CustomContentProvider {
         PipeDataWriter<String> pipeDataWriter = (output, uri1, mimeType, opts, args) -> {
             try (FileOutputStream fileOutputStream = new FileOutputStream(output.getFileDescriptor())) {
                 // TODO handle failure (i.e., do not export an empty file)
-                trackExporter.writeTrack(tracks, fileOutputStream);
+                if (trackExporter.writeTrack(tracks, fileOutputStream)) {
+                    // ShareUtils routes shares through this provider. Surface the same
+                    // unsigned-fallback warning the ExportUtils path shows, so a failed signature
+                    // is never silently delivered as an unsigned KMZ. A warning must not break
+                    // the share, so guard it.
+                    try {
+                        ExportUtils.showUnsignedWarning(getContext(), trackExporter);
+                    } catch (RuntimeException | LinkageError warningFailure) {
+                        Log.w(TAG, "could not show unsigned export warning: " + warningFailure);
+                    }
+                }
             } catch (IOException e) {
                 Log.w(TAG, "there occurred an error while sharing a file: " + e);
             }

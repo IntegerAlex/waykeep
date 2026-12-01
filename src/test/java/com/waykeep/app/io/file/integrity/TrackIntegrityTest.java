@@ -140,6 +140,57 @@ public class TrackIntegrityTest {
         assertEquals("clean", TrackIntegrity.analyseKml(kml.getBytes(UTF_8)).verdict());
     }
 
+    @Test public void perTrackActivityTypeIsUsedForPaceCeiling() {
+        // A fast running segment followed by a (last, so previously "winning") cycling track.
+        // Flattening points and keeping only the last activity type hides the run with cycling's
+        // 20 m/s ceiling; grouped per track, the run is judged with its own 6 m/s ceiling.
+        String run = "<when>2026-01-01T08:00:00Z</when><coord>78.0 22.0</coord>"
+                + "<when>2026-01-01T08:00:10Z</when><coord>78.0 22.00072</coord>"; // ~8 m/s
+        String ride = "<when>2026-01-01T09:00:00Z</when><coord>78.0 22.0</coord>"
+                + "<when>2026-01-01T09:00:10Z</when><coord>78.0 22.00018</coord>"; // ~2 m/s
+        String kml = "<kml><Document>"
+                + "<Placemark><name>run</name><Data name=\"activityType\"><value>running</value></Data>"
+                + "<MultiTrack><Track>" + run + "</Track></MultiTrack></Placemark>"
+                + "<Placemark><name>ride</name><Data name=\"activityType\"><value>cycling</value></Data>"
+                + "<MultiTrack><Track>" + ride + "</Track></MultiTrack></Placemark>"
+                + "</Document></kml>";
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
+        assertEquals("suspicious", p.verdict());
+        assertTrue(hasReasonContaining(p, "implausible pace for running"));
+    }
+
+    @Test public void zeroLengthSegmentWithinMovingTrackIsSuspicious() {
+        String moving = "2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:00:10Z,22.00018,78.0;"
+                + "2026-01-01T08:00:20Z,22.00036,78.0";
+        assertEquals("clean", TrackIntegrity.analyseKml(kmlWithPoints(moving).getBytes(UTF_8)).verdict());
+
+        // Mixed movement: segments 0->1 and 2->3 move, but 1->2 repeats the previous coordinate.
+        String mixed = "2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:00:10Z,22.00018,78.0;"
+                + "2026-01-01T08:00:20Z,22.00018,78.0;2026-01-01T08:00:30Z,22.00036,78.0";
+        Plausibility p = TrackIntegrity.analyseKml(kmlWithPoints(mixed).getBytes(UTF_8));
+        assertEquals("suspicious", p.verdict());
+        assertTrue(hasReasonContaining(p, "zero-length"));
+    }
+
+    @Test public void whollyStationaryTrackIsSuspicious() {
+        String spec = "2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:00:10Z,22.0,78.0;"
+                + "2026-01-01T08:00:20Z,22.0,78.0";
+        assertEquals("suspicious",
+                TrackIntegrity.analyseKml(kmlWithPoints(spec).getBytes(UTF_8)).verdict());
+    }
+
+    @Test public void kmlPointLimitIsBounded() {
+        String spec = "2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:01:00Z,22.0001,78.0001;"
+                + "2026-01-01T08:02:00Z,22.0002,78.0002";
+        byte[] kml = kmlWithPoints(spec).getBytes(UTF_8);
+        // Small injected cap: 2 points -> 4 samples, so 6 samples must be refused.
+        Plausibility capped = TrackIntegrity.analyseKml(kml, 2);
+        assertEquals("suspicious", capped.verdict());
+        assertTrue(hasReasonContaining(capped, "analysable points"));
+        // The production cap is generous enough to analyse this small track cleanly.
+        assertEquals("clean", TrackIntegrity.analyseKml(kml).verdict());
+    }
+
     private static boolean hasReasonContaining(Plausibility p, String fragment) {
         for (String reason : p.reasons()) {
             if (reason.contains(fragment)) {
