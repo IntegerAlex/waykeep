@@ -107,6 +107,7 @@ public class KMZTrackExporter implements TrackExporter {
         lastSigningWarning = null;
         File unsignedFile = null;
         try {
+            byte[] unsigned;
             try {
                 unsignedFile = File.createTempFile("kmz-unsigned-", ".kmz", context.getCacheDir());
                 try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(unsignedFile))) {
@@ -114,22 +115,30 @@ public class KMZTrackExporter implements TrackExporter {
                         return false;
                     }
                 }
+                // Reading the staged copy back is part of staging: a failure here must use the
+                // same unsigned fallback as a failure to create or write the staging file.
+                unsigned = readAll(unsignedFile);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw e;
             } catch (Exception e) {
                 // Staging is a signing precondition; if it fails, keep the legacy direct path.
-                Log.w(TAG, "Unable to stage KMZ; exporting unsigned directly", e);
                 setUnsignedWarning();
                 try (ZipOutputStream zip = new ZipOutputStream(outputStream)) {
                     return writeEntries(tracks, zip);
                 }
             }
 
-            byte[] unsigned = readAll(unsignedFile);
-            TrackSigner signer = TrackSigner.android(context);
-            byte[] finished = finalizeWithSigning(unsigned, signer, BuildConfig.VERSION_NAME,
-                    context.getCacheDir(), UnaryOperator.identity());
+            byte[] finished;
+            try {
+                TrackSigner signer = TrackSigner.android(context);
+                finished = finalizeWithSigning(unsigned, signer, BuildConfig.VERSION_NAME,
+                        context.getCacheDir(), UnaryOperator.identity());
+            } catch (Exception e) {
+                // Even signer setup must not lose an otherwise sound unsigned archive.
+                setUnsignedWarning();
+                finished = unsigned;
+            }
 
             // The caller owns the stream: flush it, but do not claim an atomic rename here.
             outputStream.write(finished);
@@ -147,7 +156,8 @@ public class KMZTrackExporter implements TrackExporter {
         }
     }
 
-    private boolean writeEntries(List<Track> tracks, ZipOutputStream zipOutputStream)
+    /** Package-private so a JVM test can supply a canned KML without an Android ContentProvider. */
+    boolean writeEntries(List<Track> tracks, ZipOutputStream zipOutputStream)
             throws InterruptedException, IOException {
         // Add kml file
         ZipEntry zipEntry = new ZipEntry(KMZ_KML_FILE);
@@ -214,10 +224,17 @@ public class KMZTrackExporter implements TrackExporter {
 
     private void setUnsignedWarning() {
         // The resource is authoritative on device; the literal keeps pure-JVM tests independent
-        // of a mocked Context and mirrors the value in res/values/strings.xml.
-        lastSigningWarning = context == null
-                ? UNSIGNED_WARNING_FALLBACK
-                : context.getString(R.string.export_unsigned_warning);
+        // of a mocked Context and mirrors the value in res/values/strings.xml. Warning construction
+        // is itself guarded: it must never turn a sound unsigned export into a failed one.
+        String warning = UNSIGNED_WARNING_FALLBACK;
+        if (context != null) {
+            try {
+                warning = context.getString(R.string.export_unsigned_warning);
+            } catch (Exception | LinkageError ignored) {
+                // Keep the literal; losing a warning is better than losing the export.
+            }
+        }
+        lastSigningWarning = warning;
     }
 
     private static void writeFinalArchive(File file, byte[] unsignedKmz, byte[] manifestBytes,

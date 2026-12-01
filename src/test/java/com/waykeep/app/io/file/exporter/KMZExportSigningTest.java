@@ -8,6 +8,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.waykeep.app.data.models.Track;
 import com.waykeep.app.io.file.integrity.KMZManifest;
 import com.waykeep.app.io.file.integrity.TrackIntegrity;
 import com.waykeep.app.io.file.integrity.TrackSigner;
@@ -103,6 +104,28 @@ public class KMZExportSigningTest {
         assertTrue(zipContains(out, "doc.kml"));
         assertFalse(zipContains(out, "waykeep/manifest.json"));
         assertNotNull(exporter.lastSigningWarning());
+    }
+
+    @Test
+    public void writeTrackReturnsUnsignedArchiveWhenStagingFails() throws Exception {
+        // A null Context makes cacheDir staging fail, so this drives writeTrack's own fallback,
+        // not just the finalizeWithSigning seam used by the four tests above.
+        KMZTrackExporter e2e = new KMZTrackExporter(null, null, false) {
+            @Override
+            boolean writeEntries(List<Track> tracks, ZipOutputStream zip)
+                    throws InterruptedException, IOException {
+                put(zip, KMZTrackExporter.KMZ_KML_FILE, ORIGINAL_KML.getBytes(UTF_8));
+                return true;
+            }
+        };
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        assertTrue(e2e.writeTrack(List.of(), out));
+        byte[] archive = out.toByteArray();
+        assertTrue(zipContains(archive, "doc.kml"));
+        assertEquals(ORIGINAL_KML, readEntry(archive, "doc.kml"));
+        assertFalse(zipContains(archive, "waykeep/manifest.json"));
+        assertNotNull(e2e.lastSigningWarning());
     }
 
     private byte[] exportWith(TrackSigner.SigningBackend backend) throws IOException {
