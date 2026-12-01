@@ -1,0 +1,10 @@
+Waykeep 1.3.0
+
+A trust and reliability release. Your tracks still stay on your device.
+
+- Signed exports: every KMZ is signed with a hardware-backed key, and a peer can check it on the website's Verify page without uploading the file. Unsigned fallbacks are clearly labeled.
+- GPS: Start waits for a real fix, stale fixes and distance-boosting hops are rejected, acquisition shows live progress, and the optional confidence line can be hidden.
+- Share: story-first, privacy-safe cards including a weekly card; the activity title is opt-in and no longer shown by default.
+- Recording: manual pause is guarded against accidental taps, with optional recording and click haptics.
+- Widget: compact 2x2 layout for large text.
+- Defaults: metric units, and idle voice announcements off.
