@@ -3,12 +3,14 @@ package com.waykeep.app.io.file.integrity;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
@@ -159,17 +161,85 @@ public class TrackIntegrityTest {
         assertTrue(hasReasonContaining(p, "implausible pace for running"));
     }
 
-    @Test public void zeroLengthSegmentWithinMovingTrackIsSuspicious() {
-        String moving = "2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:00:10Z,22.00018,78.0;"
-                + "2026-01-01T08:00:20Z,22.00036,78.0";
-        assertEquals("clean", TrackIntegrity.analyseKml(kmlWithPoints(moving).getBytes(UTF_8)).verdict());
+    // Real KML 2.3 shape: CDATA activityType, <when>/<coord> pairs, and a no-fix <coord/>.
+    @Test public void emptyCoordFollowedByValidPointsWithStreetRunningIsClean() {
+        String kml = realShapeKml(
+                "2026-10-29T07:44:20.078+05:30", "",                             // no-fix <coord/>
+                "2026-10-29T07:44:22.017+05:30", "73.918161 18.549393 506.47",
+                "2026-10-29T07:44:24.897+05:30", "73.918170 18.549400 506.47");
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
+        assertEquals("reasons: " + p.reasons(), "clean", p.verdict());
+        assertFalse(hasReasonContaining(p, "unparseable track coordinate"));
+        assertFalse(hasReasonContaining(p, "mismatched"));
+    }
 
-        // Mixed movement: segments 0->1 and 2->3 move, but 1->2 repeats the previous coordinate.
-        String mixed = "2026-01-01T08:00:00Z,22.0,78.0;2026-01-01T08:00:10Z,22.00018,78.0;"
-                + "2026-01-01T08:00:20Z,22.00018,78.0;2026-01-01T08:00:30Z,22.00036,78.0";
-        Plausibility p = TrackIntegrity.analyseKml(kmlWithPoints(mixed).getBytes(UTF_8));
+    @Test public void movingTrackWithOneStationaryDuplicateIsClean() {
+        String kml = realShapeKml(
+                "2026-10-29T07:44:20Z", "73.918161 18.549393 506.47",
+                "2026-10-29T07:44:22Z", "73.918200 18.549400 506.47",   // move
+                "2026-10-29T07:44:24Z", "73.918200 18.549400 506.47",   // one stationary duplicate
+                "2026-10-29T07:44:26Z", "73.918240 18.549410 506.47");  // move
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
+        assertEquals("reasons: " + p.reasons(), "clean", p.verdict());
+    }
+
+    @Test public void sustainedStationaryMovementIsSuspicious() {
+        // Four consecutive zero-length segments spanning 12 s, surrounded by movement.
+        String kml = realShapeKml(
+                "2026-10-29T07:44:20Z", "73.918161 18.549393 506.47",
+                "2026-10-29T07:44:23Z", "73.918200 18.549400 506.47",   // move
+                "2026-10-29T07:44:26Z", "73.918200 18.549400 506.47",   // zero 1
+                "2026-10-29T07:44:29Z", "73.918200 18.549400 506.47",   // zero 2
+                "2026-10-29T07:44:32Z", "73.918200 18.549400 506.47",   // zero 3
+                "2026-10-29T07:44:35Z", "73.918200 18.549400 506.47",   // zero 4 (streak > 3)
+                "2026-10-29T07:44:38Z", "73.918240 18.549410 506.47");  // move
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
         assertEquals("suspicious", p.verdict());
         assertTrue(hasReasonContaining(p, "zero-length"));
+    }
+
+    @Test public void shortGpsJitterSegmentDoesNotTripPaceCeiling() {
+        // ~12 m in 1 s = 12 m/s instantaneously, but that displacement is within GPS positional
+        // noise; a strict 6 m/s running ceiling must not flag such short jitter segments.
+        String kml = realShapeKml(
+                "2026-10-29T07:44:20Z", "78.0 22.0 0",
+                "2026-10-29T07:44:21Z", "78.0 22.00011 0",
+                "2026-10-29T07:44:22Z", "78.0 22.00022 0");
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
+        assertEquals("reasons: " + p.reasons(), "clean", p.verdict());
+    }
+
+    @Test public void cdataActivityTypeStillSelectsPaceCeiling() {
+        // Confirms the CDATA <value> is captured by the JVM parser: with street running's 6 m/s
+        // ceiling this ~80 m / 10 s segment must be flagged. If activityType were null (CDATA
+        // dropped) the ceiling would be MAX_JUMP_SPEED_MPS and this would be clean.
+        String kml = realShapeKml(
+                "2026-10-29T07:44:20Z", "78.0 22.0 0",
+                "2026-10-29T07:44:30Z", "78.0 22.00072 0");
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
+        assertEquals("suspicious", p.verdict());
+        assertTrue(hasReasonContaining(p, "implausible pace for street running"));
+    }
+
+    @Test public void unparseableNonEmptyCoordinateIsSuspicious() {
+        String kml = realShapeKml(
+                "2026-10-29T07:44:20Z", "73.918161 18.549393 506.47",
+                "2026-10-29T07:44:22Z", "not a valid coordinate",
+                "2026-10-29T07:44:24Z", "73.918200 18.549400 506.47");
+        Plausibility p = TrackIntegrity.analyseKml(kml.getBytes(UTF_8));
+        assertEquals("suspicious", p.verdict());
+        assertTrue(hasReasonContaining(p, "unparseable track coordinate"));
+    }
+
+    /** The real 2.42 km debug-APK export must be judged clean (43 KB doc.kml, no KMZ committed). */
+    @Test public void realDeviceExportDocKmlIsClean() throws IOException {
+        byte[] kml;
+        try (InputStream in = getClass().getResourceAsStream("/device-export.kml")) {
+            assertNotNull("src/test/resources/device-export.kml fixture", in);
+            kml = in.readAllBytes();
+        }
+        Plausibility p = TrackIntegrity.analyseKml(kml);
+        assertEquals("reasons: " + p.reasons(), "clean", p.verdict());
     }
 
     @Test public void whollyStationaryTrackIsSuspicious() {
@@ -189,6 +259,24 @@ public class TrackIntegrityTest {
         assertTrue(hasReasonContaining(capped, "analysable points"));
         // The production cap is generous enough to analyse this small track cleanly.
         assertEquals("clean", TrackIntegrity.analyseKml(kml).verdict());
+    }
+
+    /** Builds a real-shape KML 2.3 Track: CDATA activityType and alternating when/coord pairs. */
+    private static String realShapeKml(String... whenCoords) {
+        StringBuilder b = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+        b.append("<kml xmlns=\"http://www.opengis.net/kml/2.3\"><Document><Placemark><name>track</name>");
+        b.append("<Data name=\"activityType\"><value><![CDATA[street running]]></value></Data>");
+        b.append("<MultiTrack><Track>");
+        for (int i = 0; i < whenCoords.length; i += 2) {
+            b.append("<when>").append(whenCoords[i]).append("</when>");
+            String coord = whenCoords[i + 1];
+            if (coord.isEmpty()) {
+                b.append("<coord/>");
+            } else {
+                b.append("<coord>").append(coord).append("</coord>");
+            }
+        }
+        return b.append("</Track></MultiTrack></Placemark></Document></kml>").toString();
     }
 
     private static boolean hasReasonContaining(Plausibility p, String fragment) {

@@ -36,6 +36,16 @@ public final class TrackIntegrity {
     public static final int MAX_KML_BYTES = 8 * 1024 * 1024;
     /** Bound on retained track points so KML analysis cannot grow without limit. */
     public static final int MAX_TRACK_POINTS = 250_000;
+    /** A single stationary duplicate is normal GPS jitter; only a sustained frozen run is flagged. */
+    private static final int MAX_CONSECUTIVE_ZERO_SEGMENTS = 3;
+    private static final long MAX_ZERO_SPAN_MILLIS = 10_000L;
+    /**
+     * GPS positional accuracy is a few metres, so an instantaneous speed computed over a very
+     * short displacement is dominated by jitter (real device tracks show 10-20 m jumps in 1-2 s).
+     * Only apply the activity-type pace ceiling to segments long enough for the speed to be
+     * meaningful. The teleport ceiling ({@link #MAX_JUMP_SPEED_MPS}) still applies to every segment.
+     */
+    private static final double MIN_PACE_DISTANCE_M = 30.0;
 
     private static final int BUFFER_SIZE = 8192;
     // Android's XmlPullParser omits the CDSECT constant; Android reports CDATA as TEXT,
@@ -117,7 +127,9 @@ public final class TrackIntegrity {
 
     /**
      * Visible for testing: a small {@code maxPoints} exercises the point bound without a giant
-     * fixture. Points and their activity type are grouped per {@code <Track>}, so a fast track
+     * fixture. Each {@code <when>} is paired with the following {@code <coord>} in document order;
+     * an empty {@code <coord/>} is a valid no-fix marker and is skipped without shifting later
+     * pairs. Points and their activity type are grouped per {@code <Track>}, so a fast track
      * followed by a slower one is judged with each track's own pace ceiling, not the last one.
      * Retained samples are bounded by {@code maxPoints}, so a large KML cannot exhaust memory.
      */
@@ -126,8 +138,11 @@ public final class TrackIntegrity {
         List<TrackData> tracks = new ArrayList<>();
         String currentActivityType = null;
         TrackData current = null;
+        Instant pendingTime = null; // a <when> awaiting its <coord>, paired in document order
         int sampleBudget = maxPoints * 2; // each point contributes a <when> and a <coord>
         int samples = 0;
+        int whenCount = 0;
+        int coordCount = 0;
         boolean capped = false;
 
         // XmlPullParserFactory returns the same XmlPullParser implementation as
@@ -157,6 +172,7 @@ public final class TrackIntegrity {
                             if (trackDepth == 1) {
                                 current = new TrackData(currentActivityType);
                                 tracks.add(current);
+                                pendingTime = null;
                             }
                         }
                         if ("Data".equals(name) || "SimpleArrayData".equals(name)) {
@@ -184,23 +200,33 @@ public final class TrackIntegrity {
                             if (++samples > sampleBudget) {
                                 capped = true;
                             } else {
+                                whenCount++;
                                 Instant instant = parseInstant(text.toString().trim());
                                 if (instant == null) {
                                     add(reasons, "unparseable track timestamp");
-                                } else if (current != null) {
-                                    current.times.add(instant);
+                                    pendingTime = null;
+                                } else {
+                                    pendingTime = instant;
                                 }
                             }
                         } else if ("coord".equals(capture) && "coord".equals(name)) {
                             if (++samples > sampleBudget) {
                                 capped = true;
                             } else {
-                                LatLng point = parseCoord(text.toString().trim());
-                                if (point == null) {
-                                    add(reasons, "unparseable track coordinate");
-                                } else if (current != null) {
-                                    current.points.add(point);
+                                coordCount++;
+                                String coordText = text.toString().trim();
+                                if (coordText.isEmpty()) {
+                                    // A valid KML 2.3 no-fix marker: skip this <when>/<coord/>
+                                    // pair so later timestamps stay aligned with their coordinates.
+                                } else {
+                                    LatLng point = parseCoord(coordText);
+                                    if (point == null) {
+                                        add(reasons, "unparseable track coordinate");
+                                    } else if (pendingTime != null && current != null) {
+                                        current.samples.add(new Sample(pendingTime, point));
+                                    }
                                 }
+                                pendingTime = null;
                             }
                         } else if ("value".equals(capture) && "value".equals(name)
                                 && "activityType".equals(dataName)) {
@@ -214,6 +240,7 @@ public final class TrackIntegrity {
                             trackDepth--;
                             if (trackDepth == 0) {
                                 current = null;
+                                pendingTime = null;
                             }
                         }
                         if ("Data".equals(name) || "SimpleArrayData".equals(name)) {
@@ -242,34 +269,48 @@ public final class TrackIntegrity {
             add(reasons, "malformed KML");
         }
 
-        int totalTimes = 0;
-        int totalPoints = 0;
+        if (!capped && whenCount != coordCount) {
+            add(reasons, "mismatched timestamps and coordinates");
+        }
+
+        int totalSamples = 0;
         boolean moved = false;
         for (TrackData track : tracks) {
-            totalTimes += track.times.size();
-            totalPoints += track.points.size();
-            if (track.times.size() != track.points.size()) {
-                add(reasons, "mismatched timestamps and coordinates");
-            }
-            for (int i = 1; i < track.times.size(); i++) {
-                if (track.times.get(i).isBefore(track.times.get(i - 1))) {
+            totalSamples += track.samples.size();
+            for (int i = 1; i < track.samples.size(); i++) {
+                if (track.samples.get(i).time.isBefore(track.samples.get(i - 1).time)) {
                     add(reasons, "track time goes backwards");
                     break;
                 }
             }
-            for (LatLng point : track.points) {
+            for (Sample sample : track.samples) {
+                LatLng point = sample.point;
                 if (point.lat() < -90 || point.lat() > 90 || point.lng() < -180 || point.lng() > 180) {
                     add(reasons, "latitude/longitude out of range");
                     break;
                 }
             }
             double ceiling = paceCeiling(track.activityType);
-            for (int i = 1; i < track.times.size() && i < track.points.size(); i++) {
-                long millis = Duration.between(track.times.get(i - 1), track.times.get(i)).toMillis();
-                double distance = distanceMeters(track.points.get(i - 1), track.points.get(i));
+            int zeroStreak = 0;
+            long zeroSpanMillis = 0;
+            for (int i = 1; i < track.samples.size(); i++) {
+                Sample previous = track.samples.get(i - 1);
+                Sample sample = track.samples.get(i);
+                long millis = Duration.between(previous.time, sample.time).toMillis();
+                double distance = distanceMeters(previous.point, sample.point);
                 moved |= distance > 0;
                 if (distance == 0) {
-                    add(reasons, "duplicate or zero-length segment");
+                    zeroStreak++;
+                    zeroSpanMillis += Math.max(0L, millis);
+                    // GPS repeats a coordinate while briefly stationary; only a sustained run of
+                    // zero-length segments (more than 3, or spanning over 10 s) is suspicious.
+                    if (zeroStreak > MAX_CONSECUTIVE_ZERO_SEGMENTS
+                            || zeroSpanMillis > MAX_ZERO_SPAN_MILLIS) {
+                        add(reasons, "duplicate or zero-length segment");
+                    }
+                } else {
+                    zeroStreak = 0;
+                    zeroSpanMillis = 0;
                 }
                 if (millis <= 0) {
                     if (distance > 0) {
@@ -280,29 +321,42 @@ public final class TrackIntegrity {
                 double speed = distance * 1000.0 / millis;
                 if (speed > MAX_JUMP_SPEED_MPS) {
                     add(reasons, "teleport jump between track points");
-                } else if (track.activityType != null && speed > ceiling) {
+                } else if (track.activityType != null && distance >= MIN_PACE_DISTANCE_M
+                        && speed > ceiling) {
+                    // A short, fast segment is usually GPS noise, not a car; require a meaningful
+                    // displacement before judging the pace implausible for the activity type.
                     add(reasons, "implausible pace for " + track.activityType);
                 }
             }
         }
-        if (totalTimes == 0) {
+        if (totalSamples == 0) {
             add(reasons, "no timestamped track points");
         }
-        if (!moved && totalPoints > 1) {
+        if (!moved && totalSamples > 1) {
             add(reasons, "no movement recorded");
         }
 
         return new Plausibility(reasons.isEmpty() ? "clean" : "suspicious", reasons);
     }
 
-    /** Points and activity type of a single {@code <Track>}, kept together for per-track checks. */
+    /** Samples (paired timestamp + coordinate) and activity type of one {@code <Track>}. */
     private static final class TrackData {
         String activityType;
-        final List<Instant> times = new ArrayList<>();
-        final List<LatLng> points = new ArrayList<>();
+        final List<Sample> samples = new ArrayList<>();
 
         TrackData(String activityType) {
             this.activityType = activityType;
+        }
+    }
+
+    /** One track point: its {@code <when>} paired with the following {@code <coord>}. */
+    private static final class Sample {
+        final Instant time;
+        final LatLng point;
+
+        Sample(Instant time, LatLng point) {
+            this.time = time;
+            this.point = point;
         }
     }
 

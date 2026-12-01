@@ -1,0 +1,1564 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<kml xmlns="http://www.opengis.net/kml/2.3"
+    xmlns:atom="http://www.w3.org/2005/Atom"
+    xmlns:opentracks="http://opentracksapp.com/xmlschemas/v1"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.opengis.net/kml/2.3 http://schemas.opengis.net/kml/2.3/ogckml23.xsd
+                        http://opentracksapp.com/xmlschemas/v1 http://opentracksapp.com/xmlschemas/OpenTracks_v1.xsd">
+
+<Document>
+<open>1</open>
+<visibility>1</visibility>
+<name><![CDATA[2026-10-29T07:44+0530]]></name>
+<atom:generator><![CDATA[Waykeep]]></atom:generator>
+<Style id="track">
+<LineStyle><color>7f0000ff</color><width>4</width></LineStyle>
+<IconStyle>
+<scale>1.3</scale>
+<Icon />
+</IconStyle>
+</Style>
+<Style id="waypoint"><IconStyle>
+<Icon />
+</IconStyle></Style>
+<Schema id="schema">
+<SimpleArrayField name="speed" type="float">
+<displayName><![CDATA[Speed (m/s)]]></displayName>
+</SimpleArrayField>
+<SimpleArrayField name="power" type="float">
+<displayName><![CDATA[Power (W)]]></displayName>
+</SimpleArrayField>
+<SimpleArrayField name="cadence" type="float">
+<displayName><![CDATA[Cadence (rpm)]]></displayName>
+</SimpleArrayField>
+<SimpleArrayField name="heartrate" type="float">
+<displayName><![CDATA[Heart rate (bpm)]]></displayName>
+</SimpleArrayField>
+<SimpleArrayField name="temperature" type="float">
+<displayName><![CDATA[Temperature (Celsius)]]></displayName>
+</SimpleArrayField>
+</Schema>
+<Folder>
+<name><![CDATA[2026-10-29T07:44+0530 Markers]]></name>
+<open>1</open>
+<PhotoOverlay>
+<name><![CDATA[Marker 1]]></name>
+<description><![CDATA[]]></description>
+<Camera><longitude>73.841226</longitude><latitude>18.523639</latitude><altitude>20</altitude><tilt>90</tilt></Camera>
+<TimeStamp><when>2026-10-15T14:05:13.519+05:30</when></TimeStamp>
+<styleUrl>#waypoint</styleUrl>
+<ExtendedData>
+<Data name="type"><value><![CDATA[Cashpoint]]></value></Data>
+</ExtendedData>
+<Icon><href>images/1.jpeg</href></Icon>
+<ViewVolume><near>10</near><leftFov>-60</leftFov><rightFov>60</rightFov><bottomFov>-45</bottomFov><topFov>45</topFov></ViewVolume>
+<Point>
+<coordinates>73.841226,18.523639,499.9000244140625</coordinates>
+</Point>
+</PhotoOverlay>
+</Folder>
+<Placemark>
+<name><![CDATA[2026-10-29T07:44+0530]]></name>
+<description><![CDATA[]]></description>
+<opentracks:trackid>fedafe43-338a-4c2e-8561-0f3c9ebfc78f</opentracks:trackid>
+<styleUrl>#track</styleUrl>
+<ExtendedData>
+<Data name="activityType"><value><![CDATA[street running]]></value></Data>
+</ExtendedData>
+<ExtendedData>
+<Data name="type"><value><![CDATA[street running]]></value></Data>
+</ExtendedData>
+<MultiTrack>
+<altitudeMode>absolute</altitudeMode>
+<interpolate>1</interpolate>
+<Track>
+<when>2026-10-29T07:44:20.078+05:30</when>
+<coord/>
+<when>2026-10-29T07:44:22.017+05:30</when>
+<coord>73.918161 18.549393 506.4761962890625</coord>
+<when>2026-10-29T07:44:24.897+05:30</when>
+<coord>73.918098 18.549323 493.123046875</coord>
+<when>2026-10-29T07:44:32.909+05:30</when>
+<coord>73.917994 18.549302 494.1568603515625</coord>
+<when>2026-10-29T07:44:38.913+05:30</when>
+<coord>73.9179 18.549277 492.51214599609375</coord>
+<when>2026-10-29T07:44:44.909+05:30</when>
+<coord>73.917788 18.549289 494.9310302734375</coord>
+<when>2026-10-29T07:44:48.937+05:30</when>
+<coord>73.91769 18.549331 493.664794921875</coord>
+<when>2026-10-29T07:44:52.908+05:30</when>
+<coord>73.917619 18.549396 490.37713623046875</coord>
+<when>2026-10-29T07:44:56.901+05:30</when>
+<coord>73.917491 18.549397 488.013427734375</coord>
+<when>2026-10-29T07:45:00.911+05:30</when>
+<coord>73.917388 18.549352 489.3251953125</coord>
+<when>2026-10-29T07:45:04.908+05:30</when>
+<coord>73.917269 18.549328 488.8416748046875</coord>
+<when>2026-10-29T07:45:07.911+05:30</when>
+<coord>73.917163 18.549349 491.91290283203125</coord>
+<when>2026-10-29T07:45:09.908+05:30</when>
+<coord>73.917054 18.549383 494.347412109375</coord>
+<when>2026-10-29T07:45:10.912+05:30</when>
+<coord>73.916953 18.549427 494.6673583984375</coord>
+<when>2026-10-29T07:45:15.894+05:30</when>
+<coord>73.916825 18.54939 492.9468994140625</coord>
+<when>2026-10-29T07:45:19.923+05:30</when>
+<coord>73.916742 18.549333 491.11572265625</coord>
+<when>2026-10-29T07:45:24.9+05:30</when>
+<coord>73.916638 18.549307 490.2005615234375</coord>
+<when>2026-10-29T07:45:28.894+05:30</when>
+<coord>73.916537 18.549281 487.16351318359375</coord>
+<when>2026-10-29T07:45:33.898+05:30</when>
+<coord>73.916439 18.549255 481.3609619140625</coord>
+<when>2026-10-29T07:45:37.893+05:30</when>
+<coord>73.916348 18.549329 482.9276123046875</coord>
+<when>2026-10-29T07:45:40.895+05:30</when>
+<coord>73.91632 18.549435 483.9130859375</coord>
+<when>2026-10-29T07:45:43.898+05:30</when>
+<coord>73.91632 18.549551 483.51104736328125</coord>
+<when>2026-10-29T07:45:46.893+05:30</when>
+<coord>73.916315 18.549655 481.49127197265625</coord>
+<when>2026-10-29T07:45:49.902+05:30</when>
+<coord>73.916298 18.549744 480.1507568359375</coord>
+<when>2026-10-29T07:45:52.914+05:30</when>
+<coord>73.916308 18.549859 477.859619140625</coord>
+<when>2026-10-29T07:45:55.911+05:30</when>
+<coord>73.916335 18.549971 475.98150634765625</coord>
+<when>2026-10-29T07:45:58.894+05:30</when>
+<coord>73.916387 18.550071 473.18524169921875</coord>
+<when>2026-10-29T07:46:01.895+05:30</when>
+<coord>73.916482 18.550144 474.0760498046875</coord>
+<when>2026-10-29T07:46:04.892+05:30</when>
+<coord>73.916571 18.550176 476.8614501953125</coord>
+<when>2026-10-29T07:46:07.9+05:30</when>
+<coord>73.916682 18.550208 479.514892578125</coord>
+<when>2026-10-29T07:46:10.892+05:30</when>
+<coord>73.916803 18.550222 483.20941162109375</coord>
+<when>2026-10-29T07:46:13.894+05:30</when>
+<coord>73.916924 18.550223 485.4691162109375</coord>
+<when>2026-10-29T07:46:17.894+05:30</when>
+<coord>73.917036 18.550195 484.52679443359375</coord>
+<when>2026-10-29T07:46:20.896+05:30</when>
+<coord>73.917134 18.55016 485.418212890625</coord>
+<when>2026-10-29T07:46:23.899+05:30</when>
+<coord>73.917227 18.550126 482.8658447265625</coord>
+<when>2026-10-29T07:46:26.892+05:30</when>
+<coord>73.917325 18.550112 483.5225830078125</coord>
+<when>2026-10-29T07:46:29.924+05:30</when>
+<coord>73.917424 18.550087 485.1551513671875</coord>
+<when>2026-10-29T07:46:32.898+05:30</when>
+<coord>73.91753 18.550066 485.389404296875</coord>
+<when>2026-10-29T07:46:35.894+05:30</when>
+<coord>73.917628 18.550049 485.004150390625</coord>
+<when>2026-10-29T07:46:39.891+05:30</when>
+<coord>73.917737 18.550062 485.0433349609375</coord>
+<when>2026-10-29T07:46:42.904+05:30</when>
+<coord>73.917831 18.550069 486.4212646484375</coord>
+<when>2026-10-29T07:46:45.892+05:30</when>
+<coord>73.917932 18.550079 486.05615234375</coord>
+<when>2026-10-29T07:46:48.939+05:30</when>
+<coord>73.918024 18.550109 485.1944580078125</coord>
+<when>2026-10-29T07:46:51.893+05:30</when>
+<coord>73.918117 18.550134 482.79754638671875</coord>
+<when>2026-10-29T07:46:55.896+05:30</when>
+<coord>73.918223 18.5501 483.6090087890625</coord>
+<when>2026-10-29T07:46:58.898+05:30</when>
+<coord>73.918321 18.550061 483.16650390625</coord>
+<when>2026-10-29T07:47:02.898+05:30</when>
+<coord>73.91839 18.54998 485.56396484375</coord>
+<when>2026-10-29T07:47:06.898+05:30</when>
+<coord>73.918462 18.549899 486.5562744140625</coord>
+<when>2026-10-29T07:47:11.894+05:30</when>
+<coord>73.918462 18.549783 491.53363037109375</coord>
+<when>2026-10-29T07:47:15.894+05:30</when>
+<coord>73.918395 18.54969 490.13311767578125</coord>
+<when>2026-10-29T07:47:18.896+05:30</when>
+<coord>73.918343 18.549605 490.50830078125</coord>
+<when>2026-10-29T07:47:21.897+05:30</when>
+<coord>73.918283 18.549493 490.2425537109375</coord>
+<when>2026-10-29T07:47:25.894+05:30</when>
+<coord>73.918207 18.549415 492.42535400390625</coord>
+<when>2026-10-29T07:47:29.89+05:30</when>
+<coord>73.918116 18.549347 492.63458251953125</coord>
+<when>2026-10-29T07:47:32.889+05:30</when>
+<coord>73.91801 18.549328 494.0426025390625</coord>
+<when>2026-10-29T07:47:36.894+05:30</when>
+<coord>73.917893 18.549314 493.33807373046875</coord>
+<when>2026-10-29T07:47:39.9+05:30</when>
+<coord>73.917794 18.549334 490.482666015625</coord>
+<when>2026-10-29T07:47:42.901+05:30</when>
+<coord>73.917682 18.549383 488.676513671875</coord>
+<when>2026-10-29T07:47:45.894+05:30</when>
+<coord>73.917574 18.549386 488.0413818359375</coord>
+<when>2026-10-29T07:47:48.898+05:30</when>
+<coord>73.917449 18.549366 489.3223876953125</coord>
+<when>2026-10-29T07:47:51.901+05:30</when>
+<coord>73.917352 18.549321 489.41351318359375</coord>
+<when>2026-10-29T07:47:56.898+05:30</when>
+<coord>73.917259 18.549298 488.91845703125</coord>
+<when>2026-10-29T07:47:59.892+05:30</when>
+<coord>73.917146 18.549327 490.1295166015625</coord>
+<when>2026-10-29T07:48:02.9+05:30</when>
+<coord>73.917057 18.549379 489.37744140625</coord>
+<when>2026-10-29T07:48:05.899+05:30</when>
+<coord>73.91695 18.549411 488.06011962890625</coord>
+<when>2026-10-29T07:48:08.899+05:30</when>
+<coord>73.916846 18.549403 489.969970703125</coord>
+<when>2026-10-29T07:48:11.907+05:30</when>
+<coord>73.916751 18.549374 489.3740234375</coord>
+<when>2026-10-29T07:48:15.899+05:30</when>
+<coord>73.916668 18.549329 487.5313720703125</coord>
+<when>2026-10-29T07:48:19.899+05:30</when>
+<coord>73.916582 18.549265 488.78369140625</coord>
+<when>2026-10-29T07:48:22.9+05:30</when>
+<coord>73.916491 18.549308 489.2591552734375</coord>
+<when>2026-10-29T07:48:25.903+05:30</when>
+<coord>73.916408 18.549406 487.74688720703125</coord>
+<when>2026-10-29T07:48:28.904+05:30</when>
+<coord>73.916349 18.549505 484.324462890625</coord>
+<when>2026-10-29T07:48:30.901+05:30</when>
+<coord>73.916239 18.549682 486.44921875</coord>
+<when>2026-10-29T07:48:33.893+05:30</when>
+<coord>73.916258 18.549786 484.42724609375</coord>
+<when>2026-10-29T07:48:38.9+05:30</when>
+<coord>73.916281 18.549896 484.40521240234375</coord>
+<when>2026-10-29T07:48:41.902+05:30</when>
+<coord>73.916299 18.550028 486.98583984375</coord>
+<when>2026-10-29T07:48:44.893+05:30</when>
+<coord>73.916342 18.550137 484.8880615234375</coord>
+<when>2026-10-29T07:48:48.899+05:30</when>
+<coord>73.916397 18.550222 482.8482666015625</coord>
+<when>2026-10-29T07:48:51.901+05:30</when>
+<coord>73.916486 18.550255 482.0474853515625</coord>
+<when>2026-10-29T07:49:01.895+05:30</when>
+<coord>73.916554 18.550293 481.91754150390625</coord>
+<when>2026-10-29T07:49:01.93+05:30</when>
+<coord>73.916554 18.550293 481.91754150390625</coord>
+<when>2026-10-29T07:49:12.894+05:30</when>
+<coord>73.916657 18.550292 485.9796142578125</coord>
+<when>2026-10-29T07:49:19.903+05:30</when>
+<coord>73.91676 18.550296 486.570068359375</coord>
+<when>2026-10-29T07:49:26.895+05:30</when>
+<coord>73.916856 18.550285 486.07177734375</coord>
+<when>2026-10-29T07:49:33.894+05:30</when>
+<coord>73.916952 18.55025 487.1177978515625</coord>
+<when>2026-10-29T07:49:40.889+05:30</when>
+<coord>73.917023 18.550173 488.27886962890625</coord>
+<when>2026-10-29T07:49:46.898+05:30</when>
+<coord>73.917128 18.550154 488.9970703125</coord>
+<when>2026-10-29T07:49:53.899+05:30</when>
+<coord>73.917226 18.550125 487.04766845703125</coord>
+<when>2026-10-29T07:50:00.892+05:30</when>
+<coord>73.917328 18.550105 489.21099853515625</coord>
+<when>2026-10-29T07:50:04.891+05:30</when>
+<coord>73.917434 18.550079 489.5482177734375</coord>
+<when>2026-10-29T07:50:07.892+05:30</when>
+<coord>73.917554 18.550061 489.3602294921875</coord>
+<when>2026-10-29T07:50:10.893+05:30</when>
+<coord>73.917657 18.550065 489.29974365234375</coord>
+<when>2026-10-29T07:50:13.893+05:30</when>
+<coord>73.917763 18.550077 488.8662109375</coord>
+<when>2026-10-29T07:50:17.942+05:30</when>
+<coord>73.917867 18.550097 486.150390625</coord>
+<when>2026-10-29T07:50:20.894+05:30</when>
+<coord>73.917962 18.550106 485.6439208984375</coord>
+<when>2026-10-29T07:50:23.893+05:30</when>
+<coord>73.918068 18.550121 484.64422607421875</coord>
+<when>2026-10-29T07:50:26.893+05:30</when>
+<coord>73.918175 18.550106 483.10272216796875</coord>
+<when>2026-10-29T07:50:29.892+05:30</when>
+<coord>73.918268 18.550072 483.9169921875</coord>
+<when>2026-10-29T07:50:32.911+05:30</when>
+<coord>73.918368 18.550012 483.6363525390625</coord>
+<when>2026-10-29T07:50:36.901+05:30</when>
+<coord>73.918448 18.549911 485.2867431640625</coord>
+<when>2026-10-29T07:50:40.919+05:30</when>
+<coord>73.918478 18.549823 485.2001953125</coord>
+<when>2026-10-29T07:50:44.893+05:30</when>
+<coord>73.918437 18.549718 487.01806640625</coord>
+<when>2026-10-29T07:50:49.893+05:30</when>
+<coord>73.918372 18.549636 479.3680419921875</coord>
+<when>2026-10-29T07:50:52.892+05:30</when>
+<coord>73.918299 18.54953 479.327392578125</coord>
+<when>2026-10-29T07:50:55.891+05:30</when>
+<coord>73.918192 18.549443 481.901611328125</coord>
+<when>2026-10-29T07:50:58.896+05:30</when>
+<coord>73.918094 18.549372 485.531982421875</coord>
+<when>2026-10-29T07:51:00.893+05:30</when>
+<coord>73.917981 18.549271 486.6412353515625</coord>
+<when>2026-10-29T07:51:02.891+05:30</when>
+<coord>73.917871 18.54924 488.4632568359375</coord>
+<when>2026-10-29T07:51:05.902+05:30</when>
+<coord>73.917748 18.549323 488.7191162109375</coord>
+<when>2026-10-29T07:51:07.902+05:30</when>
+<coord>73.917629 18.54937 488.052734375</coord>
+<when>2026-10-29T07:51:10.896+05:30</when>
+<coord>73.917537 18.549397 487.02655029296875</coord>
+<when>2026-10-29T07:51:13.894+05:30</when>
+<coord>73.917429 18.549366 487.1468505859375</coord>
+<when>2026-10-29T07:51:16.904+05:30</when>
+<coord>73.917316 18.549315 488.3040771484375</coord>
+<when>2026-10-29T07:51:20.89+05:30</when>
+<coord>73.917205 18.549324 490.2115478515625</coord>
+<when>2026-10-29T07:51:23.962+05:30</when>
+<coord>73.917102 18.549344 492.5142822265625</coord>
+<when>2026-10-29T07:51:26.898+05:30</when>
+<coord>73.916989 18.549394 493.0992431640625</coord>
+<when>2026-10-29T07:51:28.891+05:30</when>
+<coord>73.916877 18.549427 493.37451171875</coord>
+<when>2026-10-29T07:51:31.889+05:30</when>
+<coord>73.916798 18.549375 489.72314453125</coord>
+<when>2026-10-29T07:51:35.896+05:30</when>
+<coord>73.916691 18.549363 488.825439453125</coord>
+<when>2026-10-29T07:51:39.89+05:30</when>
+<coord>73.916595 18.549334 490.43798828125</coord>
+<when>2026-10-29T07:51:43.896+05:30</when>
+<coord>73.916487 18.549325 493.021728515625</coord>
+<when>2026-10-29T07:51:47.891+05:30</when>
+<coord>73.916384 18.549385 492.3892822265625</coord>
+<when>2026-10-29T07:51:50.891+05:30</when>
+<coord>73.916317 18.549481 488.8714599609375</coord>
+<when>2026-10-29T07:51:53.893+05:30</when>
+<coord>73.91628 18.549608 489.2193603515625</coord>
+<when>2026-10-29T07:51:56.897+05:30</when>
+<coord>73.916282 18.549716 488.35345458984375</coord>
+<when>2026-10-29T07:52:00.896+05:30</when>
+<coord>73.916297 18.549836 489.4163818359375</coord>
+<when>2026-10-29T07:52:03.896+05:30</when>
+<coord>73.916308 18.549946 488.9879150390625</coord>
+<when>2026-10-29T07:52:06.9+05:30</when>
+<coord>73.916326 18.550056 486.89434814453125</coord>
+<when>2026-10-29T07:52:12.909+05:30</when>
+<coord>73.916347 18.550153 486.0338134765625</coord>
+<when>2026-10-29T07:52:18.89+05:30</when>
+<coord>73.916408 18.550224 488.6070556640625</coord>
+<when>2026-10-29T07:52:24.89+05:30</when>
+<coord>73.916485 18.550278 488.11749267578125</coord>
+<when>2026-10-29T07:52:30.914+05:30</when>
+<coord>73.916589 18.550308 488.915771484375</coord>
+<when>2026-10-29T07:52:37.895+05:30</when>
+<coord>73.916683 18.55033 488.4703369140625</coord>
+<when>2026-10-29T07:52:45.892+05:30</when>
+<coord>73.916777 18.550288 487.232421875</coord>
+<when>2026-10-29T07:52:52.895+05:30</when>
+<coord>73.916878 18.550267 488.33978271484375</coord>
+<when>2026-10-29T07:52:59.903+05:30</when>
+<coord>73.916967 18.550231 489.26776123046875</coord>
+<when>2026-10-29T07:53:06.91+05:30</when>
+<coord>73.917059 18.55018 489.72412109375</coord>
+<when>2026-10-29T07:53:13.908+05:30</when>
+<coord>73.917159 18.550146 489.162109375</coord>
+<when>2026-10-29T07:53:20.906+05:30</when>
+<coord>73.917257 18.550112 489.9896240234375</coord>
+<when>2026-10-29T07:53:27.912+05:30</when>
+<coord>73.917357 18.550101 491.62738037109375</coord>
+<when>2026-10-29T07:53:34.906+05:30</when>
+<coord>73.917456 18.550085 490.481201171875</coord>
+<when>2026-10-29T07:53:39.936+05:30</when>
+<coord>73.917573 18.550075 489.5921630859375</coord>
+<when>2026-10-29T07:53:42.905+05:30</when>
+<coord>73.917695 18.550102 489.8543701171875</coord>
+<when>2026-10-29T07:53:46.901+05:30</when>
+<coord>73.917816 18.55008 488.948486328125</coord>
+<when>2026-10-29T07:53:50.91+05:30</when>
+<coord>73.917948 18.55013 485.077392578125</coord>
+<when>2026-10-29T07:53:55.91+05:30</when>
+<coord>73.918069 18.55013 482.86724853515625</coord>
+<when>2026-10-29T07:53:58.908+05:30</when>
+<coord>73.918183 18.550112 482.9404296875</coord>
+<when>2026-10-29T07:54:01.906+05:30</when>
+<coord>73.918279 18.550101 483.9554443359375</coord>
+<when>2026-10-29T07:54:04.904+05:30</when>
+<coord>73.918376 18.550071 485.0738525390625</coord>
+<when>2026-10-29T07:54:07.896+05:30</when>
+<coord>73.918466 18.549996 488.60784912109375</coord>
+<when>2026-10-29T07:54:12.911+05:30</when>
+<coord>73.918482 18.549898 491.0040283203125</coord>
+<when>2026-10-29T07:54:17.909+05:30</when>
+<coord>73.918525 18.549815 489.874755859375</coord>
+<when>2026-10-29T07:54:21.904+05:30</when>
+<coord>73.918449 18.549722 491.5902099609375</coord>
+<when>2026-10-29T07:54:24.892+05:30</when>
+<coord>73.918365 18.549651 492.4569091796875</coord>
+<when>2026-10-29T07:54:27.893+05:30</when>
+<coord>73.918284 18.549556 489.73358154296875</coord>
+<when>2026-10-29T07:54:30.887+05:30</when>
+<coord>73.918221 18.549469 485.9266357421875</coord>
+<when>2026-10-29T07:54:33.895+05:30</when>
+<coord>73.918145 18.549399 485.4556884765625</coord>
+<when>2026-10-29T07:54:37.889+05:30</when>
+<coord>73.918033 18.54936 486.5743408203125</coord>
+<when>2026-10-29T07:54:40.889+05:30</when>
+<coord>73.917912 18.549341 489.3642578125</coord>
+<when>2026-10-29T07:54:43.888+05:30</when>
+<coord>73.917807 18.54935 489.61505126953125</coord>
+<when>2026-10-29T07:54:46.889+05:30</when>
+<coord>73.917696 18.549388 484.9444580078125</coord>
+<when>2026-10-29T07:54:49.889+05:30</when>
+<coord>73.917577 18.549415 485.87567138671875</coord>
+<when>2026-10-29T07:54:52.892+05:30</when>
+<coord>73.917446 18.549398 487.3096923828125</coord>
+<when>2026-10-29T07:54:56.896+05:30</when>
+<coord>73.917354 18.549363 487.596923828125</coord>
+<when>2026-10-29T07:55:00.888+05:30</when>
+<coord>73.917221 18.549363 487.251708984375</coord>
+<when>2026-10-29T07:55:03.89+05:30</when>
+<coord>73.917109 18.549389 490.373046875</coord>
+<when>2026-10-29T07:55:06.891+05:30</when>
+<coord>73.917008 18.549437 489.31005859375</coord>
+<when>2026-10-29T07:55:09.89+05:30</when>
+<coord>73.91691 18.549445 486.06866455078125</coord>
+<when>2026-10-29T07:55:13.888+05:30</when>
+<coord>73.916811 18.549426 485.08447265625</coord>
+<when>2026-10-29T07:55:16.888+05:30</when>
+<coord>73.916719 18.549386 488.4429931640625</coord>
+<when>2026-10-29T07:55:19.889+05:30</when>
+<coord>73.916614 18.549361 489.6292724609375</coord>
+<when>2026-10-29T07:55:21.89+05:30</when>
+<coord>73.91646 18.54933 491.68798828125</coord>
+<when>2026-10-29T07:55:24.889+05:30</when>
+<coord>73.916379 18.5494 491.4776611328125</coord>
+<when>2026-10-29T07:55:27.892+05:30</when>
+<coord>73.916274 18.549494 488.989501953125</coord>
+<when>2026-10-29T07:55:32.89+05:30</when>
+<coord>73.916257 18.549584 487.1005859375</coord>
+<when>2026-10-29T07:55:36.899+05:30</when>
+<coord>73.916237 18.549675 485.072509765625</coord>
+<when>2026-10-29T07:55:41.905+05:30</when>
+<coord>73.916274 18.549771 483.10235595703125</coord>
+<when>2026-10-29T07:55:48.891+05:30</when>
+<coord>73.916276 18.549873 486.6134033203125</coord>
+<when>2026-10-29T07:55:52.905+05:30</when>
+<coord>73.916265 18.549964 488.65234375</coord>
+<when>2026-10-29T07:55:57.889+05:30</when>
+<coord>73.916266 18.550066 487.81982421875</coord>
+<when>2026-10-29T07:56:04.909+05:30</when>
+<coord>73.916328 18.550153 486.8994140625</coord>
+<when>2026-10-29T07:56:10.902+05:30</when>
+<coord>73.916391 18.55022 489.89202880859375</coord>
+<when>2026-10-29T07:56:16.898+05:30</when>
+<coord>73.916467 18.55028 488.35455322265625</coord>
+<when>2026-10-29T07:56:21.907+05:30</when>
+<coord>73.91656 18.550309 487.7083740234375</coord>
+<when>2026-10-29T07:56:28.904+05:30</when>
+<coord>73.916669 18.550311 488.825927734375</coord>
+<when>2026-10-29T07:56:35.887+05:30</when>
+<coord>73.916783 18.550303 488.3477783203125</coord>
+<when>2026-10-29T07:56:42.901+05:30</when>
+<coord>73.916887 18.550281 488.316162109375</coord>
+<when>2026-10-29T07:56:48.889+05:30</when>
+<coord>73.916977 18.550221 487.578369140625</coord>
+<when>2026-10-29T07:56:53.897+05:30</when>
+<coord>73.917066 18.550152 485.6790771484375</coord>
+<when>2026-10-29T07:56:56.907+05:30</when>
+<coord>73.91716 18.550132 487.034423828125</coord>
+<when>2026-10-29T07:56:59.889+05:30</when>
+<coord>73.917258 18.5501 487.6197509765625</coord>
+<when>2026-10-29T07:57:02.888+05:30</when>
+<coord>73.91736 18.550077 487.5673828125</coord>
+<when>2026-10-29T07:57:05.888+05:30</when>
+<coord>73.917461 18.550069 487.56488037109375</coord>
+<when>2026-10-29T07:57:09.893+05:30</when>
+<coord>73.917565 18.550053 489.6607666015625</coord>
+<when>2026-10-29T07:57:12.89+05:30</when>
+<coord>73.917668 18.55006 489.556640625</coord>
+<when>2026-10-29T07:57:16.887+05:30</when>
+<coord>73.91778 18.550087 489.2750244140625</coord>
+<when>2026-10-29T07:57:20.894+05:30</when>
+<coord>73.917883 18.550074 485.74139404296875</coord>
+<when>2026-10-29T07:57:23.896+05:30</when>
+<coord>73.917976 18.550102 485.37353515625</coord>
+<when>2026-10-29T07:57:26.89+05:30</when>
+<coord>73.918067 18.550134 485.39752197265625</coord>
+<when>2026-10-29T07:57:30.889+05:30</when>
+<coord>73.918188 18.550136 485.6517333984375</coord>
+<when>2026-10-29T07:57:33.895+05:30</when>
+<coord>73.918281 18.550105 484.35784912109375</coord>
+<when>2026-10-29T07:57:36.891+05:30</when>
+<coord>73.918394 18.550034 484.30523681640625</coord>
+<when>2026-10-29T07:57:40.9+05:30</when>
+<coord>73.918452 18.549947 485.0718994140625</coord>
+<when>2026-10-29T07:57:44.898+05:30</when>
+<coord>73.918454 18.549843 486.5390625</coord>
+<when>2026-10-29T07:57:48.889+05:30</when>
+<coord>73.918438 18.54975 486.032470703125</coord>
+<when>2026-10-29T07:57:51.911+05:30</when>
+<coord>73.918382 18.549676 485.9237060546875</coord>
+<when>2026-10-29T07:57:56.892+05:30</when>
+<coord>73.918328 18.549601 486.159912109375</coord>
+<when>2026-10-29T07:57:59.893+05:30</when>
+<coord>73.91828 18.549492 483.75146484375</coord>
+<when>2026-10-29T07:58:02.927+05:30</when>
+<coord>73.918252 18.549395 485.83734130859375</coord>
+<when>2026-10-29T07:58:02.957+05:30</when>
+<coord/>
+<ExtendedData>
+<SchemaData schemaUrl="#schema">
+<SimpleArrayData name="trackpoint_type">
+<value>SEGMENT_START_MANUAL</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>IDLE</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>TRACKPOINT</value>
+<value>SEGMENT_END_MANUAL</value>
+</SimpleArrayData>
+<SimpleArrayData name="speed">
+<value />
+<value>0.8</value>
+<value>1.1</value>
+<value>1.4</value>
+<value>1.1</value>
+<value>2.1</value>
+<value>3.8</value>
+<value>3</value>
+<value>1.9</value>
+<value>1.5</value>
+<value>1.5</value>
+<value>4.3</value>
+<value>4.6</value>
+<value>5.7</value>
+<value>3.2</value>
+<value>1.6</value>
+<value>2.3</value>
+<value>1.8</value>
+<value>2.5</value>
+<value>2.8</value>
+<value>1.1</value>
+<value>2.3</value>
+<value>1.6</value>
+<value>2.2</value>
+<value>2.6</value>
+<value>1.9</value>
+<value>1.7</value>
+<value>2.4</value>
+<value>2.1</value>
+<value>2.8</value>
+<value>3.3</value>
+<value>1.1</value>
+<value>2.7</value>
+<value>3.3</value>
+<value>2.8</value>
+<value>3.2</value>
+<value>3.6</value>
+<value>3.2</value>
+<value>3</value>
+<value>2.8</value>
+<value>3.2</value>
+<value>2.1</value>
+<value>3.4</value>
+<value>2.9</value>
+<value>3.3</value>
+<value>2.7</value>
+<value>3</value>
+<value>2.7</value>
+<value>2</value>
+<value>2.3</value>
+<value>3.6</value>
+<value>3.5</value>
+<value>1.9</value>
+<value>2</value>
+<value>2.4</value>
+<value>2.2</value>
+<value>3.4</value>
+<value>3.3</value>
+<value>2.8</value>
+<value>3</value>
+<value>1.9</value>
+<value>2.1</value>
+<value>1.6</value>
+<value>2.4</value>
+<value>3</value>
+<value>1.7</value>
+<value>2.5</value>
+<value>2.1</value>
+<value>1.5</value>
+<value>2</value>
+<value>4</value>
+<value>3.8</value>
+<value>5.9</value>
+<value>1</value>
+<value>3</value>
+<value>4.7</value>
+<value>3.3</value>
+<value>2.4</value>
+<value>3.8</value>
+<value>0</value>
+<value>0</value>
+<value>1.3</value>
+<value>1.7</value>
+<value>1.4</value>
+<value>1</value>
+<value>2.7</value>
+<value>1.1</value>
+<value>1.4</value>
+<value>2.1</value>
+<value>2.8</value>
+<value>3.9</value>
+<value>3.9</value>
+<value>3.6</value>
+<value>2.3</value>
+<value>3</value>
+<value>2.9</value>
+<value>3.1</value>
+<value>4.6</value>
+<value>3.2</value>
+<value>4.5</value>
+<value>0.4</value>
+<value>1.3</value>
+<value>1.9</value>
+<value>3.1</value>
+<value>3.7</value>
+<value>3.2</value>
+<value>5.3</value>
+<value>4.5</value>
+<value>5.3</value>
+<value>5.2</value>
+<value>2.7</value>
+<value>4.3</value>
+<value>3.7</value>
+<value>4.3</value>
+<value>3.8</value>
+<value>4.9</value>
+<value>5.2</value>
+<value>1.2</value>
+<value>2</value>
+<value>2.3</value>
+<value>1.1</value>
+<value>3.5</value>
+<value>2.1</value>
+<value>1.9</value>
+<value>2.1</value>
+<value>2.7</value>
+<value>3.1</value>
+<value>1.5</value>
+<value>1.3</value>
+<value>1.5</value>
+<value>1.8</value>
+<value>2</value>
+<value>1.9</value>
+<value>1.9</value>
+<value>1</value>
+<value>1.1</value>
+<value>1.9</value>
+<value>2</value>
+<value>1.5</value>
+<value>1.9</value>
+<value>2</value>
+<value>4.5</value>
+<value>3</value>
+<value>3.6</value>
+<value>5.1</value>
+<value>2.8</value>
+<value>3.2</value>
+<value>4.1</value>
+<value>5</value>
+<value>3.7</value>
+<value>1.1</value>
+<value>0.6</value>
+<value>2.3</value>
+<value>3.8</value>
+<value>2.4</value>
+<value>2.2</value>
+<value>1.7</value>
+<value>2.8</value>
+<value>3.7</value>
+<value>3.2</value>
+<value>3.5</value>
+<value>3.2</value>
+<value>3.5</value>
+<value>1.2</value>
+<value>4.4</value>
+<value>3</value>
+<value>3.5</value>
+<value>3.3</value>
+<value>2.4</value>
+<value>2.5</value>
+<value>4</value>
+<value>5.4</value>
+<value>3.4</value>
+<value>4.2</value>
+<value>2.2</value>
+<value>1.6</value>
+<value>1.9</value>
+<value>1.9</value>
+<value>2.1</value>
+<value>1.8</value>
+<value>1.4</value>
+<value>1.3</value>
+<value>1.6</value>
+<value>2</value>
+<value>1.7</value>
+<value>2.6</value>
+<value>1.5</value>
+<value>1.9</value>
+<value>3.7</value>
+<value>2.7</value>
+<value>3.5</value>
+<value>3.7</value>
+<value>3</value>
+<value>3.3</value>
+<value>2.7</value>
+<value>2.8</value>
+<value>3.1</value>
+<value>2.4</value>
+<value>2.5</value>
+<value>3</value>
+<value>3.4</value>
+<value>4.7</value>
+<value>2.5</value>
+<value>2.6</value>
+<value>2.5</value>
+<value>2.7</value>
+<value>1.9</value>
+<value>4.9</value>
+<value>1.3</value>
+<value />
+</SimpleArrayData>
+<SimpleArrayData name="elevation_gain">
+<value />
+<value />
+<value />
+<value />
+<value />
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.8</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.2</value>
+<value>3.3</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.8</value>
+<value>0</value>
+<value>4.2</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.7</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.6</value>
+<value />
+<value />
+<value />
+<value />
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.1</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>4.2</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>5.1</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.2</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value />
+</SimpleArrayData>
+<SimpleArrayData name="elevation_loss">
+<value />
+<value />
+<value />
+<value />
+<value />
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.8</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.2</value>
+<value>3.3</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.8</value>
+<value>0</value>
+<value>4.2</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.7</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.6</value>
+<value />
+<value />
+<value />
+<value />
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.1</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>4.2</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>5.1</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>3.2</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value>0</value>
+<value />
+</SimpleArrayData>
+<SimpleArrayData name="accuracy_horizontal">
+<value />
+<value>5.2</value>
+<value>4</value>
+<value>4</value>
+<value>4.4</value>
+<value>4.4</value>
+<value>4.8</value>
+<value>4.9</value>
+<value>4.6</value>
+<value>4.5</value>
+<value>5.3</value>
+<value>7.8</value>
+<value>7.9</value>
+<value>7.9</value>
+<value>5.4</value>
+<value>5.3</value>
+<value>6.7</value>
+<value>6.3</value>
+<value>6.7</value>
+<value>7.8</value>
+<value>7.2</value>
+<value>6.2</value>
+<value>7</value>
+<value>6.7</value>
+<value>8.2</value>
+<value>7.5</value>
+<value>6.8</value>
+<value>5.4</value>
+<value>5.8</value>
+<value>5.3</value>
+<value>5</value>
+<value>4.3</value>
+<value>4</value>
+<value>3.8</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>4.1</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>4.7</value>
+<value>3.8</value>
+<value>5.5</value>
+<value>8.8</value>
+<value>4.7</value>
+<value>5.9</value>
+<value>6.6</value>
+<value>5.4</value>
+<value>7.7</value>
+<value>6.3</value>
+<value>3.9</value>
+<value>5.5</value>
+<value>4.7</value>
+<value>6</value>
+<value>8.7</value>
+<value>5.7</value>
+<value>4.3</value>
+<value>5</value>
+<value>4.6</value>
+<value>4.9</value>
+<value>8.6</value>
+<value>9</value>
+<value>9.8</value>
+<value>9.3</value>
+<value>10.8</value>
+<value>6.9</value>
+<value>3.8</value>
+<value>5.9</value>
+<value>6.5</value>
+<value>7.2</value>
+<value>7.3</value>
+<value>6</value>
+<value>4</value>
+<value>4</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>6.1</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>4</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>3.9</value>
+<value>3.9</value>
+<value>4</value>
+<value>3.8</value>
+<value>4.6</value>
+<value>6.7</value>
+<value>6</value>
+<value>7.7</value>
+<value>10.8</value>
+<value>15</value>
+<value>17.1</value>
+<value>8</value>
+<value>8.2</value>
+<value>5.3</value>
+<value>6.8</value>
+<value>6.5</value>
+<value>6.4</value>
+<value>5.8</value>
+<value>6.1</value>
+<value>8.2</value>
+<value>5.7</value>
+<value>5.2</value>
+<value>6.4</value>
+<value>8.1</value>
+<value>14.2</value>
+<value>8.1</value>
+<value>6.5</value>
+<value>4.1</value>
+<value>4.9</value>
+<value>6.1</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>4.6</value>
+<value>3.8</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>5</value>
+<value>4.4</value>
+<value>5</value>
+<value>3.9</value>
+<value>4</value>
+<value>3.8</value>
+<value>4.6</value>
+<value>4.1</value>
+<value>3.8</value>
+<value>4.6</value>
+<value>5</value>
+<value>6.1</value>
+<value>9</value>
+<value>7</value>
+<value>5.7</value>
+<value>6.7</value>
+<value>7.3</value>
+<value>8</value>
+<value>6.2</value>
+<value>6.3</value>
+<value>4.8</value>
+<value>5</value>
+<value>6.5</value>
+<value>7.2</value>
+<value>5</value>
+<value>5.2</value>
+<value>4.4</value>
+<value>5.5</value>
+<value>6</value>
+<value>8.8</value>
+<value>11.4</value>
+<value>8.1</value>
+<value>11.1</value>
+<value>5.5</value>
+<value>4.2</value>
+<value>4</value>
+<value>4.5</value>
+<value>4.7</value>
+<value>4.3</value>
+<value>4.3</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.9</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>4</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>4</value>
+<value>3.9</value>
+<value>3.8</value>
+<value>3.8</value>
+<value>3.9</value>
+<value>5.4</value>
+<value>7.4</value>
+<value>8.7</value>
+<value>4.7</value>
+<value />
+</SimpleArrayData>
+</SchemaData>
+</ExtendedData>
+</Track>
+</MultiTrack>
+</Placemark>
+</Document>
+</kml>
