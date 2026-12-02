@@ -383,6 +383,24 @@ public class PreferencesUtils {
         setBoolean(R.string.show_tour_key, tour);
     }
 
+    /** The user opted out of the optional monthly support reminder. */
+    public static boolean isSupportReminderDisabled() {
+        return getBoolean(R.string.support_reminder_disabled_key, false);
+    }
+
+    public static void setSupportReminderDisabled(boolean disabled) {
+        setBoolean(R.string.support_reminder_disabled_key, disabled);
+    }
+
+    /** First recording that started the cooldown, or the last time the reminder was shown. */
+    public static long getSupportReminderAnchor() {
+        return getLong(R.string.support_reminder_anchor_key, 0);
+    }
+
+    public static void setSupportReminderAnchor(long anchorMillis) {
+        setLong(R.string.support_reminder_anchor_key, anchorMillis);
+    }
+
     public static UnitSystem getUnitSystem() {
         final String STATS_UNIT_DEFAULT = resources.getString(R.string.stats_units_default);
 

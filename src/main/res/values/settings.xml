@@ -365,6 +365,9 @@
     <string name="show_tour_key" translatable="false">showTour</string>
     <bool name="show_tour_default" translatable="false">true</bool>
 
+    <string name="support_reminder_disabled_key" translatable="false">supportReminderDisabled</string>
+    <string name="support_reminder_anchor_key" translatable="false">supportReminderAnchor</string>
+
     <!-- User Interface Settings -->
 
     <string name="deleted20250703" translatable="false">uiDynamicColors</string> <!-- DELETED -->
