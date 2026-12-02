@@ -383,13 +383,13 @@ public class PreferencesUtils {
         setBoolean(R.string.show_tour_key, tour);
     }
 
-    /** The user opted out of the optional monthly support reminder. */
-    public static boolean isSupportReminderDisabled() {
-        return getBoolean(R.string.support_reminder_disabled_key, false);
+    /** The optional monthly support reminder is enabled by default. */
+    public static boolean isSupportReminderEnabled() {
+        return getBoolean(R.string.support_reminder_enabled_key, true);
     }
 
-    public static void setSupportReminderDisabled(boolean disabled) {
-        setBoolean(R.string.support_reminder_disabled_key, disabled);
+    public static void setSupportReminderEnabled(boolean enabled) {
+        setBoolean(R.string.support_reminder_enabled_key, enabled);
     }
 
     /** First recording that started the cooldown, or the last time the reminder was shown. */

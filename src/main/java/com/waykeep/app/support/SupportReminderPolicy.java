@@ -24,10 +24,11 @@ public final class SupportReminderPolicy {
      * @param latestTrackStartMillis start time of the newest saved track, or 0 when there is none
      * @param anchorMillis           first recording that started the clock, or the last time the
      *                               reminder was shown; 0 means no anchor yet
+     * @param enabled                the user has not opted out of reminders
      */
     public static boolean shouldShow(long nowMillis, long latestTrackStartMillis, long anchorMillis,
-                                     boolean disabled, boolean recording) {
-        if (disabled || recording || latestTrackStartMillis <= 0 || anchorMillis <= 0) {
+                                     boolean enabled, boolean recording) {
+        if (!enabled || recording || latestTrackStartMillis <= 0 || anchorMillis <= 0) {
             return false;
         }
         if (latestTrackStartMillis <= anchorMillis) {

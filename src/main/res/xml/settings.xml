@@ -51,6 +51,20 @@
         android:summary="@string/settings_api_summary"
         android:title="@string/settings_api_title" />
 
+    <PreferenceCategory android:title="@string/settings_about_title">
+        <Preference
+            android:icon="@drawable/ic_help_24dp"
+            android:key="@string/settings_support_key"
+            android:summary="@string/support_reminder_settings_summary"
+            android:title="@string/support_reminder_settings_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="@string/support_reminder_enabled_key"
+            android:summary="@string/support_reminder_toggle_summary"
+            android:title="@string/support_reminder_toggle_title" />
+    </PreferenceCategory>
+
     <com.waykeep.app.settings.ResetDialogPreference
         android:dialogMessage="@string/settings_reset_confirm_message"
         android:dialogTitle="@string/settings_reset_confirm_title"

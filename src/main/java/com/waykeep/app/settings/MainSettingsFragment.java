@@ -1,6 +1,9 @@
 package com.waykeep.app.settings;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
@@ -10,6 +13,8 @@ import androidx.preference.PreferenceFragmentCompat;
 import com.waykeep.app.R;
 
 public class MainSettingsFragment extends PreferenceFragmentCompat {
+
+    private static final String TAG = MainSettingsFragment.class.getSimpleName();
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -52,6 +57,15 @@ public class MainSettingsFragment extends PreferenceFragmentCompat {
 
         findPreference(getString(R.string.settings_api_key)).setOnPreferenceClickListener(preference -> {
             ((SettingsActivity) getActivity()).openScreen(getString(R.string.settings_api_key));
+            return true;
+        });
+
+        findPreference(getString(R.string.settings_support_key)).setOnPreferenceClickListener(preference -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.support_url))));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not open the support page.", e);
+            }
             return true;
         });
     }

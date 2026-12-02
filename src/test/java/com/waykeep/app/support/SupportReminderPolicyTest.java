@@ -21,41 +21,46 @@ public class SupportReminderPolicyTest {
 
     @Test
     public void noSavedTracksMeansNoReminder() {
-        assertFalse(SupportReminderPolicy.shouldShow(NOW, 0, ANCHOR, false, false));
+        assertFalse(SupportReminderPolicy.shouldShow(NOW, 0, ANCHOR, true, false));
     }
 
     @Test
-    public void disabledMeansNoReminder() {
-        assertFalse(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, ANCHOR, true, false));
+    public void noReminderUntilTheAnchorIsInitialized() {
+        assertFalse(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, 0, true, false));
+    }
+
+    @Test
+    public void disabledReminderMeansNoReminder() {
+        assertFalse(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, ANCHOR, false, false));
     }
 
     @Test
     public void recordingMeansNoReminder() {
-        assertFalse(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, ANCHOR, false, true));
+        assertFalse(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, ANCHOR, true, true));
     }
 
     @Test
     public void noReminderBeforeThirtyDays() {
         long anchor = NOW - 29 * DAY;
-        assertFalse(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, anchor, false, false));
+        assertFalse(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, anchor, true, false));
     }
 
     @Test
     public void showsOnTheThirtiethDayWithANewRecording() {
-        assertTrue(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, ANCHOR, false, false));
+        assertTrue(SupportReminderPolicy.shouldShow(NOW, NEW_TRACK, ANCHOR, true, false));
     }
 
     @Test
     public void noReminderAfterThirtyDaysWithoutANewRecording() {
         long oldTrack = ANCHOR - DAY;
-        assertFalse(SupportReminderPolicy.shouldShow(NOW, oldTrack, ANCHOR, false, false));
+        assertFalse(SupportReminderPolicy.shouldShow(NOW, oldTrack, ANCHOR, true, false));
     }
 
     @Test
     public void aTrackStartedAfterTheAnchorIsANewRecording() {
         long anchor = NOW - 31 * DAY;
         long track = anchor + 1;
-        assertTrue(SupportReminderPolicy.shouldShow(NOW, track, anchor, false, false));
+        assertTrue(SupportReminderPolicy.shouldShow(NOW, track, anchor, true, false));
     }
 
     @Test

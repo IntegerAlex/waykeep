@@ -51,6 +51,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -90,6 +91,7 @@ import com.waykeep.app.diagnostics.DiagnosticsRecovery;
 import com.waykeep.app.diagnostics.DiagnosticsRecovery.RecoveryCandidate;
 import com.waykeep.app.diagnostics.DiagnosticsShare;
 import com.waykeep.app.databinding.TrackListBinding;
+import com.waykeep.app.databinding.DialogSupportReminderBinding;
 import com.waykeep.app.io.file.backup.BackupUtils;
 import com.waykeep.app.io.file.importer.GpxRouteParser;
 import com.waykeep.app.io.file.importer.RoutePoint;
@@ -104,6 +106,7 @@ import com.waykeep.app.services.TrackRecordingServiceConnection;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.settings.SettingsActivity;
 import com.waykeep.app.settings.UnitSystem;
+import com.waykeep.app.support.SupportReminderPolicy;
 import com.waykeep.app.share.ShareTrackImageActivity;
 import com.waykeep.app.share.ShareUtils;
 import com.waykeep.app.ui.TrackListAdapter;
@@ -158,6 +161,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private final Handler acquisitionHandler = new Handler(Looper.getMainLooper());
     private final Runnable acquisitionTicker = this::tickAcquisition;
     private RecordingStatus recordingStatus = TrackRecordingService.STATUS_DEFAULT;
+    private long latestTrackStartMillis;
 
     // Callback when an item is selected in the contextual action mode
     private final ActivityUtils.ContextualActionModeCallback contextualActionModeCallback = new ActivityUtils.ContextualActionModeCallback() {
@@ -702,12 +706,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 return;
             }
             // Insight covers the whole history, so skip it while the feed is filtered.
-            final InsightSummary insight = TextUtils.isEmpty(query)
+            final boolean unfiltered = TextUtils.isEmpty(query);
+            final InsightSummary insight = unfiltered
                     ? InsightSummary.compute(items, Instant.now(), ZoneId.systemDefault(),
                     PreferencesUtils.getWeeklyGoalDistance())
                     : null;
             final TrackListIterator.Item latest = items.isEmpty() ? null : items.get(0);
-            final List<TrackListIterator.Item> feedItems = TextUtils.isEmpty(query) && items.size() > 1
+            final List<TrackListIterator.Item> feedItems = unfiltered && items.size() > 1
                     ? items.subList(1, items.size())
                     : items;
             runOnUiThread(() -> {
@@ -717,15 +722,80 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                     boolean empty = items.isEmpty();
                     viewBinding.trackListEmptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
                     if (empty) {
-                        boolean searching = !TextUtils.isEmpty(query);
+                        boolean searching = !unfiltered;
                         viewBinding.trackListEmptyMessage.setText(searching ? R.string.track_list_no_results : R.string.track_list_empty_message);
                         viewBinding.trackListEmptyAction.setVisibility(searching ? View.GONE : View.VISIBLE);
                     }
-                    renderLatestRoute(TextUtils.isEmpty(query) ? latest : null);
+                    renderLatestRoute(unfiltered ? latest : null);
                     renderInsight(insight);
+                    if (unfiltered) {
+                        latestTrackStartMillis = latest == null ? 0 : latest.startTime().toEpochMilli();
+                        maybeShowSupportReminder();
+                    }
                 }
             });
         });
+    }
+
+    /**
+     * Optional support reminder. It follows recordings, not a timer: there must be a
+     * completed track newer than the anchor, 30 days must have passed, and the service
+     * must be bound and idle. No location or usage history is involved.
+     */
+    private void maybeShowSupportReminder() {
+        if (!recordingStatusReady || recordingStatus.isRecording()
+                || latestTrackStartMillis <= 0
+                || !TextUtils.isEmpty(searchQuery)
+                || viewBinding == null || isFinishing() || isDestroyed()
+                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            return;
+        }
+
+        long now = System.currentTimeMillis();
+        long storedAnchor = PreferencesUtils.getSupportReminderAnchor();
+        long anchor = SupportReminderPolicy.normalizeAnchor(now, storedAnchor);
+        if (anchor != storedAnchor) {
+            PreferencesUtils.setSupportReminderAnchor(anchor);
+        }
+        if (anchor == 0) {
+            // Start the clock at the first recording we see; do not ask on the first run.
+            PreferencesUtils.setSupportReminderAnchor(latestTrackStartMillis);
+            return;
+        }
+        if (!SupportReminderPolicy.shouldShow(now, latestTrackStartMillis, anchor,
+                PreferencesUtils.isSupportReminderEnabled(), recordingStatus.isRecording())) {
+            return;
+        }
+
+        // Persist before showing so a repeated list load cannot open two dialogs.
+        PreferencesUtils.setSupportReminderAnchor(now);
+        showSupportReminderDialog();
+    }
+
+    private void showSupportReminderDialog() {
+        DialogSupportReminderBinding dialogBinding = DialogSupportReminderBinding.inflate(getLayoutInflater());
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setView(dialogBinding.getRoot())
+                .create();
+
+        dialogBinding.supportReminderDonate.setOnClickListener(view -> {
+            openSupportPage();
+            dialog.dismiss();
+        });
+        dialogBinding.supportReminderNotNow.setOnClickListener(view -> dialog.dismiss());
+        dialogBinding.supportReminderNever.setOnClickListener(view -> {
+            PreferencesUtils.setSupportReminderEnabled(false);
+            dialog.dismiss();
+        });
+        dialog.show();
+    }
+
+    private void openSupportPage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.support_url))));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not open the support page.", e);
+        }
     }
 
     /**
@@ -1049,6 +1119,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             // A run just ended, so a new recoverable session may exist; rescan once.
             if (wasRecording) recoveryScanCompleted = false;
             maybePromptRecovery();
+            maybeShowSupportReminder();
         }
     }
 
