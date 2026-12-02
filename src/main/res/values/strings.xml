@@ -106,12 +106,12 @@ limitations under the License.
 
     <!-- Optional support reminder. Keep this low-pressure and free of any benefits. -->
     <string name="support_reminder_title">Support Waykeep</string>
-    <string name="support_reminder_message">Waykeep is free and open source. I maintain it independently, and financial contributions help fund its development and maintenance. If you’d like to help, you can contribute any amount through UPI or bank transfer on my website. Waykeep will remain free either way.</string>
+    <string name="support_reminder_message">Waykeep is free and open source. I maintain it independently, and financial contributions help fund its development and maintenance. If you’d like to help, you can contribute any amount through UPI on my website. Waykeep will remain free either way.</string>
     <string name="support_reminder_donate">Donate</string>
     <string name="support_reminder_not_now">Not now</string>
     <string name="support_reminder_never">Don’t show again</string>
     <string name="support_reminder_settings_title">Support Waykeep</string>
-    <string name="support_reminder_settings_summary">Contribute any amount via UPI or bank transfer. Waykeep remains free and open source.</string>
+    <string name="support_reminder_settings_summary">Contribute any amount via UPI. Waykeep remains free and open source.</string>
     <string name="support_reminder_toggle_title">Monthly support reminder</string>
     <string name="support_reminder_toggle_summary">Shows at most once a month after a saved recording.</string>
     <string name="settings_about_title">About</string>
