@@ -1,0 +1,6 @@
+v1.3.1
+
+• Optional support reminder after a saved recording, at most once every 30 days. Waykeep stays free and open source.
+• The reminder never appears while recording, during GPS acquisition, or in the trip summary.
+• Settings now has an About section with the support link and a monthly reminder switch.
+• No new permissions, background jobs, notifications, or analytics.
