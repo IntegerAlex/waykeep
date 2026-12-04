@@ -1007,10 +1007,9 @@ limitations under the License.
     <string name="hold_to_stop">Hold to stop</string>
     <string name="stop_recording_title">Stop recording?</string>
     <string name="share_ai_title">Analyze with AI</string>
-    <string name="share_ai_prompt">Analyze this GPX run: overall pace and splits, heart-rate zones if present, elevation impact, and 3 specific things to improve. Keep it short and actionable.</string>
-    <string name="share_ai_prompt_copied">Analysis prompt copied — paste it with the file</string>
-    <string name="share_ai_preparing">Preparing file for AI analysis…</string>
-    <string name="share_ai_failed">Could not prepare the file. Please try again.</string>
+    <string name="share_ai_prompt">Analyze this activity (%1$s): overall pace and splits, heart-rate zones if present, elevation impact, and 3 specific things to improve. Keep it short and actionable.</string>
+    <string name="share_ai_prompt_copied">Copied — paste it into your AI app</string>
+    <string name="share_ai_preparing">Preparing analysis…</string>
     <string name="stop_recording_message">The current track will be saved.</string>
     <string name="instant_export_enabled_summary">Export track to storage after recording is finished</string>
     <string name="instant_export_enabled_title">Instant post-workout export</string>

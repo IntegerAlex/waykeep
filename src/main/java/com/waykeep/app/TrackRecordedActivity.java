@@ -16,6 +16,7 @@
 
 package com.waykeep.app;
 
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -304,27 +305,27 @@ public class TrackRecordedActivity extends AbstractTrackDeleteActivity implement
                             Intent fileIntent = Intent.createChooser(ShareUtils.newShareFileIntent(this, trackId), null);
                             startActivity(fileIntent);
                         } else {
-                            String prompt = getString(R.string.share_ai_prompt);
-                            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                            if (clipboard != null) {
-                                clipboard.setPrimaryClip(ClipData.newPlainText("ai_prompt", prompt));
-                            }
                             Toast.makeText(this, R.string.share_ai_preparing, Toast.LENGTH_SHORT).show();
                             new Thread(() -> {
                                 String text = ShareUtils.buildAiAnalysisText(this, trackId);
                                 runOnUiThread(() -> {
-                                    if (isFinishing()) {
+                                    if (isFinishing() || isDestroyed()) {
                                         return;
                                     }
-                                    ClipboardManager cb = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                                    if (cb != null) {
-                                        cb.setPrimaryClip(ClipData.newPlainText("ai_prompt", text));
+                                    ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                                    if (clipboard != null) {
+                                        clipboard.setPrimaryClip(ClipData.newPlainText("ai_prompt", text));
                                     }
                                     Toast.makeText(this, R.string.share_ai_prompt_copied, Toast.LENGTH_LONG).show();
                                     Intent send = new Intent(Intent.ACTION_SEND);
                                     send.setType("text/plain");
                                     send.putExtra(Intent.EXTRA_TEXT, text);
-                                    startActivity(Intent.createChooser(send, getString(R.string.share_ai_title)));
+                                    try {
+                                        startActivity(Intent.createChooser(send, getString(R.string.share_ai_title)));
+                                    } catch (ActivityNotFoundException e) {
+                                        // No app accepts text; the payload is already on the clipboard.
+                                        Log.i(TAG, "No activity for the AI share intent");
+                                    }
                                 });
                             }).start();
                         }
