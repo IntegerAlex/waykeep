@@ -147,6 +147,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private UUID deferredRecoverySessionId;
     private UUID recoveryWorkSessionId;
     private boolean recordingStatusReady;
+    private boolean startAfterBackgroundPermission;
     private boolean recoveryScanInFlight;
     private boolean recoveryScanCompleted;
     private boolean insightReady;
@@ -254,6 +255,10 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         requestRequiredPermissions();
         backgroundPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
             // Best-effort survival aid; recording proceeds regardless. Chain the battery prompt next.
+            if (startAfterBackgroundPermission) {
+                startAfterBackgroundPermission = false;
+                startRecordingNow();
+            }
             showBatteryPrompt();
         });
         gpxRoutePicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
@@ -342,16 +347,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             // Not Recording -> Recording
             UiHaptics.perform(view, UiHaptics.Action.START);
             Log.i(TAG, "Starting recording");
-            updateGpsMenuItem(false, true);
-            startSensorsOrRecording((service, connection) -> {
-                Track.Id trackId = service.startNewTrack();
-
-                ensureBackgroundResilience();
-
-                Intent newIntent = IntentUtils.newIntent(TrackListActivity.this, TrackRecordingActivity.class);
-                newIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
-                startActivity(newIntent);
-            });
+            startRecordingWithBackgroundDisclosure();
         });
         viewBinding.trackListFabAction.setOnLongClickListener((view) -> {
             if (!recordingStatus.isRecording()) {
@@ -1265,24 +1261,36 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     }
 
     /**
-     * After a run starts, ask for the two things that keep it alive when swiped away:
-     * background location (Android 10+) and battery-optimization exemption (low-RAM /
-     * aggressive OEM killers). Recording already proceeds; these only improve survival.
-     * Prompts chain one at a time instead of stacking.
+     * Background location is requested only after an in-app disclosure the user can see.
+     * The recording starts after the disclosure is answered, so the permission prompt is
+     * never hidden behind the recording screen.
      */
-    private void ensureBackgroundResilience() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !PermissionRequester.BACKGROUND.hasPermission(this)) {
+    private void startRecordingWithBackgroundDisclosure() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                && !PermissionRequester.BACKGROUND.hasPermission(this)) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.permission_background_title)
                     .setMessage(R.string.permission_background_message)
-                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> showBatteryPrompt())
-                    .setPositiveButton(android.R.string.ok, (dialog, which) ->
-                            backgroundPermissionLauncher.launch(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}))
-                    .setOnCancelListener(dialog -> showBatteryPrompt())
+                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> startRecordingNow())
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        startAfterBackgroundPermission = true;
+                        backgroundPermissionLauncher.launch(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION});
+                    })
+                    .setOnCancelListener(dialog -> startRecordingNow())
                     .show();
             return;
         }
-        showBatteryPrompt();
+        startRecordingNow();
+    }
+
+    private void startRecordingNow() {
+        updateGpsMenuItem(false, true);
+        startSensorsOrRecording((service, connection) -> {
+            Track.Id trackId = service.startNewTrack();
+            Intent newIntent = IntentUtils.newIntent(this, TrackRecordingActivity.class);
+            newIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
+            startActivity(newIntent);
+        });
     }
 
     private void showBatteryPrompt() {
