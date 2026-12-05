@@ -209,7 +209,6 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
             Intent newIntent = IntentUtils.newIntent(TrackRecordingActivity.this, TrackStoppedActivity.class)
                     .putExtra(TrackStoppedActivity.EXTRA_TRACK_ID, trackId);
             startActivity(newIntent);
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
             finish();
             return true;
         });
@@ -638,6 +637,9 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
             return;
         }
         statusDotPulse = ValueAnimator.ofFloat(0.35f, 1f);
+        // Ambient-loop exception to the ≤500 ms interactive rule (motion spec R4):
+        // a slow recording-live pulse, not a user-triggered transition. The
+        // animationsDisabled() guard above is the reduced-motion reference pattern.
         statusDotPulse.setDuration(1200);
         statusDotPulse.setRepeatCount(ValueAnimator.INFINITE);
         statusDotPulse.setRepeatMode(ValueAnimator.REVERSE);

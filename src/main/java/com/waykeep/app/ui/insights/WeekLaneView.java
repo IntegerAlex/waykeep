@@ -6,15 +6,17 @@ import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
+import android.view.animation.PathInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.motion.MotionUtils;
 import com.waykeep.app.R;
 
 /**
@@ -36,6 +38,7 @@ public class WeekLaneView extends View {
     private double currentM;
     private double goalM;
     private double averageM;
+    private boolean hasValues;
     private float progress;
     @Nullable
     private ValueAnimator animator;
@@ -67,24 +70,79 @@ public class WeekLaneView extends View {
 
     /**
      * Updates the lane and animates the runner to the new position. Safe to call repeatedly.
+     *
+     * <p>Data-keyed (2026-12-05 motion spec, amendment 2): animation runs only when the
+     * sanitized (current, goal, average) triple changes. An unchanged call snaps instantly
+     * to the true progress — repeated LiveData emissions must never replay the lane, and a
+     * cancelled/interrupted animation must never leave a false value on screen. Reduced
+     * motion ("Remove animations", animator scale 0) also snaps instantly.</p>
      */
     public void setValues(double currentM, double goalM, double averageM) {
+        boolean firstShow = !hasValues;
+        boolean unchanged = hasValues && sameValues(this.currentM, this.goalM, this.averageM,
+                currentM, goalM, averageM);
         this.currentM = sanitize(currentM);
         this.goalM = sanitize(goalM);
         this.averageM = sanitize(averageM);
+        hasValues = true;
 
-        float target = goalM > 0 ? (float) Math.max(0, Math.min(1, currentM / goalM)) : 0f;
+        float target = targetProgress(this.currentM, this.goalM);
+        long canonicalMs = animationDurationMs(firstShow, unchanged, animationsDisabled());
         if (animator != null) {
             animator.cancel();
+            animator = null;
+        }
+        if (canonicalMs == 0) {
+            progress = target;
+            invalidate();
+            return;
         }
         animator = ValueAnimator.ofFloat(progress, target);
-        animator.setDuration(650);
-        animator.setInterpolator(new DecelerateInterpolator(1.6f));
+        if (firstShow) {
+            animator.setDuration(MotionUtils.resolveThemeDuration(getContext(),
+                    com.google.android.material.R.attr.motionDurationLong1, 450));
+            animator.setInterpolator(MotionUtils.resolveThemeInterpolator(getContext(),
+                    com.google.android.material.R.attr.motionEasingEmphasizedDecelerateInterpolator,
+                    new PathInterpolator(0.05f, 0.7f, 0.1f, 1f)));
+        } else {
+            animator.setDuration(MotionUtils.resolveThemeDuration(getContext(),
+                    com.google.android.material.R.attr.motionDurationShort4, 200));
+            animator.setInterpolator(MotionUtils.resolveThemeInterpolator(getContext(),
+                    com.google.android.material.R.attr.motionEasingStandardDecelerateInterpolator,
+                    new PathInterpolator(0f, 0f, 0f, 1f)));
+        }
         animator.addUpdateListener(animation -> {
             progress = (float) animation.getAnimatedValue();
             invalidate();
         });
         animator.start();
+    }
+
+    private boolean animationsDisabled() {
+        return Settings.Global.getFloat(getContext().getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+    }
+
+    /** Canonical token values behind {@link #animationDurationMs}: Long1=450, Short4=200. */
+    static long animationDurationMs(boolean firstShow, boolean unchanged, boolean animationsDisabled) {
+        if (animationsDisabled || unchanged) {
+            return 0;
+        }
+        return firstShow ? 450 : 200;
+    }
+
+    static boolean sameValues(double c1, double g1, double a1, double c2, double g2, double a2) {
+        return sanitize(c1) == sanitize(c2)
+                && sanitize(g1) == sanitize(g2)
+                && sanitize(a1) == sanitize(a2);
+    }
+
+    static float targetProgress(double currentM, double goalM) {
+        double goal = sanitize(goalM);
+        if (goal <= 0) {
+            return 0f;
+        }
+        return (float) Math.max(0, Math.min(1, sanitize(currentM) / goal));
     }
 
     private static double sanitize(double value) {

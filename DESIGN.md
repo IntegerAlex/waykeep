@@ -53,9 +53,18 @@ The display face is used only at large sizes. Research on glanceable reading fin
 
 ## Motion
 
-- The week lane fills and the runner marker travels to the current distance in 650 ms with a decelerate curve. It is the one authored moment on the home.
+Full spec: `docs/design/2026-12-05-animation-flow-vibe-research.md` §6 (approved 2026-12-05).
+Motion explains state and never decorates it; durations/easing come from Material motion
+tokens via `MotionUtils`, never hard-coded.
+
+- The week lane is data-keyed: unchanged (current, goal, average) snaps instantly; first
+  show fills in `motionDurationLong1` (450 ms) emphasized-decelerate, later changes in
+  `motionDurationShort4` (200 ms). It is the one authored moment on the home.
 - Segmented tabs switch instantly; no decorative entrance animations.
-- System animation scale is respected by `ValueAnimator`.
+- Reduced motion is correctness: animator scale 0 (or a cancelled animation) snaps every
+  animated value to its true final state — never a frozen mid-value.
+- Activity transitions use theme defaults; no stock `android.R.anim` fades. The recording
+  dot's 1200 ms pulse is the one ambient-loop exception (recording-live signal).
 
 ## Components
 

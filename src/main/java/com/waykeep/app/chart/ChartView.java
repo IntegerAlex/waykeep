@@ -38,6 +38,8 @@ import android.widget.Scroller;
 import androidx.annotation.NonNull;
 import androidx.core.view.GestureDetectorCompat;
 
+import com.google.android.material.motion.MotionUtils;
+
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -72,6 +74,7 @@ public class ChartView extends View {
     private static final int MAX_ZOOM_LEVEL = 10;
 
     private static final long INSPECTION_HIDE_DELAY_MS = 2000;
+    // Fallback only: tokenised to motionDurationMedium1 (250 ms) in startInspectionFade.
     private static final long INSPECTION_FADE_MS = 250;
 
     private static final NumberFormat X_NUMBER_FORMAT = NumberFormat.getIntegerInstance();
@@ -1212,7 +1215,8 @@ public class ChartView extends View {
         }
         cancelFade();
         inspectionFade = ValueAnimator.ofFloat(inspectionAlpha, 0f);
-        inspectionFade.setDuration(INSPECTION_FADE_MS);
+        inspectionFade.setDuration(MotionUtils.resolveThemeDuration(getContext(),
+                com.google.android.material.R.attr.motionDurationMedium1, (int) INSPECTION_FADE_MS));
         inspectionFade.addUpdateListener(animation -> {
             inspectionAlpha = (float) animation.getAnimatedValue();
             invalidate();
