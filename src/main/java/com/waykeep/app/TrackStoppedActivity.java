@@ -2,12 +2,18 @@ package com.waykeep.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.util.Pair;
 import android.view.View;
+import android.view.animation.PathInterpolator;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.OneShotPreDrawListener;
+
+import com.google.android.material.motion.MotionUtils;
 
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.ActivityType;
@@ -24,6 +30,7 @@ import com.waykeep.app.services.TrackRecordingServiceConnection;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.ui.aggregatedStatistics.ConfirmDeleteDialogFragment;
 import com.waykeep.app.ui.memory.MemoryStripController;
+import com.waykeep.app.ui.trackmap.TrackThumbnailLoader;
 import com.waykeep.app.util.IntentUtils;
 import com.waykeep.app.util.StringUtils;
 
@@ -37,6 +44,10 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
 
     private Track.Id trackId;
 
+    private TrackThumbnailLoader heroThumbnailLoader;
+
+    private boolean heroRevealed;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -46,6 +57,8 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
             Log.e(TAG, "TrackStoppedActivity needs EXTRA_TRACK_ID.");
             finish();
         }
+
+        heroThumbnailLoader = new TrackThumbnailLoader(this);
 
         ContentProviderUtils contentProviderUtils = new ContentProviderUtils(this);
         Track track = contentProviderUtils.getTrack(trackId);
@@ -73,6 +86,8 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
         viewBinding.trackEditDescription.setText(track.description());
 
         new MemoryStripController(this, findViewById(R.id.memory_strip_view), trackId, null);
+
+        renderStoppedHeroArtwork();
 
         viewBinding.time.setText(StringUtils.formatElapsedTime(track.statistics().movingDuration()));
 
@@ -113,6 +128,81 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
         });
 
         viewBinding.discardButton.setOnClickListener(v -> ConfirmDeleteDialogFragment.showDialog(getSupportFragmentManager(), trackId));
+    }
+
+    /**
+     * Summary-first end of run (motion spec Step 2): the route artwork leads the screen,
+     * the edit form follows below it. Same loader, size and inset as the detail hero;
+     * points are read on the loader's background executor, never on the main thread.
+     * A track without plottable points hides the hero rather than showing an empty tile.
+     */
+    private void renderStoppedHeroArtwork() {
+        if (trackId == null) {
+            return;
+        }
+        OneShotPreDrawListener.add(viewBinding.trackStoppedRouteImage, () -> {
+            int width = viewBinding.trackStoppedRouteImage.getWidth();
+            int height = viewBinding.trackStoppedRouteImage.getHeight();
+            float density = getResources().getDisplayMetrics().density;
+            heroThumbnailLoader.load(trackId, width, height,
+                    Math.round(28 * density), Math.round(5 * density), bitmap -> {
+                if (viewBinding == null) {
+                    return;
+                }
+                if (bitmap != null) {
+                    viewBinding.trackStoppedRouteImage.setImageBitmap(bitmap);
+                    settleHeroIntoFrame();
+                } else {
+                    viewBinding.trackStoppedHero.setVisibility(View.GONE);
+                }
+            });
+        });
+    }
+
+    /**
+     * The one expressive moment per run: the route settles into frame once
+     * (motionDurationLong1, emphasized-decelerate). Stats and form are never animated —
+     * numbers are true immediately. Reduced motion snaps to the final frame instantly.
+     */
+    private void settleHeroIntoFrame() {
+        if (heroRevealed) {
+            return;
+        }
+        heroRevealed = true;
+        ImageView image = viewBinding.trackStoppedRouteImage;
+        if (heroSettleDurationMs(animationsDisabled()) == 0) {
+            image.setAlpha(1f);
+            image.setTranslationY(0f);
+            return;
+        }
+        image.setAlpha(0f);
+        image.setTranslationY(12f * getResources().getDisplayMetrics().density);
+        image.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(MotionUtils.resolveThemeDuration(this,
+                        com.google.android.material.R.attr.motionDurationLong1, 450))
+                .setInterpolator(MotionUtils.resolveThemeInterpolator(this,
+                        com.google.android.material.R.attr.motionEasingEmphasizedDecelerateInterpolator,
+                        new PathInterpolator(0.05f, 0.7f, 0.1f, 1f)))
+                .start();
+    }
+
+    static long heroSettleDurationMs(boolean animationsDisabled) {
+        return animationsDisabled ? 0 : 450;
+    }
+
+    private boolean animationsDisabled() {
+        return Settings.Global.getFloat(getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (heroThumbnailLoader != null) {
+            heroThumbnailLoader.evictAll();
+        }
     }
 
     private void storeTrackMetaData(ContentProviderUtils contentProviderUtils, Track track) {
