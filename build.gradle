@@ -96,7 +96,11 @@ android {
         }
         release {
             crunchPngs = false
-            minifyEnabled = false
+            // R8: Play flags builds whose DEX is not obfuscated (warning under 25%).
+            // Rules live in proguard-rules.pro; see README_RELEASE.md.
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 

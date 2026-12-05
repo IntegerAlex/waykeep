@@ -44,6 +44,21 @@ the same unsigned APK SHA-256 for v1.1.0,
 `cd92bb25a0e5664e5c8e0fdea8e079c2d9b5d944e458cfbfc01ac58bfa7b6b26`
 (`com.waykeep.app_waykeep-v1.1.0_6891-reproducible-release-unsigned.apk`).
 
+## Minification (R8)
+
+Release builds run R8 and resource shrinking (release buildType in `build.gradle`);
+the rules live in `proguard-rules.pro`, applied next to `proguard-android-optimize.txt`.
+Play warns when a bundle's DEX is under 25% obfuscated, so do not turn this off.
+
+`proguard-rules.pro` must keep `com.waykeep.app.settings.**`: those preferences are
+instantiated by class name from `res/xml` (`PreferenceInflater` resolves the string with
+`Class.forName`), a reference R8 cannot see, and losing them crashes Settings.
+
+After changing rules, inspect `build/outputs/mapping/<variant>/` — `mapping.txt` for what
+was renamed, `resources.txt` for shrinker decisions (e.g. `xml:_generated_res_locale_config`
+must remain "reachable from AndroidManifest.xml") — and smoke-test Settings and a track's
+Chart tab on a device before releasing.
+
 ## Distribution
 
 Website: <https://waykeep.gossorg.in>
