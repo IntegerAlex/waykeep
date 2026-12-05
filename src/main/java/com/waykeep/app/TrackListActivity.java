@@ -50,6 +50,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
@@ -798,6 +799,15 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
      * Fills the latest-route hero. The whole route is fitted into the frame; the hero is hidden
      * while the feed is filtered, so it always matches the unfiltered history.
      */
+    static boolean useSharedElementTransition(boolean animationsDisabled, boolean heroBitmapPresent) {
+        return !animationsDisabled && heroBitmapPresent;
+    }
+
+    private boolean animationsDisabled() {
+        return Settings.Global.getFloat(getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+    }
+
     private void renderLatestRoute(@Nullable TrackListIterator.Item latest) {
         if (viewBinding == null) {
             return;
@@ -808,9 +818,20 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             return;
         }
         viewBinding.latestRouteHero.setVisibility(View.VISIBLE);
-        viewBinding.latestRouteHero.setOnClickListener(view -> startActivity(
-                IntentUtils.newIntent(this, TrackRecordedActivity.class)
-                        .putExtra(TrackRecordedActivity.EXTRA_TRACK_ID, latest.id())));
+        viewBinding.latestRouteHero.setOnClickListener(view -> {
+            Intent intent = IntentUtils.newIntent(this, TrackRecordedActivity.class)
+                    .putExtra(TrackRecordedActivity.EXTRA_TRACK_ID, latest.id());
+            // Motion spec Step 3: the route artwork morphs Home -> detail. Reduced
+            // motion or a missing hero bitmap degrades to a plain launch.
+            if (useSharedElementTransition(animationsDisabled(),
+                    viewBinding.latestRouteImage.getDrawable() != null)) {
+                ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                        this, viewBinding.latestRouteImage, "route_hero");
+                startActivity(intent, options.toBundle());
+            } else {
+                startActivity(intent);
+            }
+        });
 
         DistanceFormatter formatter = DistanceFormatter.Builder()
                 .setUnit(PreferencesUtils.getUnitSystem())

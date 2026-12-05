@@ -14,6 +14,12 @@
 
         <item name="windowActionModeOverlay">true</item>
 
+        <!-- Route-hero shared element (Home -> detail); see transition/route_hero_shared.xml -->
+        <item name="android:windowSharedElementEnterTransition">@transition/route_hero_shared</item>
+        <item name="android:windowSharedElementExitTransition">@transition/route_hero_shared</item>
+        <item name="android:windowSharedElementReturnTransition">@transition/route_hero_shared</item>
+        <item name="android:windowSharedElementReenterTransition">@transition/route_hero_shared</item>
+
         <item name="android:statusBarColor">?attr/colorSurfaceBright</item>
         <item name="android:navigationBarColor">?attr/colorSurfaceContainer</item>
         <!-- Material3-related: otherwise the actionbar does not overlay the SearchBar completely (with AppBarLayout) -->
@@ -52,6 +58,12 @@
 
         <!-- Differences to OpenTracksTheme -->
         <item name="bottomAppBarStyle">@style/Widget.OpenTracks.BottomAppBarOled</item>
+
+        <!-- Route-hero shared element (Home -> detail); see transition/route_hero_shared.xml -->
+        <item name="android:windowSharedElementEnterTransition">@transition/route_hero_shared</item>
+        <item name="android:windowSharedElementExitTransition">@transition/route_hero_shared</item>
+        <item name="android:windowSharedElementReturnTransition">@transition/route_hero_shared</item>
+        <item name="android:windowSharedElementReenterTransition">@transition/route_hero_shared</item>
 
         <item name="android:statusBarColor">@color/oled_friendly</item>
         <item name="android:windowLightStatusBar">false</item>

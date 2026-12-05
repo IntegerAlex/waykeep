@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared-element transition for the route hero: Home latest-route image ->
+     detail hero image (motion spec Step 3). Fade the rest of the scene out/in
+     while the shared route artwork morphs bounds. Duration mirrors the M3
+     long1 token (450 ms) used by the other emphasized hero moments; XML
+     transitions cannot reference theme duration attrs. -->
+<transitionSet xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="450"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
+    <fade android:fadingMode="fade_out" />
+    <changeBounds />
+    <fade android:fadingMode="fade_in" />
+</transitionSet>

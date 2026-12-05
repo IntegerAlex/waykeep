@@ -41,7 +41,8 @@ limitations under the License.
                 android:layout_width="match_parent"
                 android:layout_height="140dp"
                 android:contentDescription="@string/image_track"
-                android:scaleType="fitCenter" />
+                android:scaleType="fitCenter"
+                android:transitionName="route_hero" />
 
             <LinearLayout
                 android:layout_width="match_parent"
