@@ -60,7 +60,11 @@ import com.waykeep.app.util.StringUtils;
  */
 public class ChartView extends View {
 
-    static final int Y_AXIS_INTERVALS = 5;
+    /** Horizontal grid lines, and therefore Y tick labels: one fewer than this plus one. */
+    static final int Y_AXIS_INTERVALS = 4;
+
+    /** A longer hole in the samples is a pause: the line breaks instead of crossing it. */
+    private static final long PAUSE_GAP_MS = SpeedSmoother.PAUSE_GAP_MS;
 
     private static final int TARGET_X_AXIS_INTERVALS = 4;
 
@@ -97,7 +101,6 @@ public class ChartView extends View {
     private final int backgroundColor;
     private final Paint axisPaint;
     private final Paint xAxisMarkerPaint;
-    private final Paint xAxisTitlePaint;
     private final Paint gridPaint;
     private final Paint crosshairPaint;
     private final Paint tooltipBackgroundPaint;
@@ -245,6 +248,12 @@ public class ChartView extends View {
                 fontSizeSmall) {
             @Override
             protected Double extractDataFromChartPoint(@NonNull ChartPoint chartPoint) {
+                return chartPoint.smoothedSpeed();
+            }
+
+            @Override
+            Double extractTooltipValue(@NonNull ChartPoint chartPoint) {
+                // The line is smoothed; the readout is the sample the receiver actually gave.
                 return chartPoint.speed();
             }
 
@@ -272,6 +281,12 @@ public class ChartView extends View {
                 fontSizeSmall) {
             @Override
             protected Double extractDataFromChartPoint(@NonNull ChartPoint chartPoint) {
+                return chartPoint.smoothedPace();
+            }
+
+            @Override
+            Double extractTooltipValue(@NonNull ChartPoint chartPoint) {
+                // The line is smoothed; the readout is the sample the receiver actually gave.
                 return chartPoint.pace();
             }
 
@@ -374,17 +389,15 @@ public class ChartView extends View {
         axisPaint.setAntiAlias(true);
         axisPaint.setTextSize(fontSizeSmall);
 
+        // Ticks are context, not emphasis: quieter than the plotted line.
         xAxisMarkerPaint = new Paint(axisPaint);
         xAxisMarkerPaint.setTextAlign(Align.CENTER);
-
-        // The axis unit is a title, not a tick: quieter than the tick labels, but the same size.
-        xAxisTitlePaint = new Paint(axisPaint);
-        xAxisTitlePaint.setTextSize(fontSizeSmall);
-        xAxisTitlePaint.setColor(withAlpha(ThemeUtils.getTextColorPrimary(context), 0x99));
+        xAxisMarkerPaint.setColor(withAlpha(ThemeUtils.getTextColorPrimary(context), 0x99));
 
         gridPaint = new Paint();
         gridPaint.setStyle(Style.STROKE);
-        gridPaint.setColor(withAlpha(ThemeUtils.getTextColorPrimary(context), 0x1F));
+        // Faint enough that the line is the only thing the eye follows.
+        gridPaint.setColor(withAlpha(ThemeUtils.getTextColorPrimary(context), 0x14));
         gridPaint.setAntiAlias(true);
         gridPaint.setStrokeWidth(Math.max(1f, density * 0.5f));
 
@@ -441,8 +454,11 @@ public class ChartView extends View {
         this.chartByDistance = chartByDistance;
         if (changed) {
             recomputeXExtremities();
-            updateSeries();
+            // Dimensions must be rebuilt before the paths: updateSeries() maps every point through
+            // getX(), which reads maxX. The other order builds the paths against the previous axis'
+            // scale, so all points clamp onto one edge (a single vertical line) until the next reload.
             updateDimensions();
+            updateSeries();
             invalidate();
         }
     }
@@ -523,8 +539,10 @@ public class ChartView extends View {
         }
         selectedMetric = metric;
         applyMetricSelection();
-        updateSeries();
+        // Same order as setChartByDistance: the paths need the borders/marker widths that
+        // updateDimensions() computes for the newly selected metric.
         updateDimensions();
+        updateSeries();
         requestLayout();
         invalidate();
     }
@@ -586,8 +604,8 @@ public class ChartView extends View {
 
     /**
      * One-line summary of the selected metric, its unit, the horizontal axis and the data range.
-     * Used for the visible readout and as the chart's TalkBack description, so no one has to
-     * explore the plot point by point to learn what it shows.
+     * Only the chart's TalkBack description uses it: the visible caption is the shorter
+     * {@link #getSelectedMetricAverageLabel()}.
      */
     public String getSelectedMetricSummary() {
         ChartValueSeries series = seriesFor(selectedMetric);
@@ -600,6 +618,44 @@ public class ChartView extends View {
                 getContext().getString(chartByDistance ? R.string.chart_axis_distance : R.string.chart_axis_time),
                 series.formatValue(series.getDataMin()),
                 series.formatValue(series.getDataMax()));
+    }
+
+    /**
+     * The caption under the controls: the average of the selected metric, or its range where a
+     * mean would not mean anything (elevation). Null when the metric has no data.
+     */
+    public String getSelectedMetricAverageLabel() {
+        ChartValueSeries series = seriesFor(selectedMetric);
+        if (!series.hasData()) {
+            return null;
+        }
+        Context context = getContext();
+        if (series == paceSeries) {
+            // Harmonic mean: total time over total distance, not the (slower) mean of pace samples.
+            return context.getString(R.string.chart_average_pace,
+                    series.formatValue(series.getHarmonicMean()),
+                    context.getString(distanceUnitId()));
+        }
+        if (series == elevationSeries) {
+            return context.getString(R.string.chart_range,
+                    series.formatValue(series.getDataMin()),
+                    series.formatValue(series.getDataMax()),
+                    context.getString(getSelectedMetricUnitId()));
+        }
+        return context.getString(R.string.chart_average,
+                series.formatValue(series.getAverage()),
+                context.getString(getSelectedMetricUnitId()));
+    }
+
+    /**
+     * The distance unit as plotted on the X axis when it is a distance axis.
+     */
+    private int distanceUnitId() {
+        return switch (unitSystem) {
+            case METRIC -> R.string.unit_kilometer;
+            case IMPERIAL_FEET, IMPERIAL_METER -> R.string.unit_mile;
+            case NAUTICAL_IMPERIAL -> R.string.unit_nautical_mile;
+        };
     }
 
     /**
@@ -819,8 +875,8 @@ public class ChartView extends View {
             canvas.save();
 
             clipToGraphArea(canvas);
-            drawDataSeries(canvas);
             drawGrid(canvas);
+            drawDataSeries(canvas);
             drawInspectionMarkers(canvas);
 
             canvas.restore();
@@ -855,11 +911,22 @@ public class ChartView extends View {
      * @param canvas the canvas
      */
     private void drawDataSeries(Canvas canvas) {
+        float density = getResources().getDisplayMetrics().density;
         for (ChartValueSeries chartValueSeries : seriesList) {
             if (chartValueSeries.isEnabled() && chartValueSeries.hasData()) {
                 chartValueSeries.updateFillGradient(topBorder, topBorder + effectiveHeight);
                 // One metric is plotted at a time, so the area under it can always be filled.
                 chartValueSeries.drawPath(canvas, true);
+
+                // A dot on the newest sample says where the track currently is without a label.
+                if (chartValueSeries.hasLastPoint()) {
+                    float radius = 3.5f * density;
+                    seriesDotPaint.setColor(chartValueSeries.getStrokeColor());
+                    canvas.drawCircle(chartValueSeries.getLastX(), chartValueSeries.getLastY(),
+                            radius + seriesDotRingPaint.getStrokeWidth() / 2f, seriesDotRingPaint);
+                    canvas.drawCircle(chartValueSeries.getLastX(), chartValueSeries.getLastY(),
+                            radius, seriesDotPaint);
+                }
             }
         }
         drawOutOfRangeIndicators(canvas);
@@ -905,18 +972,12 @@ public class ChartView extends View {
     }
 
     /**
-     * Draws the grid.
+     * Draws the grid: horizontal bands only. Vertical rules made the plot read as a technical
+     * instrument; the X tick labels already mark where the track is laid out.
      *
      * @param canvas the canvas
      */
     private void drawGrid(Canvas canvas) {
-        // X axis grid
-        List<Double> xAxisMarkerPositions = getXAxisMarkerPositions(getXAxisInterval());
-        for (double position : xAxisMarkerPositions) {
-            int x = getX(position);
-            canvas.drawLine(x, topBorder, x, topBorder + effectiveHeight, gridPaint);
-        }
-        // Y axis grid
         float rightEdge = getX(maxX);
         for (int i = 0; i <= Y_AXIS_INTERVALS; i++) {
             double percentage = (double) i / Y_AXIS_INTERVALS;
@@ -927,25 +988,36 @@ public class ChartView extends View {
     }
 
     /**
-     * Draws the x axis.
+     * Draws the X tick labels. There is no axis rule and no unit title: the ticks say where the
+     * track is, and the first and last are anchored inside the plot so neither is clipped.
      *
      * @param canvas the canvas
      */
     private void drawXAxis(Canvas canvas) {
-        int x = getScrollX() + leftBorder;
-        int y = topBorder + effectiveHeight;
-        canvas.drawLine(x, y, x + effectiveWidth, y, axisPaint);
-        String label = getXAxisLabel();
-        Rect rect = getRect(xAxisTitlePaint, label);
-        int yOffset = rect.height() / 2;
-        canvas.drawText(label, x + effectiveWidth - rect.width(), y + 3 * yOffset, xAxisTitlePaint);
-
         double interval = getXAxisInterval();
         NumberFormat numberFormat = interval < 1 ? X_FRACTION_FORMAT : X_NUMBER_FORMAT;
-
-        for (double markerPosition : getXAxisMarkerPositions(interval)) {
-            drawXAxisMarker(canvas, markerPosition, numberFormat, spacer + rect.width(), spacer + yOffset);
+        for (double marker : getXAxisMarkerPositions(interval)) {
+            drawXAxisMarker(canvas, marker, numberFormat);
         }
+    }
+
+    /**
+     * Draws one X tick label, centred on its tick and nudged inward when it would run past the
+     * plot edge, so the first and last label are never clipped.
+     *
+     * @param canvas       the canvas
+     * @param value        the value
+     * @param numberFormat the number format
+     */
+    private void drawXAxisMarker(Canvas canvas, double value, NumberFormat numberFormat) {
+        String marker = chartByDistance ? numberFormat.format(value) : StringUtils.formatElapsedTime(Duration.ofMillis((long) value));
+        Rect rect = getRect(xAxisMarkerPaint, marker);
+        float y = topBorder + effectiveHeight + spacer + rect.height();
+
+        float left = getScrollX() + leftBorder;
+        float right = left + effectiveWidth;
+        float x = Math.min(Math.max(getX(value), left + rect.width() / 2f), right - rect.width() / 2f);
+        canvas.drawText(marker, x, y, xAxisMarkerPaint);
     }
 
     private String getXAxisLabel() {
@@ -959,24 +1031,6 @@ public class ChartView extends View {
         } else {
             return context.getString(R.string.description_time);
         }
-    }
-
-    /**
-     * Draws a x axis marker.
-     *
-     * @param canvas       canvas
-     * @param value        value
-     * @param numberFormat the number format
-     * @param xRightSpace  the space taken up by the x axis label
-     * @param yBottomSpace the space between x axis and marker
-     */
-    private void drawXAxisMarker(Canvas canvas, double value, NumberFormat numberFormat, int xRightSpace, int yBottomSpace) {
-        String marker = chartByDistance ? numberFormat.format(value) : StringUtils.formatElapsedTime((Duration.ofMillis((long) value)));
-        Rect rect = getRect(xAxisMarkerPaint, marker);
-        int markerXPos = getX(value);
-        int markerEndXPos = markerXPos + rect.width()/2;
-        if (markerEndXPos > getScrollX() + leftBorder + effectiveWidth - xRightSpace) return;
-        canvas.drawText(marker, markerXPos, topBorder + effectiveHeight + yBottomSpace + rect.height(), xAxisMarkerPaint);
     }
 
     private double getXAxisInterval() {
@@ -1012,11 +1066,8 @@ public class ChartView extends View {
      * @param canvas the canvas
      */
     private void drawYAxis(Canvas canvas) {
-        final int x = getScrollX() + leftBorder;
-        final int y = topBorder;
-        canvas.drawLine(x, y, x, y + effectiveHeight, axisPaint);
-
-        int markerXPosition = x - spacer;
+        // No axis rule: the tick labels and the grid bands already place the line vertically.
+        int markerXPosition = getScrollX() + leftBorder - spacer;
         // One metric is plotted at a time, so a single set of markers sits next to the axis.
         for (ChartValueSeries chartValueSeries : seriesList) {
             if (chartValueSeries.isEnabled() && chartValueSeries.hasData() || allowIfEmpty(chartValueSeries)) {
@@ -1256,7 +1307,11 @@ public class ChartView extends View {
             if (!series.isEnabled() || !series.hasData() || !series.isChartPointValid(inspectionPoint)) {
                 continue;
             }
-            double value = series.extractDataFromChartPoint(inspectionPoint);
+            Double value = series.extractTooltipValue(inspectionPoint);
+            if (value == null) {
+                // Raw sample missing (e.g. a stop): nothing honest to read out.
+                continue;
+            }
             lines.add(getContext().getString(series.getTitleId(unitSystem)) + "  " + series.formatValue(value));
             colors.add(series.getStrokeColor());
         }
@@ -1311,35 +1366,65 @@ public class ChartView extends View {
         }
     }
 
+    /**
+     * Rebuilds one series' paths. Every run of samples becomes its own closed area for the fill,
+     * and its own open line for the stroke: a sample the series cannot plot, or a pause longer
+     * than {@link #PAUSE_GAP_MS}, ends the run, so the line breaks instead of drawing straight
+     * across a stop. The newest point is remembered for the dot at the end of the line.
+     */
     private void updateSerie(ChartValueSeries series) {
         final int yCorner = topBorder + effectiveHeight;
-        final Path path = series.getPath();
+        final Path fill = series.getPath();
+        final Path stroke = series.getStrokePath();
 
-        path.rewind();
+        fill.rewind();
+        stroke.rewind();
+        series.clearLastPoint();
 
-        // Collect the visible points first so the smoothing can look at neighbours.
-        final List<float[]> points = new ArrayList<>();
+        final List<float[]> run = new ArrayList<>();
+        double lastTime = Double.NaN;
         for (ChartPoint point : chartPoints) {
-            if (!series.isChartPointValid(point)) {
+            boolean valid = series.isChartPointValid(point);
+            boolean paused = !Double.isNaN(lastTime) && point.time() - lastTime > PAUSE_GAP_MS;
+            if (!valid || paused) {
+                appendRun(fill, stroke, run, yCorner);
+                run.clear();
+                lastTime = Double.NaN;
+            }
+            if (!valid) {
                 continue;
             }
+
+            lastTime = point.time();
             double value = series.extractDataFromChartPoint(point);
             float x = getX(point.x(chartByDistance));
             float y = clampGraphY(getY(series, value), yCorner);
-            points.add(new float[]{x, y});
+            run.add(new float[]{x, y});
+            series.setLastPoint(x, y);
         }
+        appendRun(fill, stroke, run, yCorner);
+    }
+
+    /**
+     * Appends one run of points to both paths. The curve passes through every point, so peaks
+     * are preserved, while control points derived from the neighbours round the corners. Control
+     * points are clamped to the graph so the curve cannot overshoot the plot.
+     *
+     * <p>The fill is closed down to the baseline; the stroke stops at the last data point. That
+     * separation is what keeps the stroke from tracing the fill's outline: a rule along the
+     * baseline, and a wall down to it at every break in the data.
+     */
+    private void appendRun(Path fill, Path stroke, List<float[]> points, int yCorner) {
         if (points.isEmpty()) {
             return;
         }
 
-        final float firstX = points.get(0)[0];
-        // start from lower left corner
-        path.moveTo(firstX, yCorner);
-        path.lineTo(points.get(0)[0], points.get(0)[1]);
+        // Fill: start from the lower left corner, then up to the first data point.
+        fill.moveTo(points.get(0)[0], yCorner);
+        fill.lineTo(points.get(0)[0], points.get(0)[1]);
+        // Stroke: start directly at the first data point, so no edge is traced down to the base.
+        stroke.moveTo(points.get(0)[0], points.get(0)[1]);
 
-        // Catmull-Rom style smoothing: the curve passes through every data point, so peaks are
-        // preserved, while control points (derived from neighbours) round the corners. Control
-        // points are clamped to the graph so the curve cannot overshoot outside the plot.
         for (int i = 0; i < points.size() - 1; i++) {
             float[] p0 = points.get(Math.max(i - 1, 0));
             float[] p1 = points.get(i);
@@ -1351,15 +1436,13 @@ public class ChartView extends View {
             float c2x = p2[0] - (p3[0] - p1[0]) / 6f;
             float c2y = clampGraphY(p2[1] - (p3[1] - p1[1]) / 6f, yCorner);
 
-            path.cubicTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
+            fill.cubicTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
+            stroke.cubicTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
         }
 
-        // last point: move to lower right
-        final float lastX = points.get(points.size() - 1)[0];
-        path.lineTo(lastX, yCorner);
-
-        // back to lower left corner
-        path.close();
+        // Fill only: back down to the baseline and close the area.
+        fill.lineTo(points.get(points.size() - 1)[0], yCorner);
+        fill.close();
     }
 
     private float clampGraphY(float y, int yCorner) {
@@ -1381,8 +1464,8 @@ public class ChartView extends View {
         // The metric name and unit live in the controls above the plot, so the plot itself can use
         // the full height instead of reserving a title band.
         topBorder = (int) (density * BORDER);
-        Rect xAxisLabelRect = getRect(axisPaint, getXAxisLabel());
-        bottomBorder = (int) (density * BORDER + getRect(xAxisMarkerPaint, "1").height() + spacer + (xAxisLabelRect.height() / 2));
+        // Room for one row of tick labels below the plot; there is no axis title any more.
+        bottomBorder = (int) (density * BORDER + getRect(xAxisMarkerPaint, "1").height() + spacer);
 
         int allMarkerLength = 0;
         for (ChartValueSeries chartValueSeries : seriesList) {

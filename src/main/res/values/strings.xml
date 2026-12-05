@@ -228,9 +228,12 @@ limitations under the License.
     <string name="chart_metric_power">Power</string>
     <string name="chart_axis_time">Time</string>
     <string name="chart_axis_distance">Distance</string>
-    <string name="chart_axis_label">Horizontal axis</string>
-    <string name="chart_metric_label">Metric</string>
-    <!-- Metric name (unit), horizontal axis, data range. Kept as words so TalkBack reads it naturally. -->
+    <!-- Caption under the controls: value first, so it reads like a headline. -->
+    <string name="chart_average">%1$s %2$s avg</string>
+    <string name="chart_average_pace">%1$s avg /%2$s</string>
+    <string name="chart_range">%1$s–%2$s %3$s</string>
+    <string name="chart_inspect_hint">Tap to inspect</string>
+    <!-- Spoken description of the plot. Kept as words so TalkBack reads it naturally. -->
     <string name="chart_summary">%1$s (%2$s), %3$s axis, range %4$s to %5$s</string>
     <string name="chart_summary_talkback">Chart. %1$s</string>
     <string name="chart_empty_title">No chart data yet</string>

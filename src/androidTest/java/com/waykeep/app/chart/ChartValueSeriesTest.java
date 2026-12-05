@@ -127,6 +127,8 @@ public class ChartValueSeriesTest {
                 null,
                 null,
                 null,
+                null,
+                null,
                 null
         );
     }

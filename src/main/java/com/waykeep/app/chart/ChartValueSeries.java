@@ -35,6 +35,7 @@ import java.util.List;
 import com.waykeep.app.settings.UnitSystem;
 import com.waykeep.app.data.statistics.ExtremityMonitor;
 import com.waykeep.app.data.statistics.Percentile;
+import com.waykeep.app.ui.util.ThemeUtils;
 
 /**
  * This class encapsulates the meta data for one series of the chart values.
@@ -43,7 +44,8 @@ import com.waykeep.app.data.statistics.Percentile;
  */
 abstract class ChartValueSeries {
 
-    private static final float STROKE_WIDTH = 2f;
+    /** Line weight of the plotted series, in density-independent pixels. */
+    private static final float STROKE_WIDTH_DP = 2.5f;
 
     private final int absoluteMin;
     private final int absoluteMax;
@@ -62,6 +64,7 @@ abstract class ChartValueSeries {
     private final List<Double> values = new ArrayList<>();
     private final NumberFormat numberFormat = NumberFormat.getIntegerInstance();
     private final Path path = new Path();
+    private final Path strokePath = new Path();
 
     private int gradientTop = Integer.MIN_VALUE;
     private int gradientBottom = Integer.MIN_VALUE;
@@ -71,8 +74,12 @@ abstract class ChartValueSeries {
     private int maxMarkerValue = interval * ChartView.Y_AXIS_INTERVALS;
     private boolean enabled = true;
     private boolean percentileScale = false;
+    private float lastX;
+    private float lastY;
+    private boolean hasLastPoint;
 
     ChartValueSeries(Context context, int absoluteMin, int absoluteMax, int[] intervalValues, int metricTitleId, int imperialTitleId, int nauticalTitleId, int fillColor, int strokeColor, int fontSizeSmall) {
+        float density = context.getResources().getDisplayMetrics().density;
         this.absoluteMin = absoluteMin;
         this.absoluteMax = absoluteMax;
         this.intervalValues = intervalValues;
@@ -90,13 +97,18 @@ abstract class ChartValueSeries {
         strokePaint.setColor(ContextCompat.getColor(context, strokeColor));
         strokePaint.setAntiAlias(true);
 
-        markerPaint = new Paint(strokePaint);
+        // Tick labels are muted text, not series colour: the line is the emphasis, the numbers
+        // are context. The same paint marks clipped outliers, deliberately quietly.
+        markerPaint = new Paint();
         markerPaint.setTextSize(fontSizeSmall);
         markerPaint.setTextAlign(Align.RIGHT);
         markerPaint.setStyle(Style.FILL_AND_STROKE);
+        markerPaint.setAntiAlias(true);
+        int labelColor = ThemeUtils.getTextColorPrimary(context);
+        markerPaint.setColor((labelColor & 0x00FFFFFF) | (0x99 << 24));
 
         // Set stroke paint thickness
-        strokePaint.setStrokeWidth(STROKE_WIDTH);
+        strokePaint.setStrokeWidth(Math.max(1f, density * STROKE_WIDTH_DP));
         strokePaint.setStrokeJoin(Paint.Join.ROUND);
         strokePaint.setStrokeCap(Paint.Cap.ROUND);
     }
@@ -132,6 +144,8 @@ abstract class ChartValueSeries {
         extremityMonitor.reset();
         values.clear();
         path.rewind();
+        strokePath.rewind();
+        clearLastPoint();
         interval = 1;
         minMarkerValue = 0;
         maxMarkerValue = interval * ChartView.Y_AXIS_INTERVALS;
@@ -156,6 +170,73 @@ abstract class ChartValueSeries {
      */
     double getDataMax() {
         return extremityMonitor.getMax();
+    }
+
+    /**
+     * Mean of every sample, used for the one-line caption above the plot. Samples are equal
+     * weight: the chart samples at a fixed rate, so a plain mean is the time average.
+     */
+    double getAverage() {
+        if (values.isEmpty()) {
+            return 0;
+        }
+        double sum = 0;
+        for (double value : values) {
+            sum += value;
+        }
+        return sum / values.size();
+    }
+
+    /**
+     * Harmonic mean of every sample, i.e. total time over total distance. For pace (time per
+     * distance) that is the number a runner means by "average pace": the arithmetic mean of pace
+     * samples weights a slow kilometre like a fast one, but a fast kilometre contributes more
+     * distance in the same time, so the arithmetic mean reads slower than the track was. Samples
+     * that are not plottable (a stop has no pace) are already absent, so this is a moving average.
+     */
+    double getHarmonicMean() {
+        return harmonicMean(values);
+    }
+
+    /**
+     * {@code n / sum(1/x)} over the samples; zero when there is nothing to average.
+     */
+    static double harmonicMean(List<Double> samples) {
+        double reciprocalSum = 0;
+        int count = 0;
+        for (double value : samples) {
+            if (value > 0) {
+                reciprocalSum += 1 / value;
+                count++;
+            }
+        }
+        return count == 0 ? 0 : count / reciprocalSum;
+    }
+
+    /**
+     * Screen position of the newest drawn point, so the line can end in a dot. Set while the
+     * path is rebuilt; cleared on {@link #reset()}.
+     */
+    void setLastPoint(float x, float y) {
+        lastX = x;
+        lastY = y;
+        hasLastPoint = true;
+    }
+
+    void clearLastPoint() {
+        hasLastPoint = false;
+    }
+
+    boolean hasLastPoint() {
+        return hasLastPoint;
+    }
+
+    float getLastX() {
+        return lastX;
+    }
+
+    float getLastY() {
+        return lastY;
     }
 
     /**
@@ -187,21 +268,42 @@ abstract class ChartValueSeries {
 
     abstract Double extractDataFromChartPoint(@NonNull ChartPoint chartPoint);
 
+    /**
+     * The value the inspection tooltip reads. Same as {@link #extractDataFromChartPoint} for
+     * metrics the chart plots as recorded; speed and pace override it so the readout keeps the
+     * raw sample while the line shows the smoothed one.
+     */
+    Double extractTooltipValue(@NonNull ChartPoint chartPoint) {
+        return extractDataFromChartPoint(chartPoint);
+    }
+
     boolean isChartPointValid(@NonNull ChartPoint chartPoint) {
         return extractDataFromChartPoint(chartPoint) != null;
     }
 
     protected abstract boolean drawIfChartPointHasNoData();
 
+    /**
+     * The area under the curve, closed down to the baseline so it can be filled.
+     */
     Path getPath() {
         return path;
+    }
+
+    /**
+     * The line itself: the data points only, never closed to the baseline. Stroking the closed
+     * fill instead would draw the fill's outline — a rule along the bottom of the plot, and a
+     * vertical wall down to it wherever the data breaks (a stop, or a missing sample).
+     */
+    Path getStrokePath() {
+        return strokePath;
     }
 
     void drawPath(Canvas canvas, boolean shouldFillPathArea) {
         if (shouldFillPathArea) {
             canvas.drawPath(path, fillPaint);
         }
-        canvas.drawPath(path, strokePaint);
+        canvas.drawPath(strokePath, strokePaint);
     }
 
     /**

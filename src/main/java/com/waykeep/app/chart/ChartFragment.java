@@ -22,6 +22,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupMenu;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
@@ -31,6 +32,7 @@ import java.util.List;
 
 import com.waykeep.app.R;
 import com.waykeep.app.data.TrackDataHub;
+import com.waykeep.app.data.models.Speed;
 import com.waykeep.app.data.models.Statistics;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.models.TrackPoint;
@@ -61,7 +63,8 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
     // Stats gathered from the received data
     private final List<ChartPoint> pendingPoints = new ArrayList<>();
     private final List<ChartView.Metric> availableMetrics = new ArrayList<>();
-    private final List<String> shownMetricNames = new ArrayList<>();
+    /** Turns raw GPS speed into a line worth reading; lives as long as the points do. */
+    private final SpeedSmoother speedSmoother = new SpeedSmoother();
     private String activityTypeLocalized = "";
 
     // Modes of operation
@@ -128,7 +131,7 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
         viewBinding = ChartBinding.inflate(inflater, container, false);
         viewBinding.chartView.setChartByDistance(chartByDistance);
         setupAxisToggle();
-        setupMetricDropdown();
+        setupMetricButton();
         return viewBinding.getRoot();
     }
 
@@ -182,6 +185,7 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
     public void clearTrackPoints() {
         if (isResumed()) {
             pendingPoints.clear();
+            speedSmoother.reset();
             viewBinding.chartView.reset();
             runOnUiThread(() -> {
                 if (isResumed()) {
@@ -194,7 +198,10 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
 
     public void onSampledInTrackPoint(@NonNull TrackPoint trackPoint, @NonNull Statistics trackStatistics) {
         if (isResumed()) {
-            ChartPoint point = ChartPoint.create(trackStatistics, trackPoint, trackPoint.position().speed(), viewBinding.chartView.getUnitSystem());
+            // Raw GPS speed reads as noise; a short average reads as the effort. A pause returns
+            // null, which leaves the pace point empty and breaks the line there.
+            Speed smoothed = speedSmoother.add(trackPoint.getTime(), trackPoint.position().speed());
+            ChartPoint point = ChartPoint.create(trackStatistics, trackPoint, smoothed, viewBinding.chartView.getUnitSystem());
             pendingPoints.add(point);
         }
     }
@@ -249,17 +256,29 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
 
     /**
      * Wires the metric chooser. One metric is plotted at a time, so the chart always has a single
-     * Y-axis and a single unit readout.
+     * Y-axis; the button names the one on screen and opens the rest in a popup.
      */
-    private void setupMetricDropdown() {
-        viewBinding.chartMetricDropdown.setOnItemClickListener((parent, view, position, id) -> {
-            if (position < 0 || position >= availableMetrics.size()) {
+    private void setupMetricButton() {
+        viewBinding.chartMetricButton.setOnClickListener(anchor -> {
+            if (availableMetrics.isEmpty()) {
                 return;
             }
-            ChartView.Metric metric = availableMetrics.get(position);
-            viewBinding.chartView.setMetric(metric);
-            PreferencesUtils.setString(R.string.chart_metric_key, metric.name());
-            updateMetricReadout();
+            PopupMenu menu = new PopupMenu(requireContext(), anchor);
+            for (int position = 0; position < availableMetrics.size(); position++) {
+                menu.getMenu().add(0, position, position, getString(metricNameId(availableMetrics.get(position))));
+            }
+            menu.setOnMenuItemClickListener(item -> {
+                int position = item.getItemId();
+                if (position < 0 || position >= availableMetrics.size()) {
+                    return false;
+                }
+                ChartView.Metric metric = availableMetrics.get(position);
+                viewBinding.chartView.setMetric(metric);
+                PreferencesUtils.setString(R.string.chart_metric_key, metric.name());
+                updateMetricReadout();
+                return true;
+            });
+            menu.show();
         });
         refreshMetricControls();
     }
@@ -307,18 +326,8 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
         }
         showChart();
 
-        List<String> names = new ArrayList<>(availableMetrics.size());
-        for (ChartView.Metric metric : availableMetrics) {
-            names.add(getString(metricNameId(metric)));
-        }
-        // New samples arrive while recording; only rebuild the menu when its contents change, so
-        // an open chooser is not reset underneath the user.
-        if (!names.equals(shownMetricNames)) {
-            shownMetricNames.clear();
-            shownMetricNames.addAll(names);
-            viewBinding.chartMetricDropdown.setSimpleItems(names.toArray(new String[0]));
-        }
-
+        // The popup is built when it opens, so new samples arriving during a recording need no
+        // rebuild here and cannot reset a list underneath the user.
         ChartView.Metric metric = selectableMetric();
         if (chartView.getMetric() != metric) {
             chartView.setMetric(metric);
@@ -361,8 +370,8 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
     }
 
     /**
-     * Writes the selected metric, its unit and the data summary next to the chooser. The same
-     * summary becomes the chart's TalkBack description.
+     * Writes the selected metric on the button, the caption under the controls, and the chart's
+     * TalkBack description.
      */
     private void updateMetricReadout() {
         if (viewBinding == null) {
@@ -370,10 +379,9 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
         }
         ChartView chartView = viewBinding.chartView;
         String name = getString(chartView.getSelectedMetricNameId());
-        if (!name.contentEquals(viewBinding.chartMetricDropdown.getText())) {
-            viewBinding.chartMetricDropdown.setText(name, false);
+        if (!name.contentEquals(viewBinding.chartMetricButton.getText())) {
+            viewBinding.chartMetricButton.setText(name);
         }
-        viewBinding.chartMetricUnit.setText(chartView.getSelectedMetricUnitId());
         updateChartSummary();
     }
 
@@ -381,15 +389,17 @@ public class ChartFragment extends Fragment implements TrackDataHub.Listener {
         if (viewBinding == null) {
             return;
         }
-        String summary = viewBinding.chartView.getSelectedMetricSummary();
-        if (summary == null) {
-            viewBinding.chartSummary.setVisibility(View.GONE);
-            viewBinding.chartView.setContentDescription(null);
-            return;
+        String average = viewBinding.chartView.getSelectedMetricAverageLabel();
+        viewBinding.chartAverage.setVisibility(average == null ? View.GONE : View.VISIBLE);
+        if (average != null) {
+            viewBinding.chartAverage.setText(average);
         }
-        viewBinding.chartSummary.setVisibility(View.VISIBLE);
-        viewBinding.chartSummary.setText(summary);
-        viewBinding.chartView.setContentDescription(getString(R.string.chart_summary_talkback, summary));
+
+        String summary = viewBinding.chartView.getSelectedMetricSummary();
+        viewBinding.chartView.setContentDescription(
+                summary == null ? null : getString(R.string.chart_summary_talkback, summary));
+        // The gesture hint only points at something while there is a plot to inspect.
+        viewBinding.chartHint.setVisibility(summary == null ? View.GONE : View.VISIBLE);
     }
 
     private void refreshMetricControlsOnUiThread() {
