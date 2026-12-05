@@ -455,9 +455,14 @@ public class TrackMapFragment extends Fragment implements TrackDataHub.Listener 
      * source name, so switching styles never mixes tiles.
      */
     public static OnlineTileSourceBase currentTileSource(boolean night) {
-        return PreferencesUtils.MAP_STYLE_MINIMAL.equals(PreferencesUtils.getMapStyle())
-                ? esriTileSource(night)
-                : cyclosmTileSource();
+        String style = PreferencesUtils.getMapStyle();
+        if (PreferencesUtils.MAP_STYLE_MINIMAL.equals(style)) {
+            return esriTileSource(night);
+        }
+        if (PreferencesUtils.MAP_STYLE_HOT.equals(style)) {
+            return hotTileSource();
+        }
+        return cyclosmTileSource();
     }
 
     private OnlineTileSourceBase currentTileSource() {
@@ -500,6 +505,23 @@ public class TrackMapFragment extends Fragment implements TrackDataHub.Listener 
         };
         return new XYTileSource("CyclOSM", 0, 20, 256, ".png", baseUrls,
                 "(c) OpenStreetMap contributors, CyclOSM, OSM France");
+    }
+
+    /**
+     * HOT humanitarian OSM raster style: a general-purpose detailed render (streets,
+     * buildings, landuse, POIs) from OSM France — the same keyless operator and fair-use
+     * terms as CyclOSM above, so no new tile-provider relationship. Standard z/x/y order;
+     * the ".png" ending is load-bearing, as with CyclOSM. Single style for day/night,
+     * max zoom 20.
+     */
+    public static OnlineTileSourceBase hotTileSource() {
+        String[] baseUrls = new String[]{
+                "https://a.tile.openstreetmap.fr/hot/",
+                "https://b.tile.openstreetmap.fr/hot/",
+                "https://c.tile.openstreetmap.fr/hot/"
+        };
+        return new XYTileSource("HOT", 0, 20, 256, ".png", baseUrls,
+                "(c) OpenStreetMap contributors, Humanitarian OpenStreetMap Team, OSM France");
     }
 
     private boolean isNightMode() {
@@ -601,17 +623,28 @@ public class TrackMapFragment extends Fragment implements TrackDataHub.Listener 
     }
 
     /**
-     * Basemap picker: CyclOSM (cycle lanes, POIs) or Minimal (Esri gray canvas).
-     * The choice persists and applies to both map surfaces.
+     * Basemap picker: CyclOSM (cycle lanes, POIs), HOT (detailed streets, buildings) or
+     * Minimal (Esri gray canvas). The choice persists and applies to both map surfaces.
      */
     private void showMapStyleDialog() {
         String current = PreferencesUtils.getMapStyle();
-        String[] styles = {PreferencesUtils.MAP_STYLE_CYCLOSM, PreferencesUtils.MAP_STYLE_MINIMAL};
+        String[] styles = {
+                PreferencesUtils.MAP_STYLE_CYCLOSM,
+                PreferencesUtils.MAP_STYLE_HOT,
+                PreferencesUtils.MAP_STYLE_MINIMAL
+        };
         String[] labels = {
                 getString(R.string.map_style_cyclosm, getString(R.string.map_style_cyclosm_description)),
+                getString(R.string.map_style_hot, getString(R.string.map_style_hot_description)),
                 getString(R.string.map_style_minimal, getString(R.string.map_style_minimal_description))
         };
-        int checked = PreferencesUtils.MAP_STYLE_MINIMAL.equals(current) ? 1 : 0;
+        int checked = 0;
+        for (int i = 0; i < styles.length; i++) {
+            if (styles[i].equals(current)) {
+                checked = i;
+                break;
+            }
+        }
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.map_style_title)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {

@@ -45,7 +45,7 @@ limitations under the License.
     <string name="help_track_map_title">How to show a track on a map?</string>
     <string name="help_track_map_content">
         Every track has a built-in Map tab: open a recording or a saved track and switch to it.
-        The layers button switches between the CyclOSM cycle map and a minimal gray canvas;
+        The layers button switches between the CyclOSM cycle map, the detailed HOT street map and a minimal gray canvas;
         viewed tiles are cached and keep working offline.\n
         Alternatives:
         a)
@@ -731,6 +731,8 @@ limitations under the License.
     <string name="map_style_title">Map style</string>
     <string name="map_style_cyclosm">CyclOSM — %1$s</string>
     <string name="map_style_cyclosm_description">Cycle lanes, touring routes, POIs</string>
+    <string name="map_style_hot">HOT — %1$s</string>
+    <string name="map_style_hot_description">Detailed streets, buildings, POIs</string>
     <string name="map_style_minimal">Minimal — %1$s</string>
     <string name="map_style_minimal_description">Light gray canvas, best route contrast</string>
     <string name="track_map_offline_cached">Offline — showing cached tiles</string>

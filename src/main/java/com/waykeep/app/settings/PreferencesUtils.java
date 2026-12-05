@@ -504,6 +504,7 @@ public class PreferencesUtils {
     }
 
     public static final String MAP_STYLE_CYCLOSM = "cyclosm";
+    public static final String MAP_STYLE_HOT = "hot";
     public static final String MAP_STYLE_MINIMAL = "minimal";
 
     public static String getMapStyle() {
