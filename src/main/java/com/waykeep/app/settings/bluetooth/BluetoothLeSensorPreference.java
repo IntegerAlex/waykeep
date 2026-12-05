@@ -8,15 +8,22 @@ import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanFilter;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.res.TypedArray;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.ParcelUuid;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -141,9 +148,11 @@ public abstract class BluetoothLeSensorPreference extends DialogPreference {
             public void onScanFailed(int errorCode) {
                 super.onScanFailed(errorCode);
                 Log.e(TAG, "Bluetooth scan failed with errorCode " + errorCode);
-                Toast.makeText(getContext(), R.string.sensor_could_not_scan, Toast.LENGTH_LONG).show();
+                showErrorSnackbar(R.string.sensor_could_not_scan,
+                        new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
                 dismiss();
             }
+
         };
 
         public static BluetoothLeSensorPreferenceDialog newInstance(String preferenceKey, List<ServiceMeasurementUUID> sensorUUIDs) {
@@ -177,14 +186,42 @@ public abstract class BluetoothLeSensorPreference extends DialogPreference {
                     this::startBluetoothScan,
                     (requester) -> {
                         if (requester.shouldShowRequestPermissionRationale(this)) {
-                            Toast.makeText(getContext(), R.string.permission_bluetooth_failed_rejected, Toast.LENGTH_LONG).show();
+                            showErrorSnackbar(R.string.permission_bluetooth_failed_rejected,
+                                    appDetailsSettingsIntent(requireContext()));
                         } else {
-                            Toast.makeText(getContext(), R.string.permission_bluetooth_failed, Toast.LENGTH_SHORT).show();
+                            showErrorSnackbar(R.string.permission_bluetooth_failed,
+                                    appDetailsSettingsIntent(requireContext()));
                         }
                         dismiss();
                     });
 
             startBluetoothScan();
+        }
+
+        /**
+         * Actionable errors surface as a Snackbar anchored to the activity (motion
+         * spec Step 4 triage), so the message and its recovery action survive this
+         * dialog's dismiss(). The bluetooth_disabled case in startBluetoothScan keeps
+         * its Toast: with an internal sensor the dialog stays open, where an
+         * activity-anchored Snackbar would hide behind it.
+         */
+        private void showErrorSnackbar(int messageRes, Intent actionIntent) {
+            Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            View anchor = activity.findViewById(android.R.id.content);
+            if (anchor == null) {
+                return;
+            }
+            Snackbar.make(anchor, messageRes, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.menu_settings, v -> startActivity(actionIntent))
+                    .show();
+        }
+
+        private static Intent appDetailsSettingsIntent(Context context) {
+            return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + context.getPackageName()));
         }
 
         private void startBluetoothScan() {
@@ -211,6 +248,9 @@ public abstract class BluetoothLeSensorPreference extends DialogPreference {
             BluetoothAdapter bluetoothAdapter = BluetoothUtils.getAdapter(getContext());
             if (bluetoothAdapter == null || !bluetoothAdapter.isEnabled()) {
                 Log.w(TAG, "Bluetooth adapter is present or not enabled. Skipping BLE scan.");
+                // Toast kept on purpose (Step 4 triage): with an internal sensor this
+                // dialog stays open and a Toast still shows above it, unlike an
+                // activity-anchored Snackbar.
                 Toast.makeText(getContext(), R.string.bluetooth_disabled, Toast.LENGTH_SHORT).show();
                 if (!includeInternalSensor) {
                     dismiss();

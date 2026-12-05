@@ -13,6 +13,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.snackbar.Snackbar;
+
 import java.io.File;
 import java.io.OutputStream;
 import java.time.Instant;
@@ -186,6 +188,8 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 }
                 viewBinding.shareImageProgress.setVisibility(View.GONE);
                 if (loaded == null) {
+                    // Toast kept on purpose (Step 4 triage): finish() follows, so a
+                    // Snackbar would die with this activity.
                     Toast.makeText(this, R.string.share_image_error, Toast.LENGTH_LONG).show();
                     finish();
                     return;
@@ -250,7 +254,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         viewBinding.shareImageProgress.setVisibility(View.GONE);
-                        Toast.makeText(this, R.string.share_image_error, Toast.LENGTH_LONG).show();
+                        showShareErrorSnackbar();
                     }
                 });
                 return;
@@ -343,8 +347,11 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                Toast.makeText(this, saved ? R.string.share_image_saved : R.string.share_image_error,
-                        Toast.LENGTH_LONG).show();
+                if (saved) {
+                    Toast.makeText(this, R.string.share_image_saved, Toast.LENGTH_LONG).show();
+                } else {
+                    showShareErrorSnackbar();
+                }
             });
         }));
     }
@@ -380,8 +387,14 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             if (!isFinishing() && !isDestroyed()) {
                 viewBinding.shareImageProgress.setVisibility(View.GONE);
-                Toast.makeText(this, R.string.share_image_error, Toast.LENGTH_LONG).show();
+                showShareErrorSnackbar();
             }
         });
+    }
+
+    // Step 4 triage: while the user stays in the editor, generation/save failures use a
+    // persistent Snackbar instead of a transient Toast they may miss.
+    private void showShareErrorSnackbar() {
+        Snackbar.make(viewBinding.getRoot(), R.string.share_image_error, Snackbar.LENGTH_LONG).show();
     }
 }

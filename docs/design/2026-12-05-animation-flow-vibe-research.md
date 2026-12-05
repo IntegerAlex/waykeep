@@ -265,6 +265,14 @@ names/tokens its period; it does **not** stop the pulse on good GPS.
 3. **P1 — Shared-element Home→Detail** with reduced-motion instant fallback.
 4. **P1 — Toast triage:** keep pure-confirmation Toasts; convert actionable errors to
    Snackbar/inline with recovery action.
+   *Shipped triage (Step 4):* converted Bluetooth sensor failures (scan/permission →
+   activity-anchored Snackbar with Settings action that survives dialog dismiss;
+   `bluetooth_disabled` keeps its Toast because that dialog stays open), SensorsSettings
+   permission denial, share-image generation/save errors (Share + Monthly Recap ==
+   persistent while the user stays in the editor; the pre-`finish()` error keeps its
+   Toast), and marker-add failure in the marker list. Kept as Toasts: pure confirmations
+   (lap recorded, resumed/paused hint, AI prompt copied/preparing, cache cleared, resets,
+   theme restart, saved-to-gallery) and informational external-intent failures.
 5. **P1 — On-device live-screen check** (sunlight, one hand, arm-band): confirm primary
    metric wins at a glance; adjust hierarchy only if it fails. No new live widgets.
 

@@ -23,12 +23,13 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Objects;
 
@@ -190,7 +191,8 @@ public class MarkerListActivity extends AbstractActivity implements DeleteMarker
             TrackPoint trackPoint = service != null ? service.getLastStoredTrackPointWithLocation() : null;
             android.location.Location location = trackPoint != null ? trackPoint.position().toLocation() : getLastKnownLocation();
             if (location == null) {
-                Toast.makeText(this, R.string.marker_add_error, Toast.LENGTH_LONG).show();
+                // Step 4 triage: persistent Snackbar while the user stays in the list.
+                Snackbar.make(viewBinding.getRoot(), R.string.marker_add_error, Snackbar.LENGTH_LONG).show();
                 return true;
             }
 

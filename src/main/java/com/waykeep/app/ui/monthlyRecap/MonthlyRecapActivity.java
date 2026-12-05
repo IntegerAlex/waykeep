@@ -13,9 +13,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupWindow;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+
+import com.google.android.material.snackbar.Snackbar;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -204,7 +205,8 @@ public class MonthlyRecapActivity extends AbstractActivity {
         runOnUiThread(() -> {
             if (!isFinishing() && !isDestroyed() && viewBinding != null) {
                 viewBinding.monthlyProgress.setVisibility(View.GONE);
-                Toast.makeText(this, R.string.share_image_error, Toast.LENGTH_LONG).show();
+                // Step 4 triage: persistent Snackbar while the user stays on this screen.
+                Snackbar.make(viewBinding.getRoot(), R.string.share_image_error, Snackbar.LENGTH_LONG).show();
             }
         });
     }

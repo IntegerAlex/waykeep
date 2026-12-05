@@ -1,8 +1,14 @@
 package com.waykeep.app.settings;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
@@ -77,8 +83,18 @@ public class SensorsSettingsFragment extends PreferenceFragmentCompat {
         if (preference instanceof BluetoothLeSensorPreference) {
             if(!PermissionRequester.BLUETOOTH.hasPermission(preference.getContext())) {
                 // TODO: maybe use requestPermissionsIfNeeded here or disable preferences at all
-                FragmentActivity activity = getActivity();
-                Toast.makeText(activity, getString(R.string.permission_bluetooth_failed), Toast.LENGTH_LONG).show();
+                // Actionable error (motion spec Step 4): persistent Snackbar whose action
+                // opens this app's settings page, where the permission can be granted.
+                View anchor = getView();
+                if (anchor != null) {
+                    Snackbar.make(anchor, R.string.permission_bluetooth_failed, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.menu_settings, v -> startActivity(new Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + requireContext().getPackageName()))))
+                            .show();
+                } else {
+                    Toast.makeText(getActivity(), R.string.permission_bluetooth_failed, Toast.LENGTH_LONG).show();
+                }
                 return;
             }
 
