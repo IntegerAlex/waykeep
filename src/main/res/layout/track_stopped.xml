@@ -69,7 +69,7 @@
                     <!-- Time -->
                     <TextView
                         android:id="@+id/time"
-                        style="?attr/textAppearanceHeadline2"
+                        style="@style/TextAppearance.OpenTracks.StoppedValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -80,7 +80,7 @@
                     <!-- Distance -->
                     <TextView
                         android:id="@+id/distance"
-                        style="?attr/textAppearanceHeadline3"
+                        style="@style/TextAppearance.OpenTracks.StoppedValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         app:layout_constraintEnd_toStartOf="@id/distance_unit"
@@ -103,7 +103,7 @@
                     <!-- Average moving speed -->
                     <TextView
                         android:id="@+id/speed"
-                        style="?attr/textAppearanceHeadline3"
+                        style="@style/TextAppearance.OpenTracks.StoppedValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         app:layout_constraintEnd_toStartOf="@id/speed_unit"

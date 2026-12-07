@@ -73,6 +73,23 @@
         <item name="android:singleLine">true</item>
     </style>
 
+    <!-- Start FAB: M3 emphasized weight, house Inter face retained. -->
+    <style name="TextAppearance.OpenTracks.StartLabel" parent="TextAppearance.Material3.LabelLarge.Emphasized">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Stopped summary: house display face, tabular digits, two lines at large font scales. -->
+    <style name="TextAppearance.OpenTracks.StoppedValue" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:textSize">44sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
     <!--
       Recording screen "instrument plate". Kept separate from the styles above, which the
       recorded/recap/share screens also use: those screens are not part of this redesign.
