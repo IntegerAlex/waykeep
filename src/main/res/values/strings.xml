@@ -552,6 +552,13 @@ limitations under the License.
     <string name="pause_confirmation_message">Pausing splits this activity into segments. Keep recording if you only meant to check the map.</string>
     <string name="start_waiting_for_gps">Waiting for GPS — start when the signal is fixed.</string>
     <string name="start_gps_off">Location is off. Turn it on to record a usable track.</string>
+    <string name="start_waiting_label">Waiting for GPS…</string>
+    <string name="start_countdown">%d</string>
+    <string name="start_countdown_description">Starting in %1$d seconds. Tap to cancel.</string>
+    <string name="gps_chip_locating">Locating…</string>
+    <string name="gps_chip_ready">Ready</string>
+    <string name="gps_chip_off">GPS off</string>
+    <string name="gps_chip_location_off">Location off</string>
     <string name="settings_recording_haptics_key" translatable="false">recording_haptics</string>
     <string name="settings_recording_haptics_title">Recording feedback</string>
     <string name="settings_recording_haptics_summary">Distinct, silent patterns for start, pause and stop. Follows the system touch-feedback setting.</string>
@@ -1052,7 +1059,7 @@ limitations under the License.
     <string name="tour_next">Next</string>
     <string name="tour_done">Got it</string>
     <string name="tour_gps_title">The GPS button</string>
-    <string name="tour_gps_body">Tap here and choose “Allow all the time” so Waykeep keeps recording while the screen is off.</string>
+    <string name="tour_gps_body">This turns GPS on or off and shows the signal. Waykeep starts it for you when you open the app.</string>
     <string name="tour_record_title">The red button starts a run</string>
     <string name="tour_record_body">Tap it to start recording. Hold it to stop. Tap the map to add a marker.</string>
     <string name="settings_recording_min_sampling_interval_title">Sampling time interval</string>

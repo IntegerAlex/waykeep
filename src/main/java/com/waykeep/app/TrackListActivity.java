@@ -29,6 +29,7 @@ import android.Manifest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -70,6 +71,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.motion.MotionUtils;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -107,6 +109,7 @@ import com.waykeep.app.sensors.GpsStatusValue;
 import com.waykeep.app.services.MissingPermissionException;
 import com.waykeep.app.services.RecordingStatus;
 import com.waykeep.app.services.StartButtonPolicy;
+import com.waykeep.app.services.StartRequestPolicy;
 import com.waykeep.app.ui.AcquisitionProgress;
 import com.waykeep.app.services.TrackRecordingService;
 import com.waykeep.app.services.TrackRecordingServiceConnection;
@@ -171,6 +174,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private final Runnable acquisitionTicker = this::tickAcquisition;
     private RecordingStatus recordingStatus = TrackRecordingService.STATUS_DEFAULT;
     private long latestTrackStartMillis;
+
+    // Pending Start: always reacts to a tap, but recording only begins on a usable fix.
+    private StartRequestPolicy.Phase startRequestPhase = StartRequestPolicy.Phase.IDLE;
+    private CountDownTimer startCountdown;
+    private boolean gpsStoppedByUserThisSession;
+    private boolean startRequestInFlight;
+    private final Runnable clearStartRequestInFlight = () -> startRequestInFlight = false;
 
     // Callback when an item is selected in the contextual action mode
     private final ActivityUtils.ContextualActionModeCallback contextualActionModeCallback = new ActivityUtils.ContextualActionModeCallback() {
@@ -282,25 +292,21 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         viewBinding.aggregatedStatsButton.setOnClickListener((view) -> startActivity(IntentUtils.newIntent(this, AggregatedStatisticsActivity.class)));
         viewBinding.memoriesButton.setOnClickListener((view) -> startActivity(IntentUtils.newIntent(this, MemoriesActivity.class)));
         viewBinding.sensorStartButton.setOnClickListener((view) -> {
-            LocationManager locationManager = (LocationManager) this.getSystemService(Context.LOCATION_SERVICE);
-            if (locationManager != null && !locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            if (!isLocationEnabled()) {
                 startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+            } else if (gpsStatusValue.isGpsStarted()) {
+                // The user turned GPS off: do not auto-start it again in this activity instance.
+                gpsStoppedByUserThisSession = true;
+                cancelPendingStart();
+                // The service teardown is asynchronous; repaint now instead of waiting for a
+                // fresh LiveData emission on the next bind (which only happened on resume).
+                gpsStatusValue = GpsStatusValue.GPS_NONE;
+                updateGpsMenuItem(false, recordingStatus.isRecording());
+                setFloatButton();
+                recordingStatusConnection.stopService(this);
             } else {
-                if (gpsStatusValue.isGpsStarted()) {
-                    // The service teardown is asynchronous; repaint now instead of waiting for a
-                    // fresh LiveData emission on the next bind (which only happened on resume).
-                    gpsStatusValue = GpsStatusValue.GPS_NONE;
-                    updateGpsMenuItem(false, recordingStatus.isRecording());
-                    setFloatButton();
-                    recordingStatusConnection.stopService(this);
-                } else {
-                    // Optimistic feedback: the service start + first fix take seconds, during
-                    // which the button would otherwise sit unchanged on the off icon.
-                    gpsStatusValue = GpsStatusValue.GPS_ENABLED;
-                    updateGpsMenuItem(true, recordingStatus.isRecording());
-                    setFloatButton();
-                    startSensorsOrRecording((service, connection) -> service.tryStartSensors());
-                }
+                gpsStoppedByUserThisSession = false;
+                startGpsSensors();
             }
         });
 
@@ -341,18 +347,36 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 return;
             }
 
-            StartButtonPolicy.State buttonState = StartButtonPolicy.forState(
-                    recordingStatus.isRecording(), recordingStatus.isPaused(), gpsStatusValue);
-            if (buttonState == StartButtonPolicy.State.WAITING_FOR_GPS) {
-                Toast.makeText(this, R.string.start_waiting_for_gps, Toast.LENGTH_SHORT).show();
+            StartRequestPolicy.Decision decision = StartRequestPolicy.onStartTap(
+                    startRequestPhase, gpsStatusValue.hasGoodSignal(), isLocationEnabled(),
+                    gpsStatusValue.isGpsStarted());
+            if (decision == StartRequestPolicy.Decision.OPEN_LOCATION_SETTINGS) {
+                Snackbar.make(view, R.string.start_gps_off, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.menu_settings, v -> startActivity(
+                                new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
+                        .show();
                 return;
             }
-            if (buttonState == StartButtonPolicy.State.GPS_OFF) {
-                Toast.makeText(this, R.string.start_gps_off, Toast.LENGTH_SHORT).show();
+            if (decision == StartRequestPolicy.Decision.CANCEL) {
+                cancelPendingStart();
+                return;
+            }
+            if (decision == StartRequestPolicy.Decision.WAIT) {
+                if (!gpsStatusValue.isGpsStarted()) {
+                    startGpsSensors();
+                }
+                armWaitingForFix();
                 return;
             }
 
             // Not Recording -> Recording
+            if (startRequestInFlight) {
+                // A rapid second tap must never start a second recording.
+                return;
+            }
+            startRequestInFlight = true;
+            acquisitionHandler.removeCallbacks(clearStartRequestInFlight);
+            acquisitionHandler.postDelayed(clearStartRequestInFlight, 5000);
             UiHaptics.perform(view, UiHaptics.Action.START);
             Log.i(TAG, "Starting recording");
             startRecordingWithBackgroundDisclosure();
@@ -443,6 +467,9 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         // Float button
         setFloatButton();
 
+        // GPS is a prerequisite the app can meet itself: acquire it while Home is visible.
+        maybeAutoAcquireGps();
+
         maybeShowTour();
         maybePromptRecovery();
     }
@@ -469,6 +496,10 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     protected void onStop() {
         super.onStop();
 
+        // No recording may begin once Home is in the background.
+        cancelPendingStart();
+        startRequestInFlight = false;
+        acquisitionHandler.removeCallbacks(clearStartRequestInFlight);
         PreferencesUtils.unregisterOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
         recordingStatusConnection.unbind(this);
         deferredRecoverySessionId = null;
@@ -1053,10 +1084,17 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private void updateGpsMenuItem(boolean isGpsStarted, boolean isRecording) {
         MaterialButton startGpsMenuItem = viewBinding.sensorStartButton;
         startGpsMenuItem.setVisibility(!isRecording ? View.VISIBLE : View.INVISIBLE);
-        int gpsAction = isGpsStarted ? R.string.action_stop_gps : R.string.action_start_gps;
+        boolean locationEnabled = isLocationEnabled();
+        int gpsAction = !locationEnabled ? R.string.start_gps_off
+                : isGpsStarted ? R.string.action_stop_gps : R.string.action_start_gps;
         startGpsMenuItem.setContentDescription(getString(gpsAction));
         startGpsMenuItem.setTooltipText(getString(gpsAction));
         if (!isRecording) {
+            // The chip is a battery control, so its label is the honest sensor state.
+            startGpsMenuItem.setText(!locationEnabled ? R.string.gps_chip_location_off
+                    : !isGpsStarted ? R.string.gps_chip_off
+                    : gpsStatusValue.hasGoodSignal() ? R.string.gps_chip_ready
+                    : R.string.gps_chip_locating);
             android.graphics.drawable.Drawable icon = AppCompatResources.getDrawable(this,
                     isGpsStarted ? gpsStatusValue.icon : R.drawable.ic_gps_off_24dp);
             if (icon == null) {
@@ -1067,6 +1105,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 animatedVectorDrawable.start();
             }
         }
+    }
+
+    private boolean isLocationEnabled() {
+        LocationManager locationManager =
+                (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        return locationManager != null
+                && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
     }
 
     /**
@@ -1141,10 +1186,126 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     public void onGpsStatusChanged(GpsStatusValue newStatus) {
         gpsStatusValue = newStatus;
         updateGpsMenuItem(newStatus.isGpsStarted(), recordingStatus.isRecording());
+
+        if (!newStatus.isGpsStarted()) {
+            // Sensors stopped (chip, teardown, system location): a pending start cannot complete.
+            cancelPendingStart();
+        } else {
+            StartRequestPolicy.Phase next =
+                    StartRequestPolicy.onFixChanged(startRequestPhase, newStatus.hasGoodSignal());
+            if (next != startRequestPhase) {
+                if (next == StartRequestPolicy.Phase.COUNTDOWN) {
+                    beginStartCountdown();
+                } else if (next == StartRequestPolicy.Phase.WAITING_FOR_FIX) {
+                    // Fix lost mid-countdown: abort, never record on an unsettled fix.
+                    cancelStartCountdown();
+                    startRequestPhase = next;
+                } else {
+                    startRequestPhase = next;
+                }
+            }
+        }
         setFloatButton();
     }
 
+    /** Starts the location sensor session (same call as the GPS chip). */
+    private void startGpsSensors() {
+        // Optimistic feedback: the service start + first fix take seconds, during which the
+        // button would otherwise sit unchanged on the off icon.
+        gpsStatusValue = GpsStatusValue.GPS_ENABLED;
+        updateGpsMenuItem(true, recordingStatus.isRecording());
+        setFloatButton();
+        startSensorsOrRecording((service, connection) -> service.tryStartSensors());
+    }
+
+    private void armWaitingForFix() {
+        startRequestPhase = StartRequestPolicy.onFixChanged(
+                StartRequestPolicy.Phase.WAITING_FOR_FIX, gpsStatusValue.hasGoodSignal());
+        if (startRequestPhase == StartRequestPolicy.Phase.COUNTDOWN) {
+            beginStartCountdown();
+        } else {
+            setFloatButton();
+        }
+    }
+
+    private void beginStartCountdown() {
+        cancelStartCountdown();
+        startRequestPhase = StartRequestPolicy.Phase.COUNTDOWN;
+        // One tap when the countdown begins; the numbers themselves stay silent.
+        UiHaptics.perform(viewBinding.trackListFabAction, UiHaptics.Action.TAP);
+        showCountdownNumber(StartRequestPolicy.countdownSeconds());
+        setFloatButton();
+        startCountdown = new CountDownTimer(
+                StartRequestPolicy.countdownSeconds() * 1000L, 1000L) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                if (startRequestPhase == StartRequestPolicy.Phase.COUNTDOWN) {
+                    showCountdownNumber((int) ((millisUntilFinished + 999) / 1000));
+                }
+            }
+
+            @Override
+            public void onFinish() {
+                startCountdown = null;
+                if (startRequestPhase != StartRequestPolicy.Phase.COUNTDOWN) {
+                    return;
+                }
+                if (!gpsStatusValue.hasGoodSignal()) {
+                    // Defensive: the corruption guard wins even if a loss was not delivered.
+                    startRequestPhase = StartRequestPolicy.Phase.WAITING_FOR_FIX;
+                    setFloatButton();
+                    return;
+                }
+                startRequestPhase = StartRequestPolicy.Phase.IDLE;
+                startRequestInFlight = true;
+                acquisitionHandler.removeCallbacks(clearStartRequestInFlight);
+                acquisitionHandler.postDelayed(clearStartRequestInFlight, 5000);
+                setFloatButton();
+                UiHaptics.perform(viewBinding.trackListFabAction, UiHaptics.Action.START);
+                startRecordingWithBackgroundDisclosure();
+            }
+        };
+        startCountdown.start();
+    }
+
+    private void showCountdownNumber(int seconds) {
+        viewBinding.trackListFabAction.setText(getString(R.string.start_countdown, seconds));
+        viewBinding.trackListFabAction.setContentDescription(
+                getString(R.string.start_countdown_description, seconds));
+    }
+
+    private void cancelStartCountdown() {
+        if (startCountdown != null) {
+            startCountdown.cancel();
+            startCountdown = null;
+        }
+    }
+
+    private void cancelPendingStart() {
+        cancelStartCountdown();
+        startRequestPhase = StartRequestPolicy.Phase.IDLE;
+        if (viewBinding != null) {
+            setFloatButton();
+        }
+    }
+
+    private void maybeAutoAcquireGps() {
+        if (gpsStoppedByUserThisSession
+                || gpsStatusValue.isGpsStarted()
+                || recordingStatus.isRecording() || recordingStatus.isPaused()
+                || !isLocationEnabled()
+                || !PermissionRequester.GPS.hasPermission(this)) {
+            return;
+        }
+        startGpsSensors();
+    }
+
     private void setFloatButton() {
+        if (viewBinding == null) {
+            return;
+        }
+        boolean countingDown = startRequestPhase == StartRequestPolicy.Phase.COUNTDOWN;
+        boolean pending = startRequestPhase != StartRequestPolicy.Phase.IDLE;
         int icon;
         int text;
         int description;
@@ -1156,32 +1317,45 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             icon = R.drawable.ic_baseline_stop_24;
             text = R.string.action_stop;
             description = R.string.action_stop_recording;
+        } else if (countingDown) {
+            // The countdown tick owns the label and description.
+            icon = R.drawable.ic_baseline_record_24;
+            text = 0;
+            description = 0;
         } else {
             icon = R.drawable.ic_baseline_record_24;
-            text = R.string.action_start;
-            description = R.string.action_start_activity;
+            text = pending ? R.string.start_waiting_label : R.string.action_start;
+            description = pending ? R.string.start_waiting_for_gps : R.string.action_start_activity;
         }
         viewBinding.trackListFabAction.setIconResource(icon);
-        viewBinding.trackListFabAction.setText(text);
-        viewBinding.trackListFabAction.setContentDescription(getString(description));
+        if (text != 0) {
+            viewBinding.trackListFabAction.setText(text);
+        }
+        if (description != 0) {
+            viewBinding.trackListFabAction.setContentDescription(getString(description));
+        }
         StartButtonPolicy.State buttonState = StartButtonPolicy.forState(
                 recordingStatus.isRecording(), recordingStatus.isPaused(), gpsStatusValue);
         boolean recording = buttonState == StartButtonPolicy.State.RECORDING
                 || buttonState == StartButtonPolicy.State.PAUSED;
         boolean waiting = buttonState == StartButtonPolicy.State.WAITING_FOR_GPS;
-        int background = waiting ? R.color.light_gray : recording ? R.color.opentracks : R.color.red_dark;
-        int foreground = waiting || recording ? Color.BLACK : Color.WHITE;
+        boolean pendingStyle = waiting || pending;
+        int background = pendingStyle ? R.color.light_gray : recording ? R.color.opentracks : R.color.red_dark;
+        int foreground = pendingStyle || recording ? Color.BLACK : Color.WHITE;
         viewBinding.trackListFabAction.setBackgroundTintList(ContextCompat.getColorStateList(this, background));
         viewBinding.trackListFabAction.setIconTint(ColorStateList.valueOf(foreground));
         viewBinding.trackListFabAction.setTextColor(foreground);
-        if (waiting) {
+        if (countingDown) {
+            // Keep the countdown description written by showCountdownNumber.
+        } else if (pending) {
             viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_waiting_for_gps));
         } else if (buttonState == StartButtonPolicy.State.GPS_OFF) {
             viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_gps_off));
         }
 
-        viewBinding.trackListGpsProgress.setVisibility(waiting ? View.VISIBLE : View.GONE);
-        if (waiting) {
+        boolean showAcquisition = waiting && !countingDown;
+        viewBinding.trackListGpsProgress.setVisibility(showAcquisition ? View.VISIBLE : View.GONE);
+        if (showAcquisition) {
             if (gpsAcquisitionStartElapsedMs < 0) {
                 gpsAcquisitionStartElapsedMs = SystemClock.elapsedRealtime();
             }
@@ -1215,8 +1389,11 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 ? 0 : SystemClock.elapsedRealtime() - gpsAcquisitionStartElapsedMs;
         boolean waiting = StartButtonPolicy.forState(recordingStatus.isRecording(),
                 recordingStatus.isPaused(), gpsStatusValue) == StartButtonPolicy.State.WAITING_FOR_GPS;
+        boolean armedWaiting = startRequestPhase == StartRequestPolicy.Phase.WAITING_FOR_FIX;
         if (waiting) {
-            viewBinding.trackListFabAction.setText(AcquisitionProgress.label(elapsed));
+            viewBinding.trackListFabAction.setText(armedWaiting
+                    ? getString(R.string.start_waiting_label)
+                    : AcquisitionProgress.label(elapsed));
         }
         viewBinding.trackListGpsDetail.setVisibility(waiting ? View.VISIBLE : View.GONE);
         if (waiting) {
@@ -1228,6 +1405,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         boolean wasRecording = recordingStatus.isRecording();
         recordingStatus = status;
         recordingStatusReady = true;
+        if (status.isRecording() || status.isPaused()) {
+            // The recording owns the FAB now; no pending start or countdown may survive it.
+            startRequestInFlight = false;
+            acquisitionHandler.removeCallbacks(clearStartRequestInFlight);
+            cancelStartCountdown();
+            startRequestPhase = StartRequestPolicy.Phase.IDLE;
+        }
         setFloatButton();
         adapter.updateRecordingStatus(recordingStatus);
         if (status.isRecording()) {

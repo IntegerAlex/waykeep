@@ -1,0 +1,51 @@
+package com.waykeep.app.services;
+
+/**
+ * The state machine behind the main Start control.
+ *
+ * <p>One tap must always do something visible, but recording may only begin on a usable fix:
+ * starting on an unsettled fix is the cold-start distance corruption guarded in
+ * {@link StartButtonPolicy}. The activity owns the views and the countdown timer; this class
+ * owns the transitions so they can be tested on the JVM.</p>
+ */
+public final class StartRequestPolicy {
+
+    /** Where the pending start is: nothing pending, waiting for a fix, or counting down. */
+    public enum Phase { IDLE, WAITING_FOR_FIX, COUNTDOWN }
+
+    /** What a Start tap should do next. */
+    public enum Decision { START_NOW, WAIT, CANCEL, OPEN_LOCATION_SETTINGS }
+
+    private static final int COUNTDOWN_SECONDS = 3;
+
+    private StartRequestPolicy() {
+    }
+
+    public static Decision onStartTap(Phase phase, boolean gpsReady, boolean locationEnabled,
+                                      boolean gpsStarted) {
+        if (phase != Phase.IDLE) {
+            // A second tap while waiting or counting is the cancel gesture, never a second start.
+            return Decision.CANCEL;
+        }
+        if (!locationEnabled) {
+            return Decision.OPEN_LOCATION_SETTINGS;
+        }
+        // Without a running sensor session nothing can be ready yet: start it and wait.
+        return gpsReady && gpsStarted ? Decision.START_NOW : Decision.WAIT;
+    }
+
+    public static Phase onFixChanged(Phase phase, boolean hasFix) {
+        if (phase == Phase.WAITING_FOR_FIX && hasFix) {
+            return Phase.COUNTDOWN;
+        }
+        if (phase == Phase.COUNTDOWN && !hasFix) {
+            // Losing the fix mid-countdown aborts it: never record on an unsettled fix.
+            return Phase.WAITING_FOR_FIX;
+        }
+        return phase;
+    }
+
+    public static int countdownSeconds() {
+        return COUNTDOWN_SECONDS;
+    }
+}
