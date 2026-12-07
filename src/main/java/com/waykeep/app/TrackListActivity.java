@@ -352,6 +352,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                     gpsStatusValue.isGpsStarted());
             if (decision == StartRequestPolicy.Decision.OPEN_LOCATION_SETTINGS) {
                 Snackbar.make(view, R.string.start_gps_off, Snackbar.LENGTH_LONG)
+                        .setAnchorView(viewBinding.bottomAppBar)
                         .setAction(R.string.menu_settings, v -> startActivity(
                                 new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
                         .show();
