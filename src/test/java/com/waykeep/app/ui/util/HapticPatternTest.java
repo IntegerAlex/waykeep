@@ -14,17 +14,16 @@ import org.junit.Test;
 public class HapticPatternTest {
 
     @Test
-    public void recordingActionsHaveDistinctPatterns() {
-        long[] start = HapticPattern.forAction(UiHaptics.Action.START);
-        long[] pause = HapticPattern.forAction(UiHaptics.Action.PAUSE);
-        long[] stop = HapticPattern.forAction(UiHaptics.Action.STOP);
-
-        assertTrue(start.length > 0);
-        assertTrue(pause.length > 0);
-        assertTrue(stop.length > 0);
-        assertFalse("start and pause must not feel the same", Arrays.equals(start, pause));
-        assertFalse("start and stop must not feel the same", Arrays.equals(start, stop));
-        assertFalse("pause and stop must not feel the same", Arrays.equals(pause, stop));
+    public void everyActionHasADistinctPattern() {
+        UiHaptics.Action[] actions = UiHaptics.Action.values();
+        for (int i = 0; i < actions.length; i++) {
+            long[] pattern = HapticPattern.forAction(actions[i]);
+            assertTrue(actions[i] + " must have a pattern", pattern.length > 0);
+            for (int j = i + 1; j < actions.length; j++) {
+                assertFalse(actions[i] + " and " + actions[j] + " must not feel the same",
+                        Arrays.equals(pattern, HapticPattern.forAction(actions[j])));
+            }
+        }
     }
 
     @Test

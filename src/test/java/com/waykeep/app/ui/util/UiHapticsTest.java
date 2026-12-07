@@ -23,7 +23,8 @@ public class UiHapticsTest {
     }
 
     @Test
-    public void semanticFeedbacksAreDistinct() {
+    public void fourNonTapActionsCollapseToThreeConstants() {
+        // START, PAUSE, STOP and SAVED map to three constants: SAVED shares CONFIRM with PAUSE.
         Set<Integer> constants = new HashSet<>();
         for (UiHaptics.Action action : UiHaptics.Action.values()) {
             if (action != UiHaptics.Action.TAP) {
@@ -36,5 +37,6 @@ public class UiHapticsTest {
         assertEquals(HapticFeedbackConstants.TOGGLE_ON, UiHaptics.semanticFeedback(UiHaptics.Action.START));
         assertEquals(HapticFeedbackConstants.CONFIRM, UiHaptics.semanticFeedback(UiHaptics.Action.PAUSE));
         assertEquals(HapticFeedbackConstants.TOGGLE_OFF, UiHaptics.semanticFeedback(UiHaptics.Action.STOP));
+        assertEquals(HapticFeedbackConstants.CONFIRM, UiHaptics.semanticFeedback(UiHaptics.Action.SAVED));
     }
 }
