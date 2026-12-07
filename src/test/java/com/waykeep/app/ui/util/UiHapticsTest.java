@@ -23,7 +23,8 @@ public class UiHapticsTest {
     }
 
     @Test
-    public void semanticFeedbacksAreDistinct() {
+    public void fourNonTapActionsCollapseToThreeConstants() {
+        // START, PAUSE, STOP and SAVED map to three constants: SAVED shares CONFIRM with PAUSE.
         Set<Integer> constants = new HashSet<>();
         for (UiHaptics.Action action : UiHaptics.Action.values()) {
             if (action != UiHaptics.Action.TAP) {

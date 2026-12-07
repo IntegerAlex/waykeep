@@ -145,6 +145,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
     private static final String TAG = TrackListActivity.class.getSimpleName();
     private static final String KEY_DEFERRED_RECOVERY_SESSION = "deferredRecoverySession";
+    private static final String KEY_GPS_STOPPED_BY_USER = "gpsStoppedByUser";
 
     // The following are set in onCreate
     private TrackRecordingServiceConnection recordingStatusConnection;
@@ -262,6 +263,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
         if (savedInstanceState != null) {
             searchQuery = savedInstanceState.getString(KEY_SEARCH_QUERY);
+            // An explicit GPS stop must survive rotation, or auto-acquire re-arms the sensors.
+            gpsStoppedByUserThisSession = savedInstanceState.getBoolean(KEY_GPS_STOPPED_BY_USER);
             String deferredId = savedInstanceState.getString(KEY_DEFERRED_RECOVERY_SESSION);
             try {
                 deferredRecoverySessionId = deferredId == null ? null : UUID.fromString(deferredId);
@@ -524,6 +527,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(KEY_SEARCH_QUERY, searchQuery);
+        outState.putBoolean(KEY_GPS_STOPPED_BY_USER, gpsStoppedByUserThisSession);
         if (deferredRecoverySessionId != null) {
             outState.putString(KEY_DEFERRED_RECOVERY_SESSION, deferredRecoverySessionId.toString());
         }
@@ -1325,7 +1329,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         } else {
             icon = R.drawable.ic_baseline_record_24;
             text = pending ? R.string.start_waiting_label : R.string.action_start;
-            description = pending ? R.string.start_waiting_for_gps : R.string.action_start_activity;
+            description = pending ? R.string.start_waiting_for_gps_cancel : R.string.action_start_activity;
         }
         viewBinding.trackListFabAction.setIconResource(icon);
         if (text != 0) {
@@ -1348,9 +1352,14 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         if (countingDown) {
             // Keep the countdown description written by showCountdownNumber.
         } else if (pending) {
-            viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_waiting_for_gps));
-        } else if (buttonState == StartButtonPolicy.State.GPS_OFF) {
+            // The armed waiting start is cancelled by the next tap, so say so.
+            viewBinding.trackListFabAction.setContentDescription(
+                    getString(R.string.start_waiting_for_gps_cancel));
+        } else if (!isLocationEnabled()) {
             viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_gps_off));
+        } else if (buttonState == StartButtonPolicy.State.GPS_OFF) {
+            // System location is on but the sensor session is off: the tap starts it.
+            viewBinding.trackListFabAction.setContentDescription(getString(R.string.action_start_gps));
         }
 
         boolean showAcquisition = waiting && !countingDown;

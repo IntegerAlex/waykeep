@@ -550,7 +550,7 @@ limitations under the License.
     <string name="settings_recording_pause_confirmation_summary">Ask before pausing so a pocket tap cannot split a recording. Resume stays one tap.</string>
     <string name="pause_confirmation_title">Pause recording?</string>
     <string name="pause_confirmation_message">Pausing splits this activity into segments. Keep recording if you only meant to check the map.</string>
-    <string name="start_waiting_for_gps">Waiting for GPS — start when the signal is fixed.</string>
+    <string name="start_waiting_for_gps_cancel">Waiting for GPS. Tap to cancel.</string>
     <string name="start_gps_off">Location is off. Turn it on to record a usable track.</string>
     <string name="start_waiting_label">Waiting for GPS…</string>
     <string name="start_countdown">%d</string>

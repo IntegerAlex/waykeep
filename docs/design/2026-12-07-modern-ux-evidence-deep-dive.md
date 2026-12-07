@@ -212,7 +212,7 @@ perceived aesthetics and perceived usability.
 **“Statistically Controlling for Processing Fluency Reduces the Aesthetic-Usability
 Effect,” CHI EA 2023** 🟡 `doi:10.1145/3544549.3585739` · Aesthetics–usability correlation
 .79 falls to **.34** when processing fluency is controlled. Part of the effect is a common
-cause, not beauty cur```ing usability.
+cause, not beauty causing usability.
 
 **“Smartphone app aesthetics influence users' experience and performance,” Frontiers in
 Psychology 2023** 🟡 `doi:10.3389/fpsyg.2023.1113842` · n=281, web app, aesthetics improved
