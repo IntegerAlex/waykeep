@@ -1355,7 +1355,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             // The armed waiting start is cancelled by the next tap, so say so.
             viewBinding.trackListFabAction.setContentDescription(
                     getString(R.string.start_waiting_for_gps_cancel));
-        } else if (!isLocationEnabled()) {
+        } else if (!recording && !isLocationEnabled()) {
+            // While recording or paused the FAB stops/resumes, so location must not relabel it.
             viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_gps_off));
         } else if (buttonState == StartButtonPolicy.State.GPS_OFF) {
             // System location is on but the sensor session is off: the tap starts it.
