@@ -109,3 +109,105 @@ Run §1 with 5–8 people (a local running club + readout of the sheet is enough
 fill medians against the pass criteria, and append the results table here.
 Until then the correct public claim is: *motion/flow verified by unit tests and device
 walkthroughs; vibe validated by design inspection, user study pending.*
+
+---
+
+## 4. Vibe check v2 (7 Dec 2026) — after the Modern-UX pass
+
+**Parent:** `docs/design/2026-12-07-modern-ux-strategy-plan.md` Task 6 ·
+**Methods:** `docs/design/2026-12-07-ui-perception-research-protocol.md` (M1–M7, pass criteria §6)
+**Build:** `feature/modern-ux`, installed `:installIrreproducibleDebug` (v1.3.1-19-gdf92c8b6f)
+**Device:** 25028PC03I, 720×1640 px, 320 dpi, animations on at the start
+
+**Status: NOT PASSED and not claimed.** The agent-verifiable steps ran; the user study and
+the outdoor glance check did not, so no vibe claim can be made from this section. Every
+rating below is an **agent self-rating**, not participant evidence.
+
+### 4.1 What ran (agent-verifiable steps)
+
+- **Step 1 — full automated verification: PASS.**
+  `./gradlew :testIrreproducibleDebugUnitTest :assembleIrreproducibleDebug --console=plain`
+  → `BUILD SUCCESSFUL`; test XML: **72 suites / 352 test cases, 0 failures, 0 skipped**.
+- **Step 2 — screenshot matrix: captured, visual review pending.**
+  48 PNGs in `docs/design/baseline/2026-12-07-modern-ux-v2/`:
+  Home / Detail / Live / Stopped × light/dark × font 1.0/1.3/2.0 × animator scale 1/0
+  (all 12 combinations per screen). Screen identity was verified at capture time by window
+  focus (`TrackRecordedActivity`, `TrackRecordingActivity`, `TrackStoppedActivity`) and by
+  launcher start for Home; all files are 720×1640 and pass a PNG chunk check. The capturing
+  agent is text-only and **did not visually judge the images** — the controller/human review
+  is the visual gate, especially for Review Focus #1 (Stopped at 2.0) and #3 (hero clip).
+  Live/Stopped came from real recordings: start through the exported public-API activity
+  (Public API toggled on for the session and restored off), open Live from the recording
+  notification, long-press the pause FAB to stop, discard. Device settings were restored
+  (font 1.0, night yes, animator 1.0) and the test tracks were removed (device back to
+  8 tracks, max id 25, no trackpoints for trackid > 25).
+- **Reduced-motion final states:** unit-tested gates cover the three hero paths
+  (`startPressDurationMs(true)==0`, `heroSettleDurationMs(true)==0` +
+  `heroSettleStartScale(true)==1`, shared-element transition disabled), and the matrix
+  includes animator scale 0 captures for every screen and font scale.
+
+### 4.2 What did not run (PENDING, with reasons)
+
+| Step | Status | Reason |
+|---|---|---|
+| M1 50 ms + 500 ms appeal/Modern ratings | **PENDING** | needs ≥20 raters; an agent cannot stand in for people |
+| M2 first-click prompts | **PENDING** | needs ≥12 participants |
+| M3 moderated task test T1–T4 | **PENDING** | needs 8–12 recruited participants |
+| M4 SEQ / SUS / UMUX-Lite / UEQ-style / semantic differentials | **PENDING** | follows M3 |
+| M5 eye tracking | **N/A** | no lab or eye tracker in this session |
+| M6 7-day diary + repeat ratings | **PENDING** | needs a week of real use after M3 |
+| Step 3 outdoor glance check (sunlight, one-handed, arm-band) | **PENDING** | indoor session; no sunlight, arm-band or second person; also a physical-ergonomics check |
+| Live/Stopped full matrix | **CAPTURED** | all 12 combinations exist; several needed retries because the notification shade is not reliably automatable. The controller should still inspect them |
+
+### 4.3 Pass criteria (protocol §6) against current evidence
+
+| Measure | Ship if | Status | Evidence / reason |
+|---|---|---|---|
+| Modern (7-point) | improves ≥0.5 | **PENDING** | no participants; agent self-rating only |
+| 50 ms appeal (1–9) | not worse | **PENDING** | no participants |
+| First-click accuracy | equal or better, Start ≥90% | **PENDING** | no participants |
+| Task success T1–T3 | ≥90% unassisted | **PENDING** | no participants |
+| SUS / UMUX-Lite | not worse by >~5 | **PENDING** | no participants |
+| Calm / Honest / Supportive | ≤3 median, no axis ≥1 worse | **PENDING** | agent self-rating is 2/1/2; not participant medians |
+| “Unnecessary/jumpy” mentions | ≤ baseline, zero dizzy | **PENDING** | no participants; agent-visible: no new motion on Live, reduced-motion paths snap to final state |
+| 7-day repeat Modern | decline ≤0.5 | **PENDING** | needs the 7-day diary |
+| Screenshot matrix | every reachable screen captured | **CAPTURED** | 48/48 files; visual judgment is the controller's, not the agent's |
+
+### 4.4 Agent self-ratings (AGENT ONLY — n=1 design inspection, not user evidence)
+
+Vibe axes: 1 = intended pole, 7 = anti-vibe pole. CHI’26 axes: 1 = poor, 7 = excellent.
+These come from reading the layouts/styles and the changed code paths, not from looking at
+the screenshots (text-only agent).
+
+| Axis | Baseline (Task 1) | v2 | One-line rationale |
+|---|---|---|---|
+| Calm ↔ Intense | 2 | 2 | two authored hero moments only; everything frequent stays instant; Live got no new motion |
+| Honest ↔ Gimmicky | 2 | 1 | waiting/countdown states are explicit, saved haptic only after persisted rows, lane stays data-keyed to truth |
+| Private ↔ Social | 1 | 1 | nothing added touches accounts, network or social surfaces |
+| Precise ↔ Vague | 2 | 2 | stopped numbers now house Barlow tabular; units unchanged; 2.0 crowding still open for visual review |
+| Supportive ↔ Judging | 2 | 2 | settle + confirmation acknowledge the finish without celebration spam |
+| Modern | 3 | 5 | 16dp clipped containment on all three heroes, emphasized Start label, house display type on Stopped, press + settle feedback |
+| Easiness | 5 | 5 | auto-acquire and the explained 3-2-1 remove the hidden GPS gate; no other learnability change |
+
+### 4.5 Known residuals for the visual review
+
+- Stopped at font 2.0: distance/speed chain crowding (deferred from Task 3) — see
+  `stopped-*-f20-*.png`.
+- Start label inherits the emphasized label size (14sp, was 16sp) — see `home-*-f10-*`.
+- Press scale and finish settle are transient; stills cannot capture them. Their gates are
+  unit-tested and the reduced-motion final states are captured.
+- The SAVED haptic cannot be sensed by an agent; the `rowsUpdated > 0` gate and the
+  `SAVED → CONFIRM` mapping are unit-tested.
+
+### 4.6 Tune / revert call
+
+**No tune or revert can be called yet.** The criteria that decide it (Modern ≥ +0.5, Calm
+median ≤ 3, task success) require participants. Agent-visible evidence shows no regression
+and intact reduced-motion correctness, so there is nothing that justifies a revert now.
+
+If the user study later fails on Calm/jitter, the independently revertible commits are
+`2983defca` (Start press) and `092d16ba6`+`801dc0159` (finish settle + SAVED haptic) —
+Tasks 4–5 only. Shape/type/flow commits (`59206cf05`, `8ed83e55d`, `8d018d065`,
+`5fe456738`, `df92c8b6f`) are not the revert target for a motion complaint. If Modern
+fails, tune type/shape/containment instead of motion, per protocol §6.
+

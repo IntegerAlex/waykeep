@@ -48,6 +48,7 @@ The display face is used only at large sizes. Research on glanceable reading fin
 ## Shape and surface
 
 - 16dp route tiles, 20dp pill controls, 2dp lane lines, 1dp hairlines.
+- **Route-hero rule (final):** every route hero (Home `latest_route_hero`, Detail `track_detail_hero`, Stopped `track_stopped_hero`) is a 16dp rounded container with `android:clipToOutline="true"` over `bg_route_tile`. The route bitmap clips to the container, and both ends of the Home→Detail shared-element morph use the same radius + clip so the morph reads as one container. Never square a hero again, and never put a card inside a hero.
 - Structure comes from tonal surfaces, not drop shadows. The home lane is a full-width band, never a card inside a card.
 - The route tile is a dark asphalt gradient with the transparent route bitmap over it.
 
@@ -65,6 +66,20 @@ tokens via `MotionUtils`, never hard-coded.
   animated value to its true final state — never a frozen mid-value.
 - Activity transitions use theme defaults; no stock `android.R.anim` fades. The recording
   dot's 1200 ms pulse is the one ambient-loop exception (recording-live signal).
+
+**Final hero tokens (2026-12-07):**
+
+- **Start press:** scale `0.96` on `ACTION_DOWN`, back to `1.0` on up/cancel/detach.
+  Spring `motionSpringFastSpatial` (`motionDurationShort3`, 150 ms fallback). Animator
+  scale 0 ⇒ no scale animation and scale stays `1.0`. The touch listener never consumes
+  the event, so gated Start states keep their explained behaviour.
+- **Finish settle:** route hero alpha `0→1`, 12dp rise, scale `1.04→1.0` over
+  `motionDurationLong1` (450 ms) emphasized-decelerate. Animator scale 0 ⇒ final frame
+  instantly (alpha 1, translation 0, scale 1).
+- **SAVED haptic:** `UiHaptics.Action.SAVED` → `HapticFeedbackConstants.CONFIRM` (API 30+,
+  existing fallback below), fired once and only when the metadata update persisted rows;
+  OFF/DISTINCT modes keep their existing behaviour.
+- **Waiting / 3-2-1 countdown:** state, not animation. Reduced motion does not skip it.
 
 ## Components
 
