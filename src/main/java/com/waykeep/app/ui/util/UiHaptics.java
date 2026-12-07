@@ -21,7 +21,7 @@ import com.waykeep.app.settings.PreferencesUtils;
 public final class UiHaptics {
 
     public enum Action {
-        TAP, START, PAUSE, STOP
+        TAP, START, PAUSE, STOP, SAVED
     }
 
     private static boolean customFeedbackPlayed;
@@ -48,6 +48,7 @@ public final class UiHaptics {
             case START -> HapticFeedbackConstants.TOGGLE_ON;
             case PAUSE -> HapticFeedbackConstants.CONFIRM;
             case STOP -> HapticFeedbackConstants.TOGGLE_OFF;
+            case SAVED -> HapticFeedbackConstants.CONFIRM;
         };
     }
 

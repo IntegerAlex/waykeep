@@ -23,6 +23,7 @@ public final class HapticPattern {
             case START -> new long[]{0, 20, 60, 20};
             case PAUSE -> new long[]{0, 60, 80, 60};
             case STOP -> new long[]{0, 180, 80, 60};
+            case SAVED -> new long[]{0, 30, 50, 30};
         };
     }
 }

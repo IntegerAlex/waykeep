@@ -36,5 +36,6 @@ public class UiHapticsTest {
         assertEquals(HapticFeedbackConstants.TOGGLE_ON, UiHaptics.semanticFeedback(UiHaptics.Action.START));
         assertEquals(HapticFeedbackConstants.CONFIRM, UiHaptics.semanticFeedback(UiHaptics.Action.PAUSE));
         assertEquals(HapticFeedbackConstants.TOGGLE_OFF, UiHaptics.semanticFeedback(UiHaptics.Action.STOP));
+        assertEquals(HapticFeedbackConstants.CONFIRM, UiHaptics.semanticFeedback(UiHaptics.Action.SAVED));
     }
 }

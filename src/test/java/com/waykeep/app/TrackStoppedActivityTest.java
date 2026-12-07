@@ -16,4 +16,14 @@ public class TrackStoppedActivityTest {
     public void heroSettleSnapsInstantlyWhenAnimationsDisabled() {
         assertEquals(0L, TrackStoppedActivity.heroSettleDurationMs(true));
     }
+
+    @Test
+    public void heroSettleStartsSlightlyScaledWhenAnimationsEnabled() {
+        assertEquals(1.04f, TrackStoppedActivity.heroSettleStartScale(false), 0f);
+    }
+
+    @Test
+    public void heroSettleStartsAtRestWhenAnimationsDisabled() {
+        assertEquals(1f, TrackStoppedActivity.heroSettleStartScale(true), 0f);
+    }
 }

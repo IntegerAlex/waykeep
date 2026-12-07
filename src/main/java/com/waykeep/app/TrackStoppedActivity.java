@@ -31,6 +31,7 @@ import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.ui.aggregatedStatistics.ConfirmDeleteDialogFragment;
 import com.waykeep.app.ui.memory.MemoryStripController;
 import com.waykeep.app.ui.trackmap.TrackThumbnailLoader;
+import com.waykeep.app.ui.util.UiHaptics;
 import com.waykeep.app.util.IntentUtils;
 import com.waykeep.app.util.StringUtils;
 
@@ -112,6 +113,8 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
 
         viewBinding.finishButton.setOnClickListener(v -> {
             storeTrackMetaData(contentProviderUtils, track);
+            // Success confirmation: reached only after the track was persisted (a failed store throws).
+            UiHaptics.perform(viewBinding.finishButton, UiHaptics.Action.SAVED);
             ExportUtils.postWorkoutExport(this, trackId);
             HealthConnectUtils.postExportTrack(this, trackId);
             BackupUtils.postBackup(this);            // If the recording screen was the task root (e.g. opened from the notification after
@@ -161,8 +164,9 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
 
     /**
      * The one expressive moment per run: the route settles into frame once
-     * (motionDurationLong1, emphasized-decelerate). Stats and form are never animated —
-     * numbers are true immediately. Reduced motion snaps to the final frame instantly.
+     * (motionDurationLong1, emphasized-decelerate), easing from a slight overshoot
+     * scale. Stats and form are never animated — numbers are true immediately.
+     * Reduced motion snaps to the final frame instantly.
      */
     private void settleHeroIntoFrame() {
         if (heroRevealed) {
@@ -170,16 +174,24 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
         }
         heroRevealed = true;
         ImageView image = viewBinding.trackStoppedRouteImage;
-        if (heroSettleDurationMs(animationsDisabled()) == 0) {
+        boolean animationsDisabled = animationsDisabled();
+        if (heroSettleDurationMs(animationsDisabled) == 0) {
             image.setAlpha(1f);
             image.setTranslationY(0f);
+            image.setScaleX(1f);
+            image.setScaleY(1f);
             return;
         }
+        float startScale = heroSettleStartScale(animationsDisabled);
         image.setAlpha(0f);
         image.setTranslationY(12f * getResources().getDisplayMetrics().density);
+        image.setScaleX(startScale);
+        image.setScaleY(startScale);
         image.animate()
                 .alpha(1f)
                 .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
                 .setDuration(MotionUtils.resolveThemeDuration(this,
                         com.google.android.material.R.attr.motionDurationLong1, 450))
                 .setInterpolator(MotionUtils.resolveThemeInterpolator(this,
@@ -190,6 +202,10 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
 
     static long heroSettleDurationMs(boolean animationsDisabled) {
         return animationsDisabled ? 0 : 450;
+    }
+
+    static float heroSettleStartScale(boolean animationsDisabled) {
+        return animationsDisabled ? 1f : 1.04f;
     }
 
     private boolean animationsDisabled() {
