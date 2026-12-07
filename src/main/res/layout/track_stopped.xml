@@ -78,6 +78,9 @@ limitations under the License.
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
+                        android:autoSizeMaxTextSize="48sp"
+                        android:autoSizeMinTextSize="24sp"
+                        android:autoSizeTextType="uniform"
                         android:maxLines="1"
                         tools:text="04:54:36" />
 
@@ -245,23 +248,30 @@ limitations under the License.
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/discard_button"
                         style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="48dp"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:autoSizeMaxTextSize="14sp"
+                        android:autoSizeMinTextSize="10sp"
+                        android:autoSizeTextType="uniform"
+                        android:maxLines="1"
+                        android:minHeight="48dp"
                         android:text="@string/image_discard"
                         android:textColor="?attr/colorError"
                         app:icon="@drawable/ic_delete_forever_24dp"
                         app:iconTint="?attr/colorError" />
 
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/resume_button"
                         style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="48dp"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:autoSizeMaxTextSize="14sp"
+                        android:autoSizeMinTextSize="10sp"
+                        android:autoSizeTextType="uniform"
+                        android:maxLines="1"
+                        android:minHeight="48dp"
                         android:text="@string/action_resume"
                         app:icon="@drawable/ic_play_circle_24dp" />
                 </LinearLayout>
@@ -270,7 +280,12 @@ limitations under the License.
                     android:id="@+id/finish_button"
                     style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
+                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="1"
+                    android:minHeight="56dp"
                     android:text="@string/generic_save"
                     app:icon="@drawable/ic_check_24dp"
                     app:iconGravity="textStart" />

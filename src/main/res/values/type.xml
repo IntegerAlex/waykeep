@@ -298,5 +298,19 @@
         <item name="android:ellipsize">end</item>
     </style>
 
+    <!-- Mood word under a face: shrinks instead of truncating at large font scales. -->
+    <style name="TextAppearance.OpenTracks.MoodLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">@color/mood_tint</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">10sp</item>
+    </style>
+
     <!-- Aggregated-stats and share screens use the Primary/Secondary families above. -->
 </resources>

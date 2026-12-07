@@ -34,15 +34,10 @@
 
         <TextView
             android:id="@+id/memory_mood_0_label"
+            style="@style/TextAppearance.OpenTracks.MoodLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:duplicateParentState="true"
-            android:ellipsize="end"
-            android:importantForAccessibility="no"
-            android:maxLines="1"
-            android:text="@string/memory_mood_0"
-            android:textColor="@color/mood_tint"
-            android:textSize="10sp" />
+            android:text="@string/memory_mood_0" />
     </LinearLayout>
 
     <LinearLayout
@@ -70,15 +65,10 @@
 
         <TextView
             android:id="@+id/memory_mood_1_label"
+            style="@style/TextAppearance.OpenTracks.MoodLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:duplicateParentState="true"
-            android:ellipsize="end"
-            android:importantForAccessibility="no"
-            android:maxLines="1"
-            android:text="@string/memory_mood_1"
-            android:textColor="@color/mood_tint"
-            android:textSize="10sp" />
+            android:text="@string/memory_mood_1" />
     </LinearLayout>
 
     <LinearLayout
@@ -106,15 +96,10 @@
 
         <TextView
             android:id="@+id/memory_mood_2_label"
+            style="@style/TextAppearance.OpenTracks.MoodLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:duplicateParentState="true"
-            android:ellipsize="end"
-            android:importantForAccessibility="no"
-            android:maxLines="1"
-            android:text="@string/memory_mood_2"
-            android:textColor="@color/mood_tint"
-            android:textSize="10sp" />
+            android:text="@string/memory_mood_2" />
     </LinearLayout>
 
     <LinearLayout
@@ -142,15 +127,10 @@
 
         <TextView
             android:id="@+id/memory_mood_3_label"
+            style="@style/TextAppearance.OpenTracks.MoodLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:duplicateParentState="true"
-            android:ellipsize="end"
-            android:importantForAccessibility="no"
-            android:maxLines="1"
-            android:text="@string/memory_mood_3"
-            android:textColor="@color/mood_tint"
-            android:textSize="10sp" />
+            android:text="@string/memory_mood_3" />
     </LinearLayout>
 
     <LinearLayout
@@ -178,15 +158,10 @@
 
         <TextView
             android:id="@+id/memory_mood_4_label"
+            style="@style/TextAppearance.OpenTracks.MoodLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:duplicateParentState="true"
-            android:ellipsize="end"
-            android:importantForAccessibility="no"
-            android:maxLines="1"
-            android:text="@string/memory_mood_4"
-            android:textColor="@color/mood_tint"
-            android:textSize="10sp" />
+            android:text="@string/memory_mood_4" />
     </LinearLayout>
 
     <ImageView

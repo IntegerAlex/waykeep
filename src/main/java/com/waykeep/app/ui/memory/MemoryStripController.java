@@ -1,5 +1,6 @@
 package com.waykeep.app.ui.memory;
 
+import android.animation.ValueAnimator;
 import android.graphics.BitmapFactory;
 import android.graphics.ImageDecoder;
 import android.graphics.drawable.AnimatedImageDrawable;
@@ -178,14 +179,35 @@ public class MemoryStripController {
      */
     private void showMood(int mood, boolean selected) {
         ImageView face = moodFaces[mood];
-        Drawable current = face.getDrawable();
-        if (current instanceof AnimatedImageDrawable) {
-            ((AnimatedImageDrawable) current).stop();
-        }
-        if (!selected || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+        if (!shouldAnimate(selected, Build.VERSION.SDK_INT, ValueAnimator.areAnimatorsEnabled())) {
+            // The AnimatedImageDrawable check must stay behind the API guard: on 26/27
+            // the class does not resolve and instanceof would throw NoClassDefFoundError.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                stopAnimation(face.getDrawable());
+            }
             face.setImageResource(STATIC_MOODS[mood]);
             return;
         }
+        showAnimated(face, mood);
+    }
+
+    /** Pure gate so the API-level and reduced-motion branches are unit tested. */
+    static boolean shouldAnimate(boolean selected, int sdkInt, boolean animatorsEnabled) {
+        return selected
+                && sdkInt >= Build.VERSION_CODES.P
+                && animatorsEnabled;
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private static void stopAnimation(@Nullable Drawable drawable) {
+        if (drawable instanceof AnimatedImageDrawable) {
+            ((AnimatedImageDrawable) drawable).stop();
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private void showAnimated(@NonNull ImageView face, int mood) {
+        stopAnimation(face.getDrawable());
         Drawable animated = animatedMoods[mood];
         if (animated == null) {
             animated = decodeAnimated(mood);

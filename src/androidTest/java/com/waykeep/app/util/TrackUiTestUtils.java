@@ -39,6 +39,7 @@ public final class TrackUiTestUtils {
         onView(withId(R.id.track_recording_fab_action))
                 .perform(performLongClick());
         waitForResumedActivity(TrackStoppedActivity.class, timeout);
+        onView(withId(R.id.track_edit_name)).perform(scrollTo());
         waitUntilDisplayed(withId(R.id.track_edit_name), timeout);
         for (int viewId : expectedVisibleViewIds) {
             waitUntilDisplayed(withId(viewId), timeout);
