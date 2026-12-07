@@ -1,8 +1,11 @@
 package com.waykeep.app.ui.memory;
 
-import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
+import android.graphics.drawable.AnimatedImageDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.view.View;
 import android.widget.ImageView;
 
@@ -11,6 +14,7 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.File;
@@ -28,18 +32,42 @@ import com.waykeep.app.data.models.Track;
 import com.waykeep.app.util.FileUtils;
 
 /**
- * Wires the shared "How was it?" strip: five mood stickers plus optional photos.
+ * Wires the shared "How was it?" strip: five moods plus optional photos.
  * Every change is written through immediately — the memory exists the moment the
  * runner taps, not after some save button. Each photo pick appends; long-press
  * removes the most recently added one. The photo slot shows the latest photo and
  * a count when there is more than one.
+ *
+ * <p>The selected mood shows its animated emoji on API 28+ and a static frame
+ * elsewhere; the others stay static so the strip is calm and cheap.
  */
 public class MemoryStripController {
+
+    /** Indexed by mood (RunMemory.MOOD_MIN..MOOD_MAX). */
+    private static final int[] STATIC_MOODS = {
+            R.drawable.mood_rough_static,
+            R.drawable.mood_meh_static,
+            R.drawable.mood_okay_static,
+            R.drawable.mood_good_static,
+            R.drawable.mood_great_static,
+    };
+
+    private static final int[] ANIMATED_MOODS = {
+            R.drawable.mood_rough,
+            R.drawable.mood_meh,
+            R.drawable.mood_okay,
+            R.drawable.mood_good,
+            R.drawable.mood_great,
+    };
 
     private final AppCompatActivity activity;
     private final RunMemoryStore store;
     private final Track.Id trackId;
-    private final ImageView[] moodViews;
+    private final View[] moodViews;
+    private final ImageView[] moodFaces;
+
+    /** Decoded once per mood, reused when the runner re-selects it. */
+    private final Drawable[] animatedMoods = new Drawable[ANIMATED_MOODS.length];
 
     @Nullable
     private Integer selectedMood;
@@ -69,12 +97,19 @@ public class MemoryStripController {
         this.onSaved = onSaved;
         this.strip = strip;
 
-        moodViews = new ImageView[]{
+        moodViews = new View[]{
                 strip.findViewById(R.id.memory_mood_0),
                 strip.findViewById(R.id.memory_mood_1),
                 strip.findViewById(R.id.memory_mood_2),
                 strip.findViewById(R.id.memory_mood_3),
                 strip.findViewById(R.id.memory_mood_4),
+        };
+        moodFaces = new ImageView[]{
+                strip.findViewById(R.id.memory_mood_0_face),
+                strip.findViewById(R.id.memory_mood_1_face),
+                strip.findViewById(R.id.memory_mood_2_face),
+                strip.findViewById(R.id.memory_mood_3_face),
+                strip.findViewById(R.id.memory_mood_4_face),
         };
 
         RunMemory existing = store.get(trackId);
@@ -114,7 +149,7 @@ public class MemoryStripController {
         for (int mood = RunMemory.MOOD_MIN; mood <= RunMemory.MOOD_MAX; mood++) {
             int captured = mood;
             moodViews[mood].setOnClickListener(v -> {
-                // Tap the selected sticker again to clear the mood.
+                // Tap the selected mood again to clear it.
                 selectedMood = selectedMood != null && selectedMood == captured ? RunMemory.MOOD_UNSET : captured;
                 paintMoods();
                 writeThrough();
@@ -132,9 +167,46 @@ public class MemoryStripController {
     private void paintMoods() {
         for (int mood = RunMemory.MOOD_MIN; mood <= RunMemory.MOOD_MAX; mood++) {
             boolean selected = selectedMood != null && selectedMood == mood;
-            moodViews[mood].setAlpha(selected ? 1f : 0.45f);
-            moodViews[mood].setScaleX(selected ? 1.15f : 1f);
-            moodViews[mood].setScaleY(selected ? 1.15f : 1f);
+            moodViews[mood].setSelected(selected);
+            showMood(mood, selected);
+        }
+    }
+
+    /**
+     * Selected mood plays its animated emoji where the platform can decode it;
+     * everything else shows the static first frame. Only one face ever animates.
+     */
+    private void showMood(int mood, boolean selected) {
+        ImageView face = moodFaces[mood];
+        Drawable current = face.getDrawable();
+        if (current instanceof AnimatedImageDrawable) {
+            ((AnimatedImageDrawable) current).stop();
+        }
+        if (!selected || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            face.setImageResource(STATIC_MOODS[mood]);
+            return;
+        }
+        Drawable animated = animatedMoods[mood];
+        if (animated == null) {
+            animated = decodeAnimated(mood);
+            animatedMoods[mood] = animated;
+        }
+        if (animated instanceof AnimatedImageDrawable) {
+            face.setImageDrawable(animated);
+            ((AnimatedImageDrawable) animated).start();
+        } else {
+            face.setImageResource(STATIC_MOODS[mood]);
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    @Nullable
+    private Drawable decodeAnimated(int mood) {
+        try {
+            ImageDecoder.Source source = ImageDecoder.createSource(activity.getResources(), ANIMATED_MOODS[mood]);
+            return ImageDecoder.decodeDrawable(source);
+        } catch (IOException e) {
+            return null;
         }
     }
 
@@ -169,7 +241,7 @@ public class MemoryStripController {
         }
         BitmapFactory.Options scaled = new BitmapFactory.Options();
         scaled.inSampleSize = sample;
-        Bitmap bitmap;
+        android.graphics.Bitmap bitmap;
         try (InputStream in = activity.getContentResolver().openInputStream(uri)) {
             bitmap = BitmapFactory.decodeStream(in, null, scaled);
         }
@@ -177,7 +249,7 @@ public class MemoryStripController {
             return false;
         }
         try (FileOutputStream out = new FileOutputStream(target)) {
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out);
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out);
         }
         bitmap.recycle();
         return true;
@@ -215,7 +287,7 @@ public class MemoryStripController {
     }
 
     private int pad() {
-        return Math.round(10 * activity.getResources().getDisplayMetrics().density);
+        return Math.round(12 * activity.getResources().getDisplayMetrics().density);
     }
 
     private void writeThrough() {

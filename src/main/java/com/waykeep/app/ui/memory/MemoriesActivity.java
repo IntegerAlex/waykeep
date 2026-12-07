@@ -142,12 +142,12 @@ public class MemoriesActivity extends AppCompatActivity {
 
     private static int moodDrawable(int mood) {
         return switch (mood) {
-            case 0 -> R.drawable.mood_sticker_0;
-            case 1 -> R.drawable.mood_sticker_1;
-            case 2 -> R.drawable.mood_sticker_2;
-            case 3 -> R.drawable.mood_sticker_3;
-            case 4 -> R.drawable.mood_sticker_4;
-            default -> R.drawable.mood_sticker_2;
+            case 0 -> R.drawable.mood_rough_static;
+            case 1 -> R.drawable.mood_meh_static;
+            case 2 -> R.drawable.mood_okay_static;
+            case 3 -> R.drawable.mood_good_static;
+            case 4 -> R.drawable.mood_great_static;
+            default -> R.drawable.mood_okay_static;
         };
     }
 

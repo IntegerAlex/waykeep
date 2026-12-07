@@ -1,63 +1,203 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Shared mood strip: five moods plus the photo slot. Used by the stopped screen
+     and by the memory dialog, so ids here are a contract for MemoryStripController. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/memory_strip_view"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="8dp">
+    android:paddingVertical="4dp">
 
-    <ImageView
+    <LinearLayout
         android:id="@+id/memory_mood_0"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:contentDescription="@string/memory_mood_0"
-        android:src="@drawable/mood_sticker_0" />
-
-    <ImageView
-        android:id="@+id/memory_mood_1"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginStart="10dp"
-        android:contentDescription="@string/memory_mood_1"
-        android:src="@drawable/mood_sticker_1" />
-
-    <ImageView
-        android:id="@+id/memory_mood_2"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginStart="10dp"
-        android:contentDescription="@string/memory_mood_2"
-        android:src="@drawable/mood_sticker_2" />
-
-    <ImageView
-        android:id="@+id/memory_mood_3"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginStart="10dp"
-        android:contentDescription="@string/memory_mood_3"
-        android:src="@drawable/mood_sticker_3" />
-
-    <ImageView
-        android:id="@+id/memory_mood_4"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginStart="10dp"
-        android:contentDescription="@string/memory_mood_4"
-        android:src="@drawable/mood_sticker_4" />
-
-    <Space
         android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_weight="1" />
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/memory_mood_0"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:minHeight="56dp"
+        android:orientation="vertical"
+        android:paddingTop="4dp">
+
+        <ImageView
+            android:id="@+id/memory_mood_0_face"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_mood_selected"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mood_rough_static" />
+
+        <TextView
+            android:id="@+id/memory_mood_0_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/memory_mood_0"
+            android:textColor="@color/mood_tint"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/memory_mood_1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/memory_mood_1"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:minHeight="56dp"
+        android:orientation="vertical"
+        android:paddingTop="4dp">
+
+        <ImageView
+            android:id="@+id/memory_mood_1_face"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_mood_selected"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mood_meh_static" />
+
+        <TextView
+            android:id="@+id/memory_mood_1_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/memory_mood_1"
+            android:textColor="@color/mood_tint"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/memory_mood_2"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/memory_mood_2"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:minHeight="56dp"
+        android:orientation="vertical"
+        android:paddingTop="4dp">
+
+        <ImageView
+            android:id="@+id/memory_mood_2_face"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_mood_selected"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mood_okay_static" />
+
+        <TextView
+            android:id="@+id/memory_mood_2_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/memory_mood_2"
+            android:textColor="@color/mood_tint"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/memory_mood_3"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/memory_mood_3"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:minHeight="56dp"
+        android:orientation="vertical"
+        android:paddingTop="4dp">
+
+        <ImageView
+            android:id="@+id/memory_mood_3_face"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_mood_selected"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mood_good_static" />
+
+        <TextView
+            android:id="@+id/memory_mood_3_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/memory_mood_3"
+            android:textColor="@color/mood_tint"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/memory_mood_4"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/memory_mood_4"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:minHeight="56dp"
+        android:orientation="vertical"
+        android:paddingTop="4dp">
+
+        <ImageView
+            android:id="@+id/memory_mood_4_face"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_mood_selected"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mood_great_static" />
+
+        <TextView
+            android:id="@+id/memory_mood_4_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/memory_mood_4"
+            android:textColor="@color/mood_tint"
+            android:textSize="10sp" />
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/memory_photo"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="4dp"
         android:background="@drawable/bg_icon_circle"
+        android:clickable="true"
         android:contentDescription="@string/memory_add_photo"
-        android:padding="10dp"
+        android:focusable="true"
+        android:padding="12dp"
         android:src="@drawable/ic_add_a_photo_24dp" />
 </LinearLayout>

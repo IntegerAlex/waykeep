@@ -309,7 +309,7 @@ limitations under the License.
             android:layout_marginStart="4dp"
             android:contentDescription="@string/memories_title"
             android:text="@string/memories_title"
-            app:icon="@drawable/mood_sticker_3" />
+            app:icon="@drawable/ic_memories_24dp" />
 
     </com.google.android.material.bottomappbar.BottomAppBar>
 
