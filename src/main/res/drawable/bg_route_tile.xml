@@ -6,4 +6,5 @@
         android:angle="315"
         android:endColor="@color/thumb_gradient_end"
         android:startColor="@color/thumb_gradient_start" />
+    <corners android:radius="16dp" />
 </shape>
