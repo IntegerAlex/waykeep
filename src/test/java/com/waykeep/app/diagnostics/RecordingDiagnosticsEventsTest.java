@@ -138,7 +138,7 @@ public class RecordingDiagnosticsEventsTest {
     public void deviceStateOmitsNetworkIdentifiers() {
         Map<String, Object> fields = RecordingDiagnosticEvents.deviceState(
                 41, true, true, false, true,
-                "wifi", true, true, true, true,
+                "wifi", true, true, true,
                 "POCO", "25028PC03I", 35);
 
         assertEquals("wifi", fields.get("network_transport"));

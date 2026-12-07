@@ -25,7 +25,6 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.drawable.AnimatedVectorDrawable;
 import android.location.LocationManager;
-import android.Manifest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -58,7 +57,6 @@ import androidx.dynamicanimation.animation.DynamicAnimation;
 import androidx.dynamicanimation.animation.FloatPropertyCompat;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
-import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -100,7 +98,6 @@ import com.waykeep.app.diagnostics.DiagnosticsRecovery;
 import com.waykeep.app.diagnostics.DiagnosticsRecovery.RecoveryCandidate;
 import com.waykeep.app.diagnostics.DiagnosticsShare;
 import com.waykeep.app.databinding.TrackListBinding;
-import com.waykeep.app.databinding.DialogSupportReminderBinding;
 import com.waykeep.app.io.file.backup.BackupUtils;
 import com.waykeep.app.io.file.importer.GpxRouteParser;
 import com.waykeep.app.io.file.importer.RoutePoint;
@@ -116,7 +113,6 @@ import com.waykeep.app.services.TrackRecordingServiceConnection;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.settings.SettingsActivity;
 import com.waykeep.app.settings.UnitSystem;
-import com.waykeep.app.support.SupportReminderPolicy;
 import com.waykeep.app.share.ShareTrackImageActivity;
 import com.waykeep.app.share.ShareUtils;
 import com.waykeep.app.ui.TrackListAdapter;
@@ -159,7 +155,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private UUID deferredRecoverySessionId;
     private UUID recoveryWorkSessionId;
     private boolean recordingStatusReady;
-    private boolean startAfterBackgroundPermission;
     private boolean recoveryScanInFlight;
     private boolean recoveryScanCompleted;
     private boolean insightReady;
@@ -174,7 +169,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private final Handler acquisitionHandler = new Handler(Looper.getMainLooper());
     private final Runnable acquisitionTicker = this::tickAcquisition;
     private RecordingStatus recordingStatus = TrackRecordingService.STATUS_DEFAULT;
-    private long latestTrackStartMillis;
 
     // Pending Start: always reacts to a tap, but recording only begins on a usable fix.
     private StartRequestPolicy.Phase startRequestPhase = StartRequestPolicy.Phase.IDLE;
@@ -232,9 +226,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
 
-    // Pre-registered in onCreate: requesting background location from a dialog click
-    // must use an early-registered launcher; registering late throws.
-    private ActivityResultLauncher<String[]> backgroundPermissionLauncher;
     private ActivityResultLauncher<String[]> gpxRoutePicker;
 
     private final TrackRecordingServiceConnection.Callback bindChangedCallback = (service, unused) -> {
@@ -274,14 +265,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         }
 
         requestRequiredPermissions();
-        backgroundPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-            // Best-effort survival aid; recording proceeds regardless. Chain the battery prompt next.
-            if (startAfterBackgroundPermission) {
-                startAfterBackgroundPermission = false;
-                startRecordingNow();
-            }
-            showBatteryPrompt();
-        });
         gpxRoutePicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri == null) {
                 Toast.makeText(this, R.string.gpx_route_cancelled, Toast.LENGTH_SHORT).show();
@@ -383,7 +366,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             acquisitionHandler.postDelayed(clearStartRequestInFlight, 5000);
             UiHaptics.perform(view, UiHaptics.Action.START);
             Log.i(TAG, "Starting recording");
-            startRecordingWithBackgroundDisclosure();
+            startRecordingNow();
         });
         viewBinding.trackListFabAction.setOnLongClickListener((view) -> {
             if (!recordingStatus.isRecording()) {
@@ -770,74 +753,9 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                     }
                     renderLatestRoute(unfiltered ? latest : null);
                     renderInsight(insight);
-                    if (unfiltered) {
-                        latestTrackStartMillis = latest == null ? 0 : latest.startTime().toEpochMilli();
-                        maybeShowSupportReminder();
-                    }
                 }
             });
         });
-    }
-
-    /**
-     * Optional support reminder. It follows recordings, not a timer: there must be a
-     * completed track newer than the anchor, 30 days must have passed, and the service
-     * must be bound and idle. No location or usage history is involved.
-     */
-    private void maybeShowSupportReminder() {
-        if (!recordingStatusReady || recordingStatus.isRecording()
-                || latestTrackStartMillis <= 0
-                || !TextUtils.isEmpty(searchQuery)
-                || viewBinding == null || isFinishing() || isDestroyed()
-                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
-            return;
-        }
-
-        long now = System.currentTimeMillis();
-        long storedAnchor = PreferencesUtils.getSupportReminderAnchor();
-        long anchor = SupportReminderPolicy.normalizeAnchor(now, storedAnchor);
-        if (anchor != storedAnchor) {
-            PreferencesUtils.setSupportReminderAnchor(anchor);
-        }
-        if (anchor == 0) {
-            // Start the clock at the first recording we see; do not ask on the first run.
-            PreferencesUtils.setSupportReminderAnchor(latestTrackStartMillis);
-            return;
-        }
-        if (!SupportReminderPolicy.shouldShow(now, latestTrackStartMillis, anchor,
-                PreferencesUtils.isSupportReminderEnabled(), recordingStatus.isRecording())) {
-            return;
-        }
-
-        // Persist before showing so a repeated list load cannot open two dialogs.
-        PreferencesUtils.setSupportReminderAnchor(now);
-        showSupportReminderDialog();
-    }
-
-    private void showSupportReminderDialog() {
-        DialogSupportReminderBinding dialogBinding = DialogSupportReminderBinding.inflate(getLayoutInflater());
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setView(dialogBinding.getRoot())
-                .create();
-
-        dialogBinding.supportReminderDonate.setOnClickListener(view -> {
-            openSupportPage();
-            dialog.dismiss();
-        });
-        dialogBinding.supportReminderNotNow.setOnClickListener(view -> dialog.dismiss());
-        dialogBinding.supportReminderNever.setOnClickListener(view -> {
-            PreferencesUtils.setSupportReminderEnabled(false);
-            dialog.dismiss();
-        });
-        dialog.show();
-    }
-
-    private void openSupportPage() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.support_url))));
-        } catch (RuntimeException e) {
-            Log.w(TAG, "Could not open the support page.", e);
-        }
     }
 
     /**
@@ -1267,7 +1185,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 acquisitionHandler.postDelayed(clearStartRequestInFlight, 5000);
                 setFloatButton();
                 UiHaptics.perform(viewBinding.trackListFabAction, UiHaptics.Action.START);
-                startRecordingWithBackgroundDisclosure();
+                startRecordingNow();
             }
         };
         startCountdown.start();
@@ -1430,7 +1348,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             // A run just ended, so a new recoverable session may exist; rescan once.
             if (wasRecording) recoveryScanCompleted = false;
             maybePromptRecovery();
-            maybeShowSupportReminder();
             // Now that the real status is known, Home may acquire GPS if it is idle.
             maybeAutoAcquireGps();
         }
@@ -1577,29 +1494,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         }
     }
 
-    /**
-     * Background location is requested only after an in-app disclosure the user can see.
-     * The recording starts after the disclosure is answered, so the permission prompt is
-     * never hidden behind the recording screen.
-     */
-    private void startRecordingWithBackgroundDisclosure() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                && !PermissionRequester.BACKGROUND.hasPermission(this)) {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.permission_background_title)
-                    .setMessage(R.string.permission_background_message)
-                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> startRecordingNow())
-                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                        startAfterBackgroundPermission = true;
-                        backgroundPermissionLauncher.launch(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION});
-                    })
-                    .setOnCancelListener(dialog -> startRecordingNow())
-                    .show();
-            return;
-        }
-        startRecordingNow();
-    }
-
     private void startRecordingNow() {
         updateGpsMenuItem(false, true);
         startSensorsOrRecording((service, connection) -> {
@@ -1608,6 +1502,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             newIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
             startActivity(newIntent);
         });
+        showBatteryPrompt();
     }
 
     private void showBatteryPrompt() {
@@ -1620,16 +1515,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 .setMessage(R.string.battery_optimization_message)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    // 1. Direct system request: shows the "Allow this app to ignore
-                    // battery optimizations?" dialog on stock Android.
-                    try {
-                        startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
-                        return;
-                    } catch (Exception e) {
-                        Log.w(TAG, "Direct battery exemption request failed", e);
-                    }
-                    // 2. HyperOS/Xiaomi and other OEMs block the direct request. The app's
-                    // details page always opens and exposes "Battery" -> "Unrestricted".
+                    // 1. The app's details page exposes "Battery" -> "Unrestricted"; it works
+                    // on HyperOS/Xiaomi and other OEMs that block direct exemption requests.
                     try {
                         Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
                         details.setData(Uri.parse("package:" + getPackageName()));
@@ -1638,7 +1525,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                     } catch (Exception e) {
                         Log.w(TAG, "App details settings failed", e);
                     }
-                    // 3. Last resort: the optimization list.
+                    // 2. Last resort: the optimization list.
                     try {
                         startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
                     } catch (Exception e2) {

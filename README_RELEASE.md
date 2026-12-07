@@ -11,7 +11,8 @@
 5. Update `website/src/lib/site.ts` (`LATEST`, `LINKS.apk`, `APK`) so the site points at it.
 
 Stable package: `com.waykeep.app` (reproducible flavor). Distribution is direct from GitHub
-releases; there is no Google Play or F-Droid listing.
+releases and Google Play (closed testing; production planned). F-Droid submission is deferred
+(see below).
 
 ## Signing
 

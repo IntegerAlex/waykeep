@@ -104,16 +104,8 @@ limitations under the License.
         e) do whatever you think helps Waykeep.
     </string>
 
-    <!-- Optional support reminder. Keep this low-pressure and free of any benefits. -->
-    <string name="support_reminder_title">Support Waykeep</string>
-    <string name="support_reminder_message">Waykeep is free and open source. I maintain it independently, and financial contributions help fund its development and maintenance. If you’d like to help, you can contribute any amount through UPI on my website. Waykeep will remain free either way.</string>
-    <string name="support_reminder_donate">Donate</string>
-    <string name="support_reminder_not_now">Not now</string>
-    <string name="support_reminder_never">Don’t show again</string>
-    <string name="support_reminder_settings_title">Support Waykeep</string>
-    <string name="support_reminder_settings_summary">Contribute any amount via UPI. Waykeep remains free and open source.</string>
-    <string name="support_reminder_toggle_title">Monthly support reminder</string>
-    <string name="support_reminder_toggle_summary">Shows at most once a month after a saved recording.</string>
+    <string name="settings_support_title">Support development</string>
+    <string name="settings_support_summary">Opens the support page</string>
     <string name="settings_about_title">About</string>
 
     <!-- Activity Type -->
@@ -445,8 +437,6 @@ limitations under the License.
     <string name="stats_widget_this_week">THIS WEEK</string>
     <string name="stats_widget_week_detail">%1$d activities · %2$s</string>
     <string name="stats_widget_month_line">This month: %1$s</string>
-    <string name="permission_background_title">Keep tracking in background?</string>
-    <string name="permission_background_message">Allow location all the time so your run keeps recording when the app is swiped away or the screen is off.</string>
     <string name="battery_optimization_title">Keep runs alive in background?</string>
     <string name="battery_optimization_message">Your device may stop tracking to save battery. Exempt Waykeep so a run survives when the app is swiped away, especially on low-RAM phones.</string>
     <string name="permission_bluetooth_failed">Waykeep requires permission to use Bluetooth.</string>

@@ -365,8 +365,6 @@
     <string name="show_tour_key" translatable="false">showTour</string>
     <bool name="show_tour_default" translatable="false">true</bool>
 
-    <string name="support_reminder_enabled_key" translatable="false">supportReminderEnabled</string>
-    <string name="support_reminder_anchor_key" translatable="false">supportReminderAnchor</string>
     <string name="settings_support_key" translatable="false">settingsSupport</string>
 
     <!-- User Interface Settings -->

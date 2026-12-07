@@ -38,9 +38,10 @@ authoritative.
 - `viewBinding = true` — never use `findViewById`; ids become typed binding fields.
 - Product flavors: `nightly`, `irreproducible`, `reproducible`. **Always use a flavor prefix**
   (`:assembleIrreproducibleDebug`), never a bare `:assembleDebug`.
-- There is **no map engine** in this app. Maps are delegated to a separate app (OSMDashboard) via
-  the intent API in `publicapi/DataProvider.java`. Do not add a map SDK without an explicit
-  decision.
+- The in-app map engine is **osmdroid** (OSM raster tiles with a disk cache), in
+  `ui/trackmap/TrackMapFragment.java`. Viewing a track in an external map app is delegated to
+  OSMDashboard via the intent API in `publicapi/DataProvider.java`. Do not add a second map SDK
+  without an explicit decision.
 
 ## 3. Build & verify
 

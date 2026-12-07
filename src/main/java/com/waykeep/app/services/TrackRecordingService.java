@@ -645,12 +645,9 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
             } catch (SecurityException ignored) {
             }
         }
-        boolean backgroundLocation = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
-                || checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                == android.content.pm.PackageManager.PERMISSION_GRANTED;
         Map<String, Object> state = RecordingDiagnosticEvents.deviceState(
                 batteryPercent, charging, powerSave, idle, interactive, transport, connected,
-                fineLocation, backgroundLocation, gpsEnabled, Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT);
+                fineLocation, gpsEnabled, Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT);
         state.put("app_version", BuildConfig.VERSION_NAME);
         state.put("build_type", BuildConfig.BUILD_TYPE);
         state.put("version_code", BuildConfig.VERSION_CODE);

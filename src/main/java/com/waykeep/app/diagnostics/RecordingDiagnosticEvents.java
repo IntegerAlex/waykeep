@@ -112,7 +112,7 @@ public final class RecordingDiagnosticEvents {
     public static Map<String, Object> deviceState(int batteryPercent, boolean charging, boolean powerSave,
                                                   boolean deviceIdle, boolean screenInteractive,
                                                   String networkTransport, boolean networkConnected,
-                                                  boolean fineLocation, boolean backgroundLocation,
+                                                  boolean fineLocation,
                                                   boolean gpsEnabled, String manufacturer, String model,
                                                   int apiLevel) {
         Map<String, Object> fields = new LinkedHashMap<>();
@@ -124,7 +124,6 @@ public final class RecordingDiagnosticEvents {
         fields.put("network_transport", networkTransport);
         fields.put("network_connected", networkConnected);
         fields.put("fine_location_permission", fineLocation);
-        fields.put("background_location_permission", backgroundLocation);
         fields.put("gps_provider_enabled", gpsEnabled);
         fields.put("manufacturer", manufacturer);
         fields.put("device_model", model);
