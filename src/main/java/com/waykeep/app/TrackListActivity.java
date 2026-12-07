@@ -42,6 +42,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Toast;
 
@@ -52,6 +53,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.content.ContextCompat;
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.FloatPropertyCompat;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
@@ -64,6 +69,7 @@ import androidx.work.WorkManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.motion.MotionUtils;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -142,6 +148,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private TrackListAdapter adapter;
     private final ExecutorService trackLoader = Executors.newSingleThreadExecutor();
     private TrackThumbnailLoader latestRouteLoader;
+    private SpringAnimation startPressAnimation;
 
     private TrackListBinding viewBinding;
     private RecoveryCandidate recoveryPromptCandidate;
@@ -359,6 +366,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             stopRecordingFromFeed();
             return true;
         });
+
+        installStartPressFeedback();
 
         setSupportActionBar(viewBinding.trackListToolbar);
         viewBinding.bottomAppBar.setBackgroundTint(
@@ -806,6 +815,97 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private boolean animationsDisabled() {
         return Settings.Global.getFloat(getContentResolver(),
                 Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+    }
+
+    // Hero moment #1: the Start FAB presses in on touch-down, not on click, so the response
+    // starts within a frame (Kaaresoja et al. 2014: perceived quality drops sharply once
+    // feedback lags 70-100 ms). Both axes share one spring so they cannot drift apart, and the
+    // spring is clamped to the press range so a cancelled touch cannot strand a half-pressed FAB.
+    private static final FloatPropertyCompat<View> START_PRESS_SCALE =
+            new FloatPropertyCompat<>("startPressScale") {
+                @Override
+                public float getValue(View view) {
+                    return view.getScaleX();
+                }
+
+                @Override
+                public void setValue(View view, float scale) {
+                    view.setScaleX(scale);
+                    view.setScaleY(scale);
+                }
+            };
+
+    static float startPressScale(boolean pressed) {
+        return pressed ? 0.96f : 1f;
+    }
+
+    static long startPressDurationMs(boolean animationsDisabled) {
+        // Material motionDurationShort3; the pure gate also doubles as the reduced-motion check.
+        return animationsDisabled ? 0L : 150L;
+    }
+
+    private void installStartPressFeedback() {
+        View fab = viewBinding.trackListFabAction;
+        fab.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    animateStartPress(true);
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    animateStartPress(false);
+                    break;
+                default:
+                    break;
+            }
+            // Never consume: click, long-click and the explained gated states stay intact.
+            return false;
+        });
+        fab.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(@NonNull View view) {
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(@NonNull View view) {
+                cancelStartPress();
+                view.setScaleX(1f);
+                view.setScaleY(1f);
+            }
+        });
+    }
+
+    private void animateStartPress(boolean pressed) {
+        if (viewBinding == null) {
+            return;
+        }
+        View fab = viewBinding.trackListFabAction;
+        if (startPressDurationMs(animationsDisabled()) == 0L) {
+            // Reduced motion is correctness: no scale animation, and no leftover scale.
+            cancelStartPress();
+            fab.setScaleX(1f);
+            fab.setScaleY(1f);
+            return;
+        }
+        cancelStartPress();
+        SpringForce spring = MotionUtils.resolveThemeSpringForce(fab.getContext(),
+                        com.google.android.material.R.attr.motionSpringFastSpatial, 0)
+                .setFinalPosition(startPressScale(pressed));
+        startPressAnimation = new SpringAnimation(fab, START_PRESS_SCALE)
+                .setSpring(spring);
+        // A spring over a 4% scale delta needs a scale-sized visible-change threshold, or it
+        // considers itself settled on the first frame.
+        startPressAnimation.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_SCALE)
+                .setMinValue(startPressScale(true))
+                .setMaxValue(startPressScale(false))
+                .start();
+    }
+
+    private void cancelStartPress() {
+        if (startPressAnimation != null) {
+            startPressAnimation.cancel();
+            startPressAnimation = null;
+        }
     }
 
     private void renderLatestRoute(@Nullable TrackListIterator.Item latest) {
