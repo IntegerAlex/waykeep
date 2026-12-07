@@ -258,9 +258,10 @@ public class ContentProviderUtils {
      * NOTE: This doesn't update any trackPoints.
      *
      * @param track the track
+     * @return the number of updated rows
      */
-    public void updateTrack(Track track) {
-        contentResolver.update(CustomContentProvider.UrlType.TRACKS.getUri(), createContentValues(track), TracksColumns._ID + "=?", new String[]{Long.toString(track.id().id())});
+    public int updateTrack(Track track) {
+        return contentResolver.update(CustomContentProvider.UrlType.TRACKS.getUri(), createContentValues(track), TracksColumns._ID + "=?", new String[]{Long.toString(track.id().id())});
     }
 
     private ContentValues createContentValues(Track track) {

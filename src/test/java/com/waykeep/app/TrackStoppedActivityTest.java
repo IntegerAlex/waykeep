@@ -1,6 +1,8 @@
 package com.waykeep.app;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -25,5 +27,11 @@ public class TrackStoppedActivityTest {
     @Test
     public void heroSettleStartsAtRestWhenAnimationsDisabled() {
         assertEquals(1f, TrackStoppedActivity.heroSettleStartScale(true), 0f);
+    }
+
+    @Test
+    public void saveConfirmsOnlyWhenRowsWereUpdated() {
+        assertTrue(TrackStoppedActivity.shouldConfirmSave(1));
+        assertFalse(TrackStoppedActivity.shouldConfirmSave(0));
     }
 }

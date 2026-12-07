@@ -112,9 +112,10 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
         }
 
         viewBinding.finishButton.setOnClickListener(v -> {
-            storeTrackMetaData(contentProviderUtils, track);
-            // Success confirmation: reached only after the track was persisted (a failed store throws).
-            UiHaptics.perform(viewBinding.finishButton, UiHaptics.Action.SAVED);
+            // Success confirmation: the haptic plays only when the track was actually persisted.
+            if (storeTrackMetaData(contentProviderUtils, track)) {
+                UiHaptics.perform(viewBinding.finishButton, UiHaptics.Action.SAVED);
+            }
             ExportUtils.postWorkoutExport(this, trackId);
             HealthConnectUtils.postExportTrack(this, trackId);
             BackupUtils.postBackup(this);            // If the recording screen was the task root (e.g. opened from the notification after
@@ -208,6 +209,10 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
         return animationsDisabled ? 1f : 1.04f;
     }
 
+    static boolean shouldConfirmSave(int rowsUpdated) {
+        return rowsUpdated > 0;
+    }
+
     private boolean animationsDisabled() {
         return Settings.Global.getFloat(getContentResolver(),
                 Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
@@ -221,13 +226,13 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
         }
     }
 
-    private void storeTrackMetaData(ContentProviderUtils contentProviderUtils, Track track) {
+    private boolean storeTrackMetaData(ContentProviderUtils contentProviderUtils, Track track) {
         TrackBuilder trackBuilder = new TrackBuilder(track);
         trackBuilder.setName(viewBinding.trackEditName.getText().toString());
         trackBuilder.setDescription(viewBinding.trackEditDescription.getText().toString());
         trackBuilder.setActivityTypeLocalizedAndUpdateActivityType(this, viewBinding.trackEditActivityType.getText().toString());
 
-        contentProviderUtils.updateTrack(trackBuilder.getTrack());
+        return shouldConfirmSave(contentProviderUtils.updateTrack(trackBuilder.getTrack()));
     }
 
     @NonNull
