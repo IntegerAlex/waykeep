@@ -8,6 +8,8 @@ Waykeep brand tokens for dark/OLED mode.
     <color name="waykeep_cyan_transparent">#5500E5FF</color>
     <!-- On dark surfaces the accent role uses the bright cyan, not the dim one. -->
     <color name="waykeep_accent">@color/waykeep_cyan</color>
+    <!-- Selection halo behind a mood face: brighter on OLED than the 12% day tint. -->
+    <color name="mood_selected_container">#3300E5FF</color>
     <!-- Activity badge behind a themed glyph: dark on OLED, so the white icon stays visible. -->
     <color name="icon_badge_surface">#E61C1B1F</color>
 

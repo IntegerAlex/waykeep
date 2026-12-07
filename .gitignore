@@ -90,3 +90,6 @@ node_modules/
 
 # Isolated SDD worktrees
 .worktrees/
+
+# Agent scratch (plans, ledgers, review packages)
+.superpowers/

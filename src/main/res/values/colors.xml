@@ -86,6 +86,9 @@ limitations under the License.
     <color name="track_outline_variant">#C3CCC7</color>
     <color name="track_lane">#C9D3CD</color>
 
+    <!-- Selection halo behind a mood face (12% brand cyan). -->
+    <color name="mood_selected_container">#1F00A6B8</color>
+
     <!-- The route hero is always asphalt, so its ink is fixed rather than theme-relative. -->
     <color name="hero_ink">#E8EDEA</color>
     <color name="hero_ink_muted">#A7B3AD</color>

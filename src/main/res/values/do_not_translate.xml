@@ -44,8 +44,11 @@ limitations under the License.
         <a href="https://developer.android.com/topic/libraries/support-library/">Google\'s androidX support</a> (Apache License, Version 2.0) \n
         <a href="https://github.com/material-components/material-components-android">Material Components for Android</a> (Apache License, Version 2.0) \n
         <a href="https://github.com/rsms/inter">Inter</a> (SIL Open Font License, Version 1.1) \n
-        <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a> (SIL Open Font License, Version 1.1)
+        <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a> (SIL Open Font License, Version 1.1) \n
+        <a href="https://github.com/microsoft/fluentui-emoji-animated">Fluent Emoji</a> (MIT License, © Microsoft Corporation)
     </string>
+
+    <string name="generic_middle_dot" translatable="false">·</string>
 
     <string name="waykeep_license" translatable="false">Waykeep is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n\nThis program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nYou should have received a copy of the GNU General Public License along with this program. If not, see https://www.gnu.org/licenses/.</string>
 

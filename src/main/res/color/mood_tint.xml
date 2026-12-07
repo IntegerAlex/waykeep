@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mood label ink: accent when the mood is selected, muted otherwise. The face
+     keeps its own emoji colours, so only the label follows this selector. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/waykeep_accent" android:state_selected="true" />
+    <item android:color="?attr/colorOnSurfaceVariant" />
+</selector>
