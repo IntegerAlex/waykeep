@@ -20,7 +20,7 @@ Waykeep records GPS tracks locally and shows honest distance, time, pace, elevat
 
 ## Positioning
 
-Local-only recording with no account, no cloud and no map engine dependency. Maps are delegated to OSMDashboard; the app owns the track data and its provenance. The route shape is the product's own artifact.
+Local-only recording with no account and no cloud. The in-app map uses osmdroid with cached OSM tiles; viewing a track in another map app is delegated to OSMDashboard. The app owns the track data and its provenance; the route shape is the product's own artifact.
 
 ## Operating Context
 

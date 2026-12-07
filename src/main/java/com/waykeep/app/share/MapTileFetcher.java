@@ -22,6 +22,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import com.waykeep.app.util.RouteSampler;
+import com.waykeep.app.util.SystemUtils;
 
 /**
  * Fetches a small, tile-capped CyclOSM basemap under a route and returns a fit-to-bounds bitmap
@@ -290,7 +291,7 @@ public final class MapTileFetcher {
             conn.setConnectTimeout(TILE_TIMEOUT_MS);
             conn.setReadTimeout(TILE_TIMEOUT_MS);
             conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", context.getPackageName());
+            conn.setRequestProperty("User-Agent", SystemUtils.getTileRequestUserAgent(context));
             conn.connect();
             int code = conn.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) {

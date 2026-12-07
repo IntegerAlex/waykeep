@@ -28,6 +28,7 @@ import android.util.Log;
 import androidx.core.content.pm.PackageInfoCompat;
 
 import com.waykeep.app.BuildConfig;
+import com.waykeep.app.R;
 
 /**
  * Utility class for accessing basic Android functionality.
@@ -64,6 +65,15 @@ public class SystemUtils {
             Log.w(TAG, "Failed to get version info.", e);
             return -1L;
         }
+    }
+
+    /**
+     * User-Agent for tile requests. The OSMF tile usage policy expects an app identifier
+     * with a version and a contact URL, not a bare package name.
+     */
+    public static String getTileRequestUserAgent(Context context) {
+        return "Waykeep/" + BuildConfig.VERSION_NAME + " (" + context.getPackageName()
+                + "; " + context.getString(R.string.app_web_url) + ")";
     }
 
     /**

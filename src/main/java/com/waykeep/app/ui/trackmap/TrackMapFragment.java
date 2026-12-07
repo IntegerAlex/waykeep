@@ -35,6 +35,8 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
+import com.waykeep.app.util.SystemUtils;
+
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapListener;
 import org.osmdroid.events.ScrollEvent;
@@ -944,7 +946,7 @@ public class TrackMapFragment extends Fragment implements TrackDataHub.Listener 
         }
         Configuration.getInstance().load(appContext, PreferenceManager.getDefaultSharedPreferences(appContext));
         // Required by the OSM tile usage policy: identify the app on tile requests.
-        Configuration.getInstance().setUserAgentValue(appContext.getPackageName());
+        Configuration.getInstance().setUserAgentValue(SystemUtils.getTileRequestUserAgent(appContext));
         // Keep tiles in the internal cache dir: it is never auto-backed-up, so up to 512 MB
         // of viewed-map tiles (i.e. where the user has been) stays off Google Drive.
         java.io.File osmdroidDir = new java.io.File(appContext.getCacheDir(), "osmdroid");
