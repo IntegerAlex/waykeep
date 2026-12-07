@@ -1290,11 +1290,10 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     }
 
     private void maybeAutoAcquireGps() {
-        if (gpsStoppedByUserThisSession
-                || gpsStatusValue.isGpsStarted()
-                || recordingStatus.isRecording() || recordingStatus.isPaused()
-                || !isLocationEnabled()
-                || !PermissionRequester.GPS.hasPermission(this)) {
+        if (!StartRequestPolicy.shouldAutoAcquire(recordingStatusReady,
+                recordingStatus.isRecording(), recordingStatus.isPaused(),
+                gpsStatusValue.isGpsStarted(), isLocationEnabled(),
+                PermissionRequester.GPS.hasPermission(this), gpsStoppedByUserThisSession)) {
             return;
         }
         startGpsSensors();
@@ -1421,6 +1420,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             if (wasRecording) recoveryScanCompleted = false;
             maybePromptRecovery();
             maybeShowSupportReminder();
+            // Now that the real status is known, Home may acquire GPS if it is idle.
+            maybeAutoAcquireGps();
         }
     }
 

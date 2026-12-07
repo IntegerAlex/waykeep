@@ -4,6 +4,8 @@ import static com.waykeep.app.services.StartRequestPolicy.Phase.COUNTDOWN;
 import static com.waykeep.app.services.StartRequestPolicy.Phase.IDLE;
 import static com.waykeep.app.services.StartRequestPolicy.Phase.WAITING_FOR_FIX;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -52,5 +54,31 @@ public class StartRequestPolicyTest {
     @Test
     public void countdownIsThreeSeconds() {
         assertEquals(3, StartRequestPolicy.countdownSeconds());
+    }
+
+    @Test
+    public void autoAcquireWaitsForTheRecordingStatus() {
+        // After rotation/process death the default status is "not recording" until the
+        // service delivers the real one; acquiring then would start behind a recording.
+        assertFalse(StartRequestPolicy.shouldAutoAcquire(
+                false, false, false, false, true, true, false));
+        assertTrue(StartRequestPolicy.shouldAutoAcquire(
+                true, false, false, false, true, true, false));
+    }
+
+    @Test
+    public void autoAcquireNeverRunsWhileRecordingOrAfterUserOptOut() {
+        assertFalse(StartRequestPolicy.shouldAutoAcquire(
+                true, true, false, false, true, true, false));
+        assertFalse(StartRequestPolicy.shouldAutoAcquire(
+                true, true, true, false, true, true, false));
+        assertFalse(StartRequestPolicy.shouldAutoAcquire(
+                true, false, false, true, true, true, false));
+        assertFalse(StartRequestPolicy.shouldAutoAcquire(
+                true, false, false, false, false, true, false));
+        assertFalse(StartRequestPolicy.shouldAutoAcquire(
+                true, false, false, false, true, false, false));
+        assertFalse(StartRequestPolicy.shouldAutoAcquire(
+                true, false, false, false, true, true, true));
     }
 }

@@ -48,4 +48,19 @@ public final class StartRequestPolicy {
     public static int countdownSeconds() {
         return COUNTDOWN_SECONDS;
     }
+
+    /**
+     * Whether Home may start the GPS sensor session by itself.
+     *
+     * <p>The recording status must be known first: after rotation or process death the
+     * default status reads "not recording" until the bound service delivers the real one,
+     * so acquiring on that default would start sensors behind an active recording.</p>
+     */
+    public static boolean shouldAutoAcquire(boolean recordingStatusReady, boolean recording,
+                                            boolean paused, boolean gpsStarted,
+                                            boolean locationEnabled, boolean gpsPermissionGranted,
+                                            boolean gpsStoppedByUser) {
+        return recordingStatusReady && !recording && !paused && !gpsStarted
+                && locationEnabled && gpsPermissionGranted && !gpsStoppedByUser;
+    }
 }
