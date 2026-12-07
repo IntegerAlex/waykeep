@@ -128,14 +128,20 @@ rating below is an **agent self-rating**, not participant evidence.
 - **Step 1 — full automated verification: PASS.**
   `./gradlew :testIrreproducibleDebugUnitTest :assembleIrreproducibleDebug --console=plain`
   → `BUILD SUCCESSFUL`; test XML: **72 suites / 352 test cases, 0 failures, 0 skipped**.
-- **Step 2 — screenshot matrix: captured, visual review pending.**
-  48 PNGs in `docs/design/baseline/2026-12-07-modern-ux-v2/`:
-  Home / Detail / Live / Stopped × light/dark × font 1.0/1.3/2.0 × animator scale 1/0
-  (all 12 combinations per screen). Screen identity was verified at capture time by window
-  focus (`TrackRecordedActivity`, `TrackRecordingActivity`, `TrackStoppedActivity`) and by
-  launcher start for Home; all files are 720×1640 and pass a PNG chunk check. The capturing
-  agent is text-only and **did not visually judge the images** — the controller/human review
-  is the visual gate, especially for Review Focus #1 (Stopped at 2.0) and #3 (hero clip).
+- **Step 2 — screenshot matrix: CAPTURED_WITH_GAPS (45/48), visual review pending.**
+  45 PNGs in `docs/design/baseline/2026-12-07-modern-ux-v2/`:
+  Home / Detail / Live / Stopped × light/dark × font 1.0/1.3/2.0 × animator scale 1/0.
+  **Not captured (3):** `live-dark-f20-animon`, `stopped-dark-f20-animon`,
+  `stopped-light-f13-animon`. The controller's visual review found the originals invalid
+  (two showed the light theme under a dark label; one showed the Stopped screen before its
+  content settled), and a re-capture could not assert theme/state reliably because the
+  recording-notification shade is not reliably automatable, so those three PNGs were
+  deleted rather than kept mislabelled. The remaining captures had their screen identity
+  verified at capture time by window focus (`TrackRecordedActivity`,
+  `TrackRecordingActivity`, `TrackStoppedActivity`) and by launcher start for Home; all
+  files are 720×1640 and pass a PNG chunk check. The capturing agent is text-only and
+  **did not visually judge the images** — the controller/human review is the visual gate,
+  especially for Review Focus #1 (Stopped at 2.0) and #3 (hero clip).
   Live/Stopped came from real recordings: start through the exported public-API activity
   (Public API toggled on for the session and restored off), open Live from the recording
   notification, long-press the pause FAB to stop, discard. Device settings were restored
@@ -157,7 +163,8 @@ rating below is an **agent self-rating**, not participant evidence.
 | M5 eye tracking | **N/A** | no lab or eye tracker in this session |
 | M6 7-day diary + repeat ratings | **PENDING** | needs a week of real use after M3 |
 | Step 3 outdoor glance check (sunlight, one-handed, arm-band) | **PENDING** | indoor session; no sunlight, arm-band or second person; also a physical-ergonomics check |
-| Live/Stopped full matrix | **CAPTURED** | all 12 combinations exist; several needed retries because the notification shade is not reliably automatable. The controller should still inspect them |
+
+The screenshot matrix is not in this table: it ran, and its status is in §4.3.
 
 ### 4.3 Pass criteria (protocol §6) against current evidence
 
@@ -171,7 +178,7 @@ rating below is an **agent self-rating**, not participant evidence.
 | Calm / Honest / Supportive | ≤3 median, no axis ≥1 worse | **PENDING** | agent self-rating is 2/1/2; not participant medians |
 | “Unnecessary/jumpy” mentions | ≤ baseline, zero dizzy | **PENDING** | no participants; agent-visible: no new motion on Live, reduced-motion paths snap to final state |
 | 7-day repeat Modern | decline ≤0.5 | **PENDING** | needs the 7-day diary |
-| Screenshot matrix | every reachable screen captured | **CAPTURED** | 48/48 files; visual judgment is the controller's, not the agent's |
+| Screenshot matrix | every reachable screen captured | **CAPTURED_WITH_GAPS** | 45/48 files; 3 Live/Stopped combinations could not be captured with a verified theme/state (see §4.1); visual judgment is the controller's, not the agent's |
 
 ### 4.4 Agent self-ratings (AGENT ONLY — n=1 design inspection, not user evidence)
 
