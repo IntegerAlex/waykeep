@@ -121,6 +121,7 @@ import com.waykeep.app.ui.memory.MemoriesActivity;
 import com.waykeep.app.ui.trackmap.TrackThumbnailLoader;
 import com.waykeep.app.ui.util.ActivityUtils;
 import com.waykeep.app.ui.util.ListItemUtils;
+import com.waykeep.app.ui.util.HoldToStopButton;
 import com.waykeep.app.ui.util.RecyclerViewSwipeDeleteCallback;
 import com.waykeep.app.ui.util.UiHaptics;
 import com.waykeep.app.util.IntentUtils;
@@ -158,6 +159,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
     private GpsStatusValue gpsStatusValue = TrackRecordingService.STATUS_GPS_DEFAULT;
     private String gpsStatusText = "";
+    private String gpsAccuracyText;
     private long gpsAcquisitionStartElapsedMs = -1;
     private boolean acquisitionTickerRunning;
     private final Handler acquisitionHandler = new Handler(Looper.getMainLooper());
@@ -172,8 +174,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         public void onPrepare(Menu menu, int[] positions, long[] trackIds, boolean showSelectAll) {
             boolean isSingleSelection = trackIds.length == 1;
 
-            viewBinding.bottomAppBar.performHide(true);
-            viewBinding.trackListFabAction.setVisibility(View.INVISIBLE);
+            viewBinding.bottomBar.setVisibility(View.GONE);
 
             menu.findItem(R.id.list_context_menu_edit).setVisible(isSingleSelection);
             menu.findItem(R.id.list_context_menu_select_all).setVisible(showSelectAll);
@@ -186,8 +187,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
         @Override
         public void onDestroy() {
-            viewBinding.trackListFabAction.setVisibility(View.VISIBLE);
-            viewBinding.bottomAppBar.performShow(true);
+            viewBinding.bottomBar.setVisibility(View.VISIBLE);
         }
     };
 
@@ -229,6 +229,11 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 .observe(TrackListActivity.this, text -> {
                     gpsStatusText = text == null ? "" : text;
                     updateAcquisitionLabel();
+                });
+        service.getGpsAccuracyTextObservable()
+                .observe(TrackListActivity.this, text -> {
+                    gpsAccuracyText = text;
+                    setFloatButton();
                 });
 
         updateGpsMenuItem(gpsStatusValue.isGpsStarted(), recordingStatus.isRecording());
@@ -315,25 +320,6 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         });
         itemTouchhelper.attachToRecyclerView(viewBinding.trackList);
         viewBinding.trackListFabAction.setOnClickListener((view) -> {
-            if (recordingStatus.isPaused()) {
-                // Paused -> jump back into the recording screen to resume.
-                UiHaptics.perform(view, UiHaptics.Action.START);
-                Intent resumeIntent = IntentUtils.newIntent(TrackListActivity.this, TrackRecordingActivity.class);
-                resumeIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, recordingStatus.trackId());
-                startActivity(resumeIntent);
-                return;
-            }
-            if (recordingStatus.isRecording()) {
-                // Explicit stop path; long-press remains as a shortcut.
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.stop_recording_title)
-                        .setMessage(R.string.stop_recording_message)
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setPositiveButton(R.string.image_stop, (dialog, which) -> stopRecordingFromFeed())
-                        .show();
-                return;
-            }
-
             StartButtonPolicy.State buttonState = StartButtonPolicy.forState(
                     recordingStatus.isRecording(), recordingStatus.isPaused(), gpsStatusValue);
             if (buttonState == StartButtonPolicy.State.WAITING_FOR_GPS) {
@@ -350,21 +336,26 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             Log.i(TAG, "Starting recording");
             startRecordingWithBackgroundDisclosure();
         });
-        viewBinding.trackListFabAction.setOnLongClickListener((view) -> {
-            if (!recordingStatus.isRecording()) {
-                return false;
+        viewBinding.trackListOpenButton.setOnClickListener(view -> openRecordingScreen());
+        viewBinding.trackListPauseButton.setOnClickListener(view -> {
+            var service = recordingStatusConnection.getTrackRecordingService();
+            if (service == null) {
+                return;
             }
-
-            // Recording -> Stop
-            stopRecordingFromFeed();
-            return true;
+            if (recordingStatus.isPaused()) {
+                UiHaptics.perform(view, UiHaptics.Action.START);
+                service.resumeCurrentTrack();
+                Toast.makeText(this, R.string.track_resumed, Toast.LENGTH_SHORT).show();
+            } else {
+                UiHaptics.perform(view, UiHaptics.Action.PAUSE);
+                service.pauseCurrentTrack();
+                Toast.makeText(this, R.string.track_paused_hint, Toast.LENGTH_SHORT).show();
+            }
         });
+        viewBinding.trackListStopButton.setOnClickListener(view -> confirmStopRecording());
+        HoldToStopButton.bind(viewBinding.trackListStopButton, this::stopRecordingFromFeed);
 
         setSupportActionBar(viewBinding.trackListToolbar);
-        viewBinding.bottomAppBar.setBackgroundTint(
-                ColorStateList.valueOf(getColor(R.color.track_surface)));
-        // Match the page surface without an elevation overlay shifting the bar tint.
-        viewBinding.bottomAppBar.setElevation(0);
         adapter.setActionModeCallback(contextualActionModeCallback);
         applyBottomBarClearance();
     }
@@ -394,19 +385,20 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     }
 
     /**
-     * The cradled record FAB protrudes above the bottom app bar, so the RecyclerView needs that
-     * much extra bottom padding to keep the last row readable and tappable at any font scale.
+     * The bar changes height with its state (idle, locating, recording), so the RecyclerView
+     * needs that much bottom padding to keep the last row readable and tappable.
      */
     private void applyBottomBarClearance() {
         View list = viewBinding.trackList;
-        View bar = viewBinding.bottomAppBar;
-        View fab = viewBinding.trackListFabAction;
-        list.post(() -> {
+        View bar = viewBinding.bottomBar;
+        bar.addOnLayoutChangeListener((v, left, top, right, bottom,
+                                       oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top == oldBottom - oldTop) {
+                return;
+            }
             int margin = Math.round(8 * getResources().getDisplayMetrics().density);
-            // Keep the whole extended FAB above the list, not just its cradled half; otherwise
-            // a row can sit under the FAB and stop accepting taps near the bottom.
-            int bottom = bar.getHeight() + fab.getHeight() + margin;
-            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), bottom);
+            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(),
+                    list.getPaddingRight(), bottom - top + margin);
         });
     }
 
@@ -661,16 +653,26 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         });
     }
 
+    private void openRecordingScreen() {
+        Intent intent = IntentUtils.newIntent(this, TrackRecordingActivity.class);
+        if (recordingStatus.trackId() != null) {
+            intent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, recordingStatus.trackId());
+        }
+        startActivity(intent);
+    }
+
+    private void confirmStopRecording() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.stop_recording_title)
+                .setMessage(R.string.stop_recording_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.image_stop, (dialog, which) -> stopRecordingFromFeed())
+                .show();
+    }
+
     private void stopRecordingFromFeed() {
-        UiHaptics.perform(viewBinding.trackListFabAction, UiHaptics.Action.STOP);
-        updateGpsMenuItem(false, false);
+        UiHaptics.perform(viewBinding.trackListStopButton, UiHaptics.Action.STOP);
         recordingStatusConnection.stopRecording(TrackListActivity.this);
-        viewBinding.trackListFabAction.setIconResource(R.drawable.ic_baseline_record_24);
-        viewBinding.trackListFabAction.setText(R.string.action_start);
-        viewBinding.trackListFabAction.setContentDescription(getString(R.string.action_start_activity));
-        viewBinding.trackListFabAction.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.red_dark));
-        viewBinding.trackListFabAction.setIconTint(ColorStateList.valueOf(Color.WHITE));
-        viewBinding.trackListFabAction.setTextColor(Color.WHITE);
     }
 
     /**
@@ -944,29 +946,19 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     }
 
     /**
-     * Updates the menu items with the icon specified.
+     * Updates the GPS mode action in the state strip.
      *
-     * @param isGpsStarted true if gps is started
-     * @param isRecording  true if recording
+     * @param isGpsStarted true if GPS is started
+     * @param isRecording  true if recording (the strip then offers Open instead)
      */
-    //TODO Check if if can be avoided to call this outside of onGpsStatusChanged()
     private void updateGpsMenuItem(boolean isGpsStarted, boolean isRecording) {
-        MaterialButton startGpsMenuItem = viewBinding.sensorStartButton;
-        startGpsMenuItem.setVisibility(!isRecording ? View.VISIBLE : View.INVISIBLE);
-        int gpsAction = isGpsStarted ? R.string.action_stop_gps : R.string.action_start_gps;
-        startGpsMenuItem.setContentDescription(getString(gpsAction));
-        startGpsMenuItem.setTooltipText(getString(gpsAction));
-        if (!isRecording) {
-            android.graphics.drawable.Drawable icon = AppCompatResources.getDrawable(this,
-                    isGpsStarted ? gpsStatusValue.icon : R.drawable.ic_gps_off_24dp);
-            if (icon == null) {
-                icon = AppCompatResources.getDrawable(this, R.drawable.ic_gps_off_24dp);
-            }
-            startGpsMenuItem.setIcon(icon);
-            if (startGpsMenuItem.getIcon() instanceof AnimatedVectorDrawable animatedVectorDrawable) {
-                animatedVectorDrawable.start();
-            }
-        }
+        MaterialButton gpsAction = viewBinding.sensorStartButton;
+        gpsAction.setVisibility(isRecording ? View.GONE : View.VISIBLE);
+        viewBinding.trackListOpenButton.setVisibility(isRecording ? View.VISIBLE : View.GONE);
+        gpsAction.setText(isGpsStarted ? R.string.action_turn_off : R.string.action_turn_on);
+        int label = isGpsStarted ? R.string.action_stop_gps : R.string.action_start_gps;
+        gpsAction.setContentDescription(getString(label));
+        gpsAction.setTooltipText(getString(label));
     }
 
     /**
@@ -1040,45 +1032,84 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
     public void onGpsStatusChanged(GpsStatusValue newStatus) {
         gpsStatusValue = newStatus;
-        updateGpsMenuItem(newStatus.isGpsStarted(), recordingStatus.isRecording());
         setFloatButton();
     }
 
+    /**
+     * Repaints the bottom bar: the strip carries the state, the action row carries the verbs.
+     * Idle states offer navigation plus Start; a live session swaps the row for pause/stop.
+     */
     private void setFloatButton() {
-        int icon;
-        int text;
-        int description;
-        if (recordingStatus.isPaused()) {
-            icon = R.drawable.ic_baseline_play_arrow_24;
-            text = R.string.action_resume;
-            description = R.string.action_resume_recording;
-        } else if (recordingStatus.isRecording()) {
-            icon = R.drawable.ic_baseline_stop_24;
-            text = R.string.action_stop;
-            description = R.string.action_stop_recording;
-        } else {
-            icon = R.drawable.ic_baseline_record_24;
-            text = R.string.action_start;
-            description = R.string.action_start_activity;
+        if (viewBinding == null) {
+            return;
         }
-        viewBinding.trackListFabAction.setIconResource(icon);
-        viewBinding.trackListFabAction.setText(text);
-        viewBinding.trackListFabAction.setContentDescription(getString(description));
-        StartButtonPolicy.State buttonState = StartButtonPolicy.forState(
+        StartButtonPolicy.State state = StartButtonPolicy.forState(
                 recordingStatus.isRecording(), recordingStatus.isPaused(), gpsStatusValue);
-        boolean recording = buttonState == StartButtonPolicy.State.RECORDING
-                || buttonState == StartButtonPolicy.State.PAUSED;
-        boolean waiting = buttonState == StartButtonPolicy.State.WAITING_FOR_GPS;
-        int background = waiting ? R.color.light_gray : recording ? R.color.opentracks : R.color.red_dark;
-        int foreground = waiting || recording ? Color.BLACK : Color.WHITE;
-        viewBinding.trackListFabAction.setBackgroundTintList(ContextCompat.getColorStateList(this, background));
-        viewBinding.trackListFabAction.setIconTint(ColorStateList.valueOf(foreground));
-        viewBinding.trackListFabAction.setTextColor(foreground);
-        if (waiting) {
-            viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_waiting_for_gps));
-        } else if (buttonState == StartButtonPolicy.State.GPS_OFF) {
-            viewBinding.trackListFabAction.setContentDescription(getString(R.string.start_gps_off));
+        boolean recording = state == StartButtonPolicy.State.RECORDING
+                || state == StartButtonPolicy.State.PAUSED;
+        boolean waiting = state == StartButtonPolicy.State.WAITING_FOR_GPS;
+        boolean ready = state == StartButtonPolicy.State.READY;
+
+        updateGpsMenuItem(gpsStatusValue.isGpsStarted(), recording);
+        viewBinding.trackListIdleActions.setVisibility(recording ? View.GONE : View.VISIBLE);
+        viewBinding.trackListRecordingActions.setVisibility(recording ? View.VISIBLE : View.GONE);
+
+        int dotColor;
+        int title;
+        String detail = null;
+        switch (state) {
+            case GPS_OFF -> {
+                dotColor = R.color.light_gray;
+                title = R.string.state_gps_off;
+                detail = getString(R.string.state_gps_off_detail);
+            }
+            case WAITING_FOR_GPS -> {
+                dotColor = R.color.semantic_offline_amber;
+                title = R.string.gps_wait_for_signal;
+                detail = gpsStatusText;
+            }
+            case READY -> {
+                dotColor = R.color.semantic_ready_green;
+                title = R.string.state_gps_ready;
+                detail = gpsAccuracyText == null
+                        ? getString(R.string.state_gps_ready_detail)
+                        : getString(R.string.state_accuracy, gpsAccuracyText);
+            }
+            case RECORDING -> {
+                dotColor = R.color.semantic_recording_red;
+                title = R.string.recording_status_recording;
+                detail = getString(R.string.state_recording_detail);
+            }
+            case PAUSED -> {
+                dotColor = R.color.semantic_offline_amber;
+                title = R.string.recording_state_paused;
+                detail = getString(R.string.state_paused_detail);
+            }
+            default -> {
+                dotColor = R.color.light_gray;
+                title = R.string.state_gps_off;
+            }
         }
+        viewBinding.trackListStateTitle.setText(title);
+        viewBinding.trackListStateDetail.setVisibility(
+                detail == null || detail.isEmpty() ? View.GONE : View.VISIBLE);
+        viewBinding.trackListStateDetail.setText(detail);
+        viewBinding.trackListStateDot.setImageTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(this, dotColor)));
+
+        // Muted until there is a fix, but still tappable: the tap explains what is missing.
+        viewBinding.trackListFabAction.setAlpha(ready ? 1f : 0.45f);
+        viewBinding.trackListFabAction.setContentDescription(getString(switch (state) {
+            case WAITING_FOR_GPS -> R.string.start_waiting_for_gps;
+            case GPS_OFF -> R.string.start_gps_off;
+            default -> R.string.action_start_activity;
+        }));
+
+        boolean paused = state == StartButtonPolicy.State.PAUSED;
+        viewBinding.trackListPauseButton.setText(paused ? R.string.action_resume : R.string.action_pause);
+        viewBinding.trackListPauseButton.setIconResource(paused
+                ? R.drawable.ic_baseline_play_arrow_24
+                : R.drawable.ic_baseline_pause_24);
 
         viewBinding.trackListGpsProgress.setVisibility(waiting ? View.VISIBLE : View.GONE);
         if (waiting) {
@@ -1111,17 +1142,18 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         if (viewBinding == null) {
             return;
         }
-        long elapsed = gpsAcquisitionStartElapsedMs < 0
-                ? 0 : SystemClock.elapsedRealtime() - gpsAcquisitionStartElapsedMs;
         boolean waiting = StartButtonPolicy.forState(recordingStatus.isRecording(),
                 recordingStatus.isPaused(), gpsStatusValue) == StartButtonPolicy.State.WAITING_FOR_GPS;
-        if (waiting) {
-            viewBinding.trackListFabAction.setText(AcquisitionProgress.label(elapsed));
+        if (!waiting) {
+            return;
         }
-        viewBinding.trackListGpsDetail.setVisibility(waiting ? View.VISIBLE : View.GONE);
-        if (waiting) {
-            viewBinding.trackListGpsDetail.setText(AcquisitionProgress.detail(elapsed, gpsStatusText));
-        }
+        long elapsed = gpsAcquisitionStartElapsedMs < 0
+                ? 0 : SystemClock.elapsedRealtime() - gpsAcquisitionStartElapsedMs;
+        viewBinding.trackListStateTitle.setText(AcquisitionProgress.label(elapsed));
+        String detail = AcquisitionProgress.detail(elapsed, gpsStatusText);
+        viewBinding.trackListStateDetail.setVisibility(
+                detail == null || detail.isEmpty() ? View.GONE : View.VISIBLE);
+        viewBinding.trackListStateDetail.setText(detail);
     }
 
     private void onRecordingStatusChanged(RecordingStatus status) {

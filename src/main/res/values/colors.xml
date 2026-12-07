@@ -30,6 +30,8 @@ limitations under the License.
     <!-- Waykeep semantic / tactical tokens -->
     <color name="semantic_recording_red">#FF3B30</color> <!-- Pulsing record indicator, HR Zone 5 -->
     <color name="semantic_offline_amber">#FF9F0A</color> <!-- Cached map warning / GPS searching -->
+    <color name="semantic_ready_green">#2E9E5B</color> <!-- GPS fixed, bottom bar ready state -->
+    <color name="semantic_stop_hold">#7C0B0F</color> <!-- Stop button while a hold-to-stop is in progress -->
     <color name="map_polyline_stroke">#000000</color> <!-- 1px border around the route so it never blends into OSM rivers/forests -->
 
     <!-- Recorded route line options; the black casing above stays for contrast -->

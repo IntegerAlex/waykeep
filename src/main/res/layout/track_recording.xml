@@ -114,31 +114,41 @@
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </HorizontalScrollView>
 
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/track_recording_coordinator_layout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="?attr/colorSurfaceContainerLow">
+
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/track_detail_activity_view_pager"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/recording_control_bar"
+        style="@style/Widget.Waykeep.BottomBar">
+
         <!--
-          Recording state, screen-wide so it is visible on the Stats, Map and Chart tabs.
-          The state line always reads Recording, Paused or Waiting for GPS from actual service
-          and GPS state; the second line adds accuracy, a GPS warning or low battery.
-          Hidden when not recording.
+          Recording state, inside the bar so state and controls sit together. The state line
+          always reads Recording, Paused or Waiting for GPS from actual service and GPS state;
+          the second line adds accuracy, a GPS warning or low battery.
         -->
         <LinearLayout
             android:id="@+id/recording_status_strip"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/colorSurfaceContainerLow"
-            android:gravity="center_vertical"
-            android:minHeight="24dp"
-            android:orientation="horizontal"
-            android:paddingStart="20dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="3dp"
+            style="@style/Widget.Waykeep.BottomStrip"
             android:visibility="gone">
 
             <ImageView
                 android:id="@+id/recording_status_strip_dot"
-                android:layout_width="6dp"
-                android:layout_height="6dp"
-                android:layout_marginEnd="8dp"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="10dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_status_dot" />
 
@@ -150,15 +160,14 @@
 
                 <TextView
                     android:id="@+id/recording_status_strip_state"
-                    style="@style/TextAppearance.OpenTracks.StatusStrip"
+                    style="@style/TextAppearance.Waykeep.StripTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textStyle="bold"
                     tools:text="@string/recording_status_recording" />
 
                 <TextView
                     android:id="@+id/recording_status_strip_text"
-                    style="@style/TextAppearance.OpenTracks.StatusStrip"
+                    style="@style/TextAppearance.Waykeep.StripDetail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"
@@ -169,43 +178,78 @@
 
         </LinearLayout>
 
-        <androidx.coordinatorlayout.widget.CoordinatorLayout
-            android:id="@+id/track_recording_coordinator_layout"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="?attr/colorSurfaceContainerLow"
-            android:paddingBottom="?attr/actionBarSize">
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/track_detail_activity_view_pager"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/recording_back_button"
+                style="@style/Widget.Waykeep.BottomNav"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/action_tools_back"
+                app:icon="@drawable/ic_baseline_arrow_back_24" />
 
-        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/track_detail_lap_button"
+                style="@style/Widget.Waykeep.BottomNav"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:contentDescription="@string/menu_lap_content_description"
+                android:text="@string/menu_lap"
+                app:icon="@drawable/ic_lap_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/recording_marker_button"
+                style="@style/Widget.Waykeep.BottomNav"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/menu_insert_marker"
+                app:icon="@drawable/ic_marker_add_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/recording_more_button"
+                style="@style/Widget.Waykeep.BottomNav"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/action_tools_more"
+                app:icon="@drawable/ic_more_horiz_24" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/track_recording_pause_button"
+                style="@style/Widget.Waykeep.BottomAction.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/action_pause_recording"
+                android:text="@string/action_pause"
+                app:icon="@drawable/ic_baseline_pause_24" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/track_recording_stop_button"
+                style="@style/Widget.Waykeep.BottomAction.Stop"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/action_hold_to_stop"
+                app:icon="@drawable/ic_baseline_stop_24" />
+
+        </LinearLayout>
 
     </LinearLayout>
-
-    <com.google.android.material.bottomappbar.BottomAppBar
-        android:id="@+id/bottom_app_bar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:layout_gravity="bottom"
-        app:fabAlignmentMode="center"
-        app:fabAnchorMode="cradle"
-        app:menu="@menu/track_record"
-        app:navigationIcon="@drawable/ic_baseline_arrow_back_24" />
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/track_recording_fab_action"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/action_pause_recording"
-        android:text="@string/action_pause"
-        android:textColor="@android:color/black"
-        app:elevation="6dp"
-        app:icon="@drawable/ic_baseline_pause_24"
-        app:iconTint="@android:color/black"
-        app:layout_anchor="@id/bottom_app_bar" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
