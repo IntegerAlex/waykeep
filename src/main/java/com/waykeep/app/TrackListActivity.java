@@ -927,6 +927,11 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 : time + " · " + activity);
 
         viewBinding.latestRouteImage.post(() -> {
+            // The activity may be destroyed before this posted runnable runs; onDestroy()
+            // clears viewBinding, so re-check it here like the thumbnail callback below.
+            if (viewBinding == null) {
+                return;
+            }
             int width = viewBinding.latestRouteImage.getWidth();
             int height = viewBinding.latestRouteImage.getHeight();
             float density = getResources().getDisplayMetrics().density;
