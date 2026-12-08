@@ -357,6 +357,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             }
             if (decision == StartRequestPolicy.Decision.WAIT) {
                 if (!gpsStatusValue.isGpsStarted()) {
+                    // The user asked again: allow auto-acquire in this activity instance.
+                    gpsStoppedByUserThisSession = false;
                     startGpsSensors();
                 }
                 armWaitingForFix();
@@ -1415,8 +1417,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         if (status.isRecording()) {
             hideRecoveryPrompt();
         } else {
-            // A run just ended, so a new recoverable session may exist; rescan once.
-            if (wasRecording) recoveryScanCompleted = false;
+            if (wasRecording) {
+                // A run just ended, so a new recoverable session may exist; rescan once.
+                recoveryScanCompleted = false;
+                // Leave GNSS off after a finished run. The next Start acquires on demand;
+                // warming up again would keep the chip searching (and draining) indoors.
+                gpsStoppedByUserThisSession = true;
+            }
             maybePromptRecovery();
             // Now that the real status is known, Home may acquire GPS if it is idle.
             maybeAutoAcquireGps();
@@ -1565,6 +1572,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     }
 
     private void startRecordingNow() {
+        gpsStoppedByUserThisSession = false;
         updateGpsMenuItem(false, true);
         startSensorsOrRecording((service, connection) -> {
             Track.Id trackId = service.startNewTrack();
