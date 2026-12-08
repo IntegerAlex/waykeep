@@ -1,0 +1,10 @@
+Waykeep 1.4 (RC)
+
+- Monthly recap: month distance and goal, a heat calendar, and a day sheet that opens that day's tracks directly.
+- Weekly share: its own card with a seven-day logbook, goal bar and stats, in 4:5, 1:1 and 9:16.
+- Bottom bars: state-first Start, Pause and Stop with hold-to-stop and one status strip.
+- Permissions: background location and battery-optimization exemptions removed; support now lives in Settings.
+- Charts: one-row controls, smoothed pace line, two rendering fixes.
+- Release builds: R8 enabled, so the APK is about 5.4 MB.
+
+This is a release candidate; final 1.4 follows.
