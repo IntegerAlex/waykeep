@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Heat ramp re-tuned for the OLED ground instead of inverting the light one.
+-->
+<resources>
+    <color name="recap_heat_1">#0F3433</color>
+    <color name="recap_heat_2">#145055</color>
+    <color name="recap_heat_3">#0E7C85</color>
+    <color name="recap_heat_4">@color/waykeep_cyan</color>
+    <color name="recap_heat_text">#CFE6E4</color>
+    <color name="recap_heat_text_strong">#00161A</color>
+</resources>

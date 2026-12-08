@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="?attr/colorSurfaceVariant"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="10dp">
+
+        <FrameLayout
+            android:layout_width="@dimen/recap_sheet_thumb"
+            android:layout_height="@dimen/recap_sheet_thumb"
+            android:background="@drawable/bg_route_tile"
+            android:clipToOutline="true">
+
+            <ImageView
+                android:id="@+id/sheet_track_thumb"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter" />
+
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/sheet_track_name"
+                style="@style/TextAppearance.OpenTracks.RecapSheetTrackName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="Morning run" />
+
+            <TextView
+                android:id="@+id/sheet_track_meta"
+                style="@style/TextAppearance.OpenTracks.RecapMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                tools:text="07:47 · 52:10" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/sheet_track_distance"
+            style="@style/TextAppearance.OpenTracks.RecapStatValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            tools:text="10.0 km" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

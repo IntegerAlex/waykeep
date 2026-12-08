@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="22dp">
+
+    <View
+        android:layout_width="32dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_recap_handle"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/sheet_day_title"
+        style="@style/TextAppearance.OpenTracks.RecapSheetTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="Tuesday, 8 December" />
+
+    <TextView
+        android:id="@+id/sheet_day_meta"
+        style="@style/TextAppearance.OpenTracks.RecapMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        tools:text="1 activity · 10.0 km · 52:10" />
+
+    <LinearLayout
+        android:id="@+id/sheet_tracks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sheet_close"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/monthly_recap_close" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sheet_open"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/monthly_recap_open_track" />
+
+    </LinearLayout>
+
+</LinearLayout>

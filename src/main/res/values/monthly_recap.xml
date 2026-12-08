@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Monthly recap (concept A): heat calendar, distance-first hero, divided 2x2 stats.
+  Scoped here so the recap redesign does not touch shared type/color/string files.
+-->
+<resources>
+
+    <!-- One hue, four steps. Tuned per theme in values-night, never inverted. -->
+    <color name="recap_heat_1">#DAE8E6</color>
+    <color name="recap_heat_2">#B3D2CF</color>
+    <color name="recap_heat_3">#7FB8B8</color>
+    <color name="recap_heat_4">@color/waykeep_cyan_dim</color>
+    <color name="recap_heat_text">#17201C</color>
+    <color name="recap_heat_text_strong">#FFFFFF</color>
+    <color name="recap_cell_rest">@color/track_surface_container</color>
+
+    <dimen name="recap_cell_height">40dp</dimen>
+    <dimen name="recap_today_ring">2dp</dimen>
+    <dimen name="recap_sheet_thumb">48dp</dimen>
+
+    <!-- Hero: one figure answers the month. -->
+    <style name="TextAppearance.OpenTracks.RecapTotal" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">46sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapTotalUnit" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapMeta" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapGoal" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapGoalPercent" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapWeekday" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapCellDay" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapStatValue" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapStatLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapSheetTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.RecapSheetTrackName" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <string name="monthly_recap_prev_month">Previous month</string>
+    <string name="monthly_recap_next_month">Next month</string>
+    <string name="monthly_recap_goal_percent">%1$d%%</string>
+    <string name="monthly_recap_goal_of">of %1$s goal</string>
+    <string name="monthly_recap_meta_moving">%1$s moving</string>
+    <string name="monthly_recap_meta_up">%1$s up</string>
+    <string name="monthly_recap_elevation_label">Elevation · %1$s</string>
+    <string name="monthly_recap_elevation_gain">Elevation gain</string>
+    <string name="monthly_recap_best_day">Best day · %1$s</string>
+    <string name="monthly_recap_best_day_none">Best day</string>
+    <string name="monthly_recap_value_none">—</string>
+    <string name="monthly_recap_less">Less</string>
+    <string name="monthly_recap_more">More</string>
+    <string name="monthly_recap_not_started">Nothing yet. The month has not started.</string>
+    <string name="monthly_recap_close">Close</string>
+    <string name="monthly_recap_open_track">Open track</string>
+    <string name="monthly_recap_cell_rest">No activity</string>
+    <string name="monthly_recap_cell_future">Not yet</string>
+    <string name="monthly_recap_cell_description">%1$s, %2$s</string>
+
+    <plurals name="monthly_recap_activity_count">
+        <item quantity="one">%d activity</item>
+        <item quantity="other">%d activities</item>
+    </plurals>
+
+    <plurals name="monthly_recap_days_in">
+        <item quantity="one">%d day in</item>
+        <item quantity="other">%d days in</item>
+    </plurals>
+
+</resources>

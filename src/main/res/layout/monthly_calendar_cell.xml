@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="2dp">
+    android:layout_height="@dimen/recap_cell_height"
+    android:layout_margin="2dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/recap_cell_rest"
+    app:cardCornerRadius="10dp"
+    app:cardElevation="0dp">
 
     <TextView
         android:id="@+id/calendar_day"
-        style="@style/TextAppearance.OpenTracks.SecondaryHeader"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center" />
+        style="@style/TextAppearance.OpenTracks.RecapCellDay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <View
-        android:id="@+id/calendar_dot"
-        android:layout_width="6dp"
-        android:layout_height="6dp"
-        android:layout_marginTop="2dp"
-        android:background="@drawable/bg_calendar_dot"
-        android:visibility="invisible" />
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>
