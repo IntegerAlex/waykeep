@@ -1537,7 +1537,9 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             TrackRecordingServiceConnection.executeForeground(this, (service, connection) -> {
                 Track.Id trackId = service.startNewTrack();
                 if (trackId == null) {
-                    Toast.makeText(this, R.string.gpx_route_already_recording, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, service.isRecording()
+                            ? R.string.gpx_route_already_recording
+                            : R.string.gps_wait_for_signal, Toast.LENGTH_LONG).show();
                     return;
                 }
                 Intent intent = IntentUtils.newIntent(this, TrackRecordingActivity.class);
@@ -1563,6 +1565,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         updateGpsMenuItem(false, true);
         startSensorsOrRecording((service, connection) -> {
             Track.Id trackId = service.startNewTrack();
+            if (trackId == null) {
+                // The fix aged out between the countdown check and the service call.
+                if (!service.isRecording()) {
+                    armWaitingForFix();
+                }
+                return;
+            }
             Intent newIntent = IntentUtils.newIntent(this, TrackRecordingActivity.class);
             newIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
             startActivity(newIntent);

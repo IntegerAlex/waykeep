@@ -76,6 +76,10 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     @VisibleForTesting
     public static final Duration RECORDING_DATA_UPDATE_INTERVAL = Duration.ofSeconds(1);
 
+    /** How long an API-requested start may keep GNSS on while it waits for a fix. */
+    @VisibleForTesting
+    public static final Duration API_ACQUISITION_TIMEOUT = Duration.ofMinutes(2);
+
     public static final RecordingStatus STATUS_DEFAULT = RecordingStatus.notRecording();
     public static final GpsStatusValue STATUS_GPS_DEFAULT = GpsStatusValue.GPS_NONE;
 
@@ -140,6 +144,26 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     private String lastGpsStatusText;
     private int satellitesVisible = -1;
     private int satellitesUsedInFix = -1;
+    /** Elapsed realtime of the last accepted GNSS fix; 0 until one arrives. */
+    private long lastAcceptedGpsFixElapsedRealtimeNanos;
+    /** A start requested through the API may keep GNSS on for a bounded time. */
+    private boolean apiAcquisitionActive;
+
+    private final Runnable apiAcquisitionTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!apiAcquisitionActive) {
+                return;
+            }
+            apiAcquisitionActive = false;
+            if (isRecording()) {
+                return;
+            }
+            Log.i(TAG, "API acquisition timed out; stopping sensors");
+            stopSensors();
+            stopSelf();
+        }
+    };
 
     private final Runnable deviceStateSnapshot = new Runnable() {
         @Override
@@ -262,9 +286,27 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     }
 
     public Track.Id startNewTrack() {
+        return startNewTrackWithOutcome().trackId();
+    }
+
+    /**
+     * Creates a track only on a current GNSS fix. Without one, GNSS acquisition is started so an
+     * API caller can retry, and the caller is told that nothing was created.
+     */
+    public StartTrackResult startNewTrackWithOutcome() {
         if (isRecording()) {
             Log.w(TAG, "Ignore startNewTrack. Already recording.");
-            return null;
+            return StartTrackResult.alreadyRecording();
+        }
+        if (!hasRecentGpsFix()) {
+            Log.i(TAG, "Start requested without a current GPS fix; acquiring.");
+            gpsAcquiringSinceMs = SystemClock.elapsedRealtime();
+            boolean alreadyAcquiring = trackPointCreator.isStarted();
+            tryStartSensors();
+            if (!alreadyAcquiring) {
+                scheduleApiAcquisitionTimeout();
+            }
+            return StartTrackResult.waitingForGps();
         }
         Log.i(TAG, "startNewTrack");
         hasReceivedGpsFix = false;
@@ -273,7 +315,27 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
         // Set recording status
         Track.Id trackId = trackRecordingManager.startNewTrack();
         startRecording(trackId, false);
-        return trackId;
+        return StartTrackResult.started(trackId);
+    }
+
+    /** Whether an accepted GNSS fix arrived recently enough to start on. */
+    private boolean hasRecentGpsFix() {
+        return StartRequestPolicy.isFixFresh(lastGpsStatus, lastAcceptedGpsFixElapsedRealtimeNanos,
+                SystemClock.elapsedRealtimeNanos(),
+                StartRequestPolicy.maxFixAge(PreferencesUtils.getMinSamplingInterval()));
+    }
+
+    private void scheduleApiAcquisitionTimeout() {
+        apiAcquisitionActive = true;
+        handler.removeCallbacks(apiAcquisitionTimeout);
+        handler.postDelayed(apiAcquisitionTimeout, API_ACQUISITION_TIMEOUT.toMillis());
+    }
+
+    private void cancelApiAcquisitionTimeout() {
+        apiAcquisitionActive = false;
+        if (handler != null) {
+            handler.removeCallbacks(apiAcquisitionTimeout);
+        }
     }
 
     public void resumeTrack(Track.Id trackId) {
@@ -359,6 +421,7 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     }
 
     private void startRecording(Track.Id trackId, boolean serviceRestart) {
+        cancelApiAcquisitionTimeout();
         updateRecordingStatus(RecordingStatus.record(trackId));
         TrackIdStorage.set(this, trackId);
         startBatteryMonitoring();
@@ -383,6 +446,8 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     }
 
     public void tryStartSensors() {
+        // The UI (or a recording) owns the sensor session now; the API's bounded wait ends.
+        cancelApiAcquisitionTimeout();
         if (trackPointCreator.isStarted()) return;
 
         Log.i(TAG, "tryStartSensors");
@@ -436,6 +501,7 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     }
 
     void stopSensors() {
+        cancelApiAcquisitionTimeout();
         trackPointCreator.stop();
         stopForeground(true);
         notificationManager.stop();
@@ -602,6 +668,10 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     public void onRawGpsFix(Position position, String provider, long providerTimeMillis,
                             long elapsedRealtimeNanos, Distance threshold, String decision, boolean isMock) {
         hasReceivedGpsFix = true;
+        if ("accepted".equals(decision)) {
+            lastAcceptedGpsFixElapsedRealtimeNanos = elapsedRealtimeNanos > 0
+                    ? elapsedRealtimeNanos : SystemClock.elapsedRealtimeNanos();
+        }
         diagnostics.event("gps_fix", RecordingDiagnosticEvents.gpsFix(
                 position, providerTimeMillis, provider, elapsedRealtimeNanos, threshold, decision, isMock));
     }

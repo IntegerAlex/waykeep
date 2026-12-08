@@ -57,6 +57,31 @@ public class StartRequestPolicyTest {
     }
 
     @Test
+    public void aStartNeedsAFreshAcceptedFix() {
+        long now = 1_000_000_000_000L;
+        java.time.Duration maxAge = java.time.Duration.ofSeconds(5);
+
+        assertTrue(StartRequestPolicy.isFixFresh(
+                com.waykeep.app.sensors.GpsStatusValue.GPS_SIGNAL_FIX, now - 1_000_000_000L, now, maxAge));
+        assertFalse("stale fix", StartRequestPolicy.isFixFresh(
+                com.waykeep.app.sensors.GpsStatusValue.GPS_SIGNAL_FIX, now - 6_000_000_000L, now, maxAge));
+        assertFalse("no fix yet", StartRequestPolicy.isFixFresh(
+                com.waykeep.app.sensors.GpsStatusValue.GPS_SIGNAL_FIX, 0, now, maxAge));
+        assertFalse("bad signal", StartRequestPolicy.isFixFresh(
+                com.waykeep.app.sensors.GpsStatusValue.GPS_SIGNAL_BAD, now - 1_000_000_000L, now, maxAge));
+        assertFalse("future fix", StartRequestPolicy.isFixFresh(
+                com.waykeep.app.sensors.GpsStatusValue.GPS_SIGNAL_FIX, now + 1_000_000_000L, now, maxAge));
+    }
+
+    @Test
+    public void maxFixAgeFollowsTheSamplingInterval() {
+        assertEquals(java.time.Duration.ofSeconds(5),
+                StartRequestPolicy.maxFixAge(java.time.Duration.ZERO));
+        assertEquals(java.time.Duration.ofSeconds(15),
+                StartRequestPolicy.maxFixAge(java.time.Duration.ofSeconds(10)));
+    }
+
+    @Test
     public void autoAcquireWaitsForTheRecordingStatus() {
         // After rotation/process death the default status is "not recording" until the
         // service delivers the real one; acquiring then would start behind a recording.

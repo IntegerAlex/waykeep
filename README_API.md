@@ -32,3 +32,16 @@ By using explicit Intents for the calls and URIs with specific temporary read pe
 All required information can be found in `IntentDashboardUtils.java`. 
 
 A _reference implementation_ is the [OSMDashboard](https://codeberg.org/OpenTracksApp/OSMDashboard).
+
+## Start recording result
+
+`StartRecording` creates a track only on a current GNSS fix. Callers that launch it for a result
+(`startActivityForResult` / `ActivityResultContracts`) receive:
+
+* `RESULT_OK` when the track was created.
+* `RESULT_CANCELED` with `StartRecording.EXTRA_RESULT_REASON` otherwise:
+  * `not_ready` - no current GNSS fix. GNSS acquisition is started and kept on for up to two
+    minutes (unless another part of the app needs the sensors); retry after a fix arrives.
+  * `already_recording` - a recording is already running.
+
+Callers using a plain `startActivity` receive no result, as before.

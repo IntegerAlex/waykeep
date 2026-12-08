@@ -1,5 +1,9 @@
 package com.waykeep.app.services;
 
+import java.time.Duration;
+
+import com.waykeep.app.sensors.GpsStatusValue;
+
 /**
  * The state machine behind the main Start control.
  *
@@ -47,6 +51,25 @@ public final class StartRequestPolicy {
 
     public static int countdownSeconds() {
         return COUNTDOWN_SECONDS;
+    }
+
+    /**
+     * The longest a fix may be old and still start a track, for the configured sampling interval.
+     * The GPS status alone is not enough: it stays "fixed" for up to 30 s plus the interval after
+     * updates stop, so a start could otherwise begin on a fix that no longer exists.
+     */
+    public static Duration maxFixAge(Duration samplingInterval) {
+        return Duration.ofSeconds(5).plus(samplingInterval);
+    }
+
+    /** Whether the last accepted GNSS fix is current enough to create a track on. */
+    public static boolean isFixFresh(GpsStatusValue gps, long lastAcceptedFixElapsedNanos,
+                                     long nowElapsedNanos, Duration maxAge) {
+        if (!gps.hasGoodSignal() || lastAcceptedFixElapsedNanos <= 0) {
+            return false;
+        }
+        long ageNanos = nowElapsedNanos - lastAcceptedFixElapsedNanos;
+        return ageNanos >= 0 && ageNanos <= maxAge.toNanos();
     }
 
     /**
