@@ -581,10 +581,7 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
     private String gpsStatusText(GpsStatusValue value) {
         if (!hasReceivedGpsFix && value.isGpsStarted() && !value.hasGoodSignal()) {
             String text;
-            Distance provisionalAccuracy = trackRecordingManager == null ? null : trackRecordingManager.provisionalStartAccuracy();
-            if (provisionalAccuracy != null) {
-                text = getString(R.string.gps_approximate_location, Math.round(provisionalAccuracy.toM()));
-            } else if (satellitesVisible >= 0) {
+            if (satellitesVisible >= 0) {
                 text = getString(R.string.gps_searching_satellites, satellitesUsedInFix, satellitesVisible);
             } else {
                 text = getString(value.message);
@@ -691,7 +688,7 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
             return;
         }
 
-        // The provisional network start arrives asynchronously; pick it up for the status text.
+        // Keep the acquiring clock (Locating · mm:ss) ticking while a fix is pending.
         refreshGpsStatusText();
 
         // Compute temporary track statistics using sensorData and update time.

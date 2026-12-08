@@ -17,69 +17,6 @@ import com.waykeep.app.data.models.TrackPoint;
 public class TrackRecordingManagerTest {
 
     @Test
-    public void connectsFirstGpsFixToProvisionalStartWithinCap() {
-        assertTrue(TrackRecordingManager.connectsProvisionalStart(true, Distance.of(296)));
-    }
-
-    @Test
-    public void breaksWhenFirstGpsFixIsBeyondTheCap() {
-        assertFalse(TrackRecordingManager.connectsProvisionalStart(true, Distance.of(1001)));
-    }
-
-    @Test
-    public void doesNotChangeNormalGapHandling() {
-        assertFalse(TrackRecordingManager.connectsProvisionalStart(false, Distance.of(50)));
-    }
-
-    @Test
-    public void hopWithinTheNetworkFixAccuracyIsNoise() {
-        assertTrue(TrackRecordingManager.provisionalStartHopIsNoise(true, Distance.of(100), Distance.of(21.9)));
-    }
-
-    @Test
-    public void hopBeyondTheNetworkFixAccuracyIsMovement() {
-        assertFalse(TrackRecordingManager.provisionalStartHopIsNoise(true, Distance.of(100), Distance.of(296)));
-    }
-
-    @Test
-    public void hopWithoutProvisionalStartIsNeverNoise() {
-        assertFalse(TrackRecordingManager.provisionalStartHopIsNoise(false, Distance.of(100), Distance.of(5)));
-    }
-
-    @Test
-    public void freshNetworkFixCanBeTheStart() {
-        long now = 1_000_000_000_000L;
-        assertTrue(TrackRecordingManager.isProvisionalStartFresh(now - 5_000_000_000L, now));
-    }
-
-    @Test
-    public void staleNetworkFixIsRejected() {
-        long now = 1_000_000_000_000L;
-        assertFalse(TrackRecordingManager.isProvisionalStartFresh(now - 11_000_000_000L, now));
-    }
-
-    @Test
-    public void futureNetworkFixIsRejected() {
-        long now = 1_000_000_000_000L;
-        assertFalse(TrackRecordingManager.isProvisionalStartFresh(now + 1_000_000_000L, now));
-    }
-
-    @Test
-    public void absurdProvisionalStartIsDiscarded() {
-        assertTrue(TrackRecordingManager.discardProvisionalStart(true, Distance.of(840_000)));
-    }
-
-    @Test
-    public void nearbyProvisionalStartSurvivesTheFirstFix() {
-        assertFalse(TrackRecordingManager.discardProvisionalStart(true, Distance.of(2_000)));
-    }
-
-    @Test
-    public void nonProvisionalStartIsNeverDiscarded() {
-        assertFalse(TrackRecordingManager.discardProvisionalStart(false, Distance.of(840_000)));
-    }
-
-    @Test
     public void stationaryTrackPointIsSkipped() {
         assertTrue(TrackRecordingManager.isStationary(trackPoint(TrackPoint.Type.TRACKPOINT, Speed.of(0))));
     }
