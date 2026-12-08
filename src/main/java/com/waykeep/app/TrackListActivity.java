@@ -1305,6 +1305,15 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
         // Muted until there is a fix, but still tappable: the tap explains what is missing.
         viewBinding.trackListFabAction.setAlpha(ready ? 1f : 0.45f);
+        // Grey while there is nothing to start yet (locating, armed wait, countdown); red
+        // only when Start can actually begin a run.
+        boolean locating = waiting || pending;
+        int background = locating ? R.color.light_gray : R.color.red_dark;
+        int foreground = locating ? Color.BLACK : Color.WHITE;
+        viewBinding.trackListFabAction.setBackgroundTintList(
+                ContextCompat.getColorStateList(this, background));
+        viewBinding.trackListFabAction.setIconTint(ColorStateList.valueOf(foreground));
+        viewBinding.trackListFabAction.setTextColor(foreground);
         if (countingDown) {
             // The countdown tick owns the label and description.
         } else if (pending) {
