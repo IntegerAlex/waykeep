@@ -4,6 +4,7 @@ import android.content.Context;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Handler;
+import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -109,13 +110,13 @@ public class GpsInternal implements Driver {
 
     // #2410: warm the GNSS provider on cold starts; command names are
     // provider-specific, so each attempt remains best-effort.
-    static void sendAssistanceCommands(Consumer<String> send) {
-        send.accept("force_xtra_injection");
+    static void sendAssistanceCommands(int sdkVersion, Consumer<String> send) {
+        send.accept(sdkVersion >= Build.VERSION_CODES.Q ? "force_psds_injection" : "force_xtra_injection");
         send.accept("force_time_injection");
     }
 
     private void injectAssistanceData(LocationManager manager) {
-        Thread thread = new Thread(() -> sendAssistanceCommands(command -> {
+        Thread thread = new Thread(() -> sendAssistanceCommands(Build.VERSION.SDK_INT, command -> {
             boolean accepted = false;
             String errorClass = null;
             try {

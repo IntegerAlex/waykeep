@@ -13,8 +13,15 @@ public class GpsInternalTest {
     public void sendsBothAssistanceCommandsInOrder() {
         List<String> commands = new ArrayList<>();
 
-        GpsInternal.sendAssistanceCommands(commands::add);
+        GpsInternal.sendAssistanceCommands(28, commands::add);
 
         assertEquals(List.of("force_xtra_injection", "force_time_injection"), commands);
+    }
+
+    @Test
+    public void usesPsdsFromAndroid10() {
+        List<String> commands = new ArrayList<>();
+        GpsInternal.sendAssistanceCommands(29, commands::add);
+        assertEquals(List.of("force_psds_injection", "force_time_injection"), commands);
     }
 }
