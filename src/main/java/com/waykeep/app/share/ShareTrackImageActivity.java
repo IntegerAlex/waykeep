@@ -27,7 +27,6 @@ import com.waykeep.app.R;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.TrackListIterator;
 import com.waykeep.app.data.insights.InsightSummary;
-import com.waykeep.app.data.models.DistanceFormatter;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.databinding.ActivityShareTrackImageBinding;
 import com.waykeep.app.settings.PreferencesUtils;
@@ -66,7 +65,8 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     private TrackShareImageGenerator.Background background = TrackShareImageGenerator.Background.DARK;
     private boolean weeklySummary;
     private boolean includeTitle;
-    private List<TrackShareImageGenerator.StatCard> weeklyCards = List.of();
+    private InsightSummary weeklyInsight;
+    private WeeklyShareStats.Week weeklyWeek;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -96,6 +96,16 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         viewBinding.shareImageDownloadButton.setOnClickListener(v -> downloadImage());
         background = TrackShareImageGenerator.loadBackground(this);
         includeTitle = TrackShareImageGenerator.loadIncludeTitle(this);
+        if (weeklySummary) {
+            // Route-only and the map backdrop need a track; the weekly card has neither.
+            if (background == TrackShareImageGenerator.Background.MAP_TINT) {
+                background = TrackShareImageGenerator.Background.DARK;
+            }
+            aspect = Aspect.PORTRAIT_4_5;
+            viewBinding.shareImageSectionContent.setVisibility(View.GONE);
+            viewBinding.shareImageStyleGroup.setVisibility(View.GONE);
+            viewBinding.shareImageBgMap.setVisibility(View.GONE);
+        }
         viewBinding.shareImageIncludeTitle.setVisibility(weeklySummary ? View.GONE : View.VISIBLE);
         viewBinding.shareImageIncludeTitle.setChecked(includeTitle);
         viewBinding.shareImageIncludeTitle.setOnCheckedChangeListener((button, checked) -> {
@@ -211,18 +221,22 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                         tracks.add(iterator.next());
                     }
                 }
-                InsightSummary summary = InsightSummary.compute(tracks, Instant.now(), ZoneId.systemDefault(),
+                Instant now = Instant.now();
+                ZoneId zone = ZoneId.systemDefault();
+                InsightSummary summary = InsightSummary.compute(tracks, now, zone,
                         PreferencesUtils.getWeeklyGoalDistance());
-                DistanceFormatter formatter = DistanceFormatter.Builder()
-                        .setUnit(PreferencesUtils.getUnitSystem())
-                        .setDecimalPlaces(1)
-                        .build(this);
-                List<TrackShareImageGenerator.StatCard> cards = WeeklyShareStats.build(this, summary, formatter);
+                List<WeeklyShareStats.Sample> samples = new ArrayList<>(tracks.size());
+                for (TrackListIterator.Item item : tracks) {
+                    samples.add(new WeeklyShareStats.Sample(
+                            item.startTime(), item.totalDistance(), item.movingTime()));
+                }
+                WeeklyShareStats.Week week = WeeklyShareStats.compute(samples, now, zone);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) {
                         return;
                     }
-                    weeklyCards = cards;
+                    weeklyInsight = summary;
+                    weeklyWeek = week;
                     viewBinding.shareImageProgress.setVisibility(View.GONE);
                     renderPreview();
                 });
@@ -233,7 +247,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     }
 
     private void renderPreview() {
-        if (!weeklySummary && (track == null || route == null)) {
+        if (weeklySummary ? weeklyWeek == null : (track == null || route == null)) {
             return;
         }
         viewBinding.shareImageProgress.setVisibility(View.VISIBLE);
@@ -244,8 +258,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
             Bitmap rendered;
             try {
                 rendered = weeklySummary
-                        ? TrackShareImageGenerator.renderStats(this, getString(R.string.share_weekly_title),
-                        getString(R.string.share_weekly_subtitle), weeklyCards, selectedBackground,
+                        ? WeeklyShareImage.render(this, weeklyInsight, weeklyWeek, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect))
                         : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
                         includeTitle, IMAGE_WIDTH_PX, heightFor(selectedAspect));
@@ -282,7 +295,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
      * The receiver owns the bitmap (must recycle); it is recycled here if dead.
      */
     private void renderForExport(BitmapCallback callback) {
-        if (!weeklySummary && (track == null || route == null)) {
+        if (weeklySummary ? weeklyWeek == null : (track == null || route == null)) {
             return;
         }
         viewBinding.shareImageProgress.setVisibility(View.VISIBLE);
@@ -293,8 +306,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
             Bitmap bitmap;
             try {
                 bitmap = weeklySummary
-                        ? TrackShareImageGenerator.renderStats(this, getString(R.string.share_weekly_title),
-                        getString(R.string.share_weekly_subtitle), weeklyCards, selectedBackground,
+                        ? WeeklyShareImage.render(this, weeklyInsight, weeklyWeek, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect))
                         : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
                         includeTitle, IMAGE_WIDTH_PX, heightFor(selectedAspect));

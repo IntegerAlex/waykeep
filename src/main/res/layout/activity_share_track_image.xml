@@ -84,6 +84,7 @@
         tools:text="1080 × 1350 px" />
 
     <TextView
+        android:id="@+id/share_image_section_content"
         style="@style/TextAppearance.OpenTracks.SecondaryHeader"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

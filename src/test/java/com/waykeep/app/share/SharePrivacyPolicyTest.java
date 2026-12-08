@@ -1,6 +1,5 @@
 package com.waykeep.app.share;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -17,11 +16,5 @@ public class SharePrivacyPolicyTest {
     @Test
     public void elevationRemainsAnOptionalExtra() {
         assertTrue(ShareStatsPolicy.includeElevation());
-    }
-
-    @Test
-    public void weeklyCardUsesThreeStatsWhenAGoalExists() {
-        assertEquals(3, WeeklyShareStats.cardCount(true));
-        assertEquals(2, WeeklyShareStats.cardCount(false));
     }
 }

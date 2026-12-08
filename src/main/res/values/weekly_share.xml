@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weekly_share_range">%1$s – %2$s</string>
+    <string name="weekly_share_goal_value">%1$s goal</string>
+    <string name="weekly_share_active_days">Active days</string>
+    <string name="weekly_share_four_week">4-week average</string>
+    <string name="weekly_share_streak">Streak</string>
+    <string name="weekly_share_streak_value">%1$d wk</string>
+</resources>

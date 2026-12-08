@@ -1,39 +1,69 @@
 package com.waykeep.app.share;
 
-import android.content.Context;
-
 import androidx.annotation.NonNull;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.waykeep.app.R;
-import com.waykeep.app.data.insights.InsightSummary;
-import com.waykeep.app.data.models.DistanceFormatter;
+import com.waykeep.app.data.models.Distance;
 
-/** Shape of the weekly share card; the values come from the same rolling seven-day summary as Home. */
+/**
+ * Buckets the last seven calendar days (today last) for the weekly share card.
+ *
+ * <p>Pure JVM so the bucketing can be unit tested without an Android {@code Context}; the
+ * renderer turns these values into text and pixels.</p>
+ */
 public final class WeeklyShareStats {
+
+    public static final int DAYS = 7;
+
+    public record Sample(@NonNull Instant startTime, @NonNull Distance distance,
+                         @NonNull Duration movingTime) {
+    }
+
+    public record Day(@NonNull LocalDate date, @NonNull Distance distance) {
+    }
+
+    public record Week(@NonNull List<Day> days, @NonNull Duration movingTime, int activityCount) {
+
+        public int activeDays() {
+            int active = 0;
+            for (Day day : days) {
+                if (!day.distance().isZero()) {
+                    active++;
+                }
+            }
+            return active;
+        }
+    }
 
     private WeeklyShareStats() {
     }
 
-    public static int cardCount(boolean hasGoal) {
-        return hasGoal ? 3 : 2;
-    }
-
-    public static List<TrackShareImageGenerator.StatCard> build(@NonNull Context context,
-                                                                @NonNull InsightSummary summary,
-                                                                @NonNull DistanceFormatter formatter) {
-        List<TrackShareImageGenerator.StatCard> cards = new ArrayList<>(cardCount(summary.hasGoal()));
-        cards.add(new TrackShareImageGenerator.StatCard(
-                formatter.formatDistance(summary.sevenDayDistance()), context.getString(R.string.stats_distance)));
-        if (summary.hasGoal()) {
-            cards.add(new TrackShareImageGenerator.StatCard(
-                    formatter.formatDistance(summary.weeklyGoal()), context.getString(R.string.share_weekly_goal)));
+    @NonNull
+    public static Week compute(@NonNull List<Sample> samples, @NonNull Instant now, @NonNull ZoneId zone) {
+        LocalDate first = now.atZone(zone).toLocalDate().minusDays(DAYS - 1);
+        double[] meters = new double[DAYS];
+        Duration moving = Duration.ZERO;
+        int activities = 0;
+        for (Sample sample : samples) {
+            LocalDate date = sample.startTime().atZone(zone).toLocalDate();
+            int index = (int) (date.toEpochDay() - first.toEpochDay());
+            if (index < 0 || index >= DAYS || sample.distance().isInvalid()) {
+                continue;
+            }
+            meters[index] += Math.max(0, sample.distance().toM());
+            moving = moving.plus(sample.movingTime());
+            activities++;
         }
-        cards.add(new TrackShareImageGenerator.StatCard(
-                Integer.toString(summary.weeklyStreak().consecutiveWeeks()),
-                context.getString(R.string.share_weekly_streak)));
-        return cards;
+        List<Day> days = new ArrayList<>(DAYS);
+        for (int i = 0; i < DAYS; i++) {
+            days.add(new Day(first.plusDays(i), Distance.of(meters[i])));
+        }
+        return new Week(List.copyOf(days), moving, activities);
     }
 }
