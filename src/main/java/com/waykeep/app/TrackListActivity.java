@@ -174,6 +174,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
     // Pending Start: always reacts to a tap, but recording only begins on a usable fix.
     private StartRequestPolicy.Phase startRequestPhase = StartRequestPolicy.Phase.IDLE;
+    /** Route picked while GNSS acquires; handed to the recording map once the run starts. */
+    private ArrayList<GeoPoint> pendingGpxRoute;
     private CountDownTimer startCountdown;
     private boolean gpsStoppedByUserThisSession;
     private boolean startRequestInFlight;
@@ -1155,10 +1157,12 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     /** Starts the location sensor session (same call as the GPS chip). */
     private void startGpsSensors() {
         // Optimistic feedback: the service start + first fix take seconds, during which the
-        // button would otherwise sit unchanged on the off icon.
-        gpsStatusValue = GpsStatusValue.GPS_ENABLED;
-        updateGpsMenuItem(true, recordingStatus.isRecording());
-        setFloatButton();
+        // button would otherwise sit unchanged on the off icon. Never downgrade a running state.
+        if (!gpsStatusValue.isGpsStarted()) {
+            gpsStatusValue = GpsStatusValue.GPS_ENABLED;
+            updateGpsMenuItem(true, recordingStatus.isRecording());
+            setFloatButton();
+        }
         startSensorsOrRecording((service, connection) -> service.tryStartSensors());
     }
 
@@ -1228,6 +1232,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     private void cancelPendingStart() {
         cancelStartCountdown();
         startRequestPhase = StartRequestPolicy.Phase.IDLE;
+        pendingGpxRoute = null;
         if (viewBinding != null) {
             setFloatButton();
         }
@@ -1526,31 +1531,29 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
     }
 
     /**
-     * Starts a normal recording and hands the picked GPX route to the recording map as a guidance
-     * overlay.
+     * Records a run following the picked GPX route. The route is kept while GNSS acquires its
+     * fix and is handed to the recording map as a guidance overlay once the run starts.
      */
     private void startRecordingWithRoute(ArrayList<GeoPoint> route) {
         if (isFinishing() || isDestroyed()) {
             return;
         }
-        try {
-            TrackRecordingServiceConnection.executeForeground(this, (service, connection) -> {
-                Track.Id trackId = service.startNewTrack();
-                if (trackId == null) {
-                    Toast.makeText(this, service.isRecording()
-                            ? R.string.gpx_route_already_recording
-                            : R.string.gps_wait_for_signal, Toast.LENGTH_LONG).show();
-                    return;
-                }
-                Intent intent = IntentUtils.newIntent(this, TrackRecordingActivity.class);
-                intent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
-                intent.putParcelableArrayListExtra(TrackRecordingActivity.EXTRA_PLANNED_ROUTE, route);
-                intent.putExtra(TrackRecordingActivity.EXTRA_OPEN_MAP_TAB, true);
-                startActivity(intent);
-            });
-        } catch (MissingPermissionException e) {
-            Toast.makeText(this, R.string.permission_recording_failed, Toast.LENGTH_LONG).show();
+        if (recordingStatus.isRecording()) {
+            Toast.makeText(this, R.string.gpx_route_already_recording, Toast.LENGTH_LONG).show();
+            return;
         }
+        if (!isLocationEnabled()) {
+            Toast.makeText(this, R.string.gps_disabled_msg, Toast.LENGTH_LONG).show();
+            return;
+        }
+        pendingGpxRoute = route;
+        gpsStoppedByUserThisSession = false;
+        // Also claims a session already started by the API, so its timeout cannot stop it.
+        startGpsSensors();
+        if (!gpsStatusValue.hasGoodSignal()) {
+            Toast.makeText(this, R.string.gpx_route_waiting_for_gps, Toast.LENGTH_LONG).show();
+        }
+        armWaitingForFix();
     }
 
     private void startSensorsOrRecording(TrackRecordingServiceConnection.Callback callback) {
@@ -1572,8 +1575,15 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 }
                 return;
             }
+            ArrayList<GeoPoint> route = pendingGpxRoute;
+            pendingGpxRoute = null;
+
             Intent newIntent = IntentUtils.newIntent(this, TrackRecordingActivity.class);
             newIntent.putExtra(TrackRecordingActivity.EXTRA_TRACK_ID, trackId);
+            if (route != null) {
+                newIntent.putParcelableArrayListExtra(TrackRecordingActivity.EXTRA_PLANNED_ROUTE, route);
+                newIntent.putExtra(TrackRecordingActivity.EXTRA_OPEN_MAP_TAB, true);
+            }
             startActivity(newIntent);
         });
         showBatteryPrompt();

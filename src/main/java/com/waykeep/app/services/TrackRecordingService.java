@@ -302,10 +302,16 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
             Log.i(TAG, "Start requested without a current GPS fix; acquiring.");
             gpsAcquiringSinceMs = SystemClock.elapsedRealtime();
             boolean alreadyAcquiring = trackPointCreator.isStarted();
-            tryStartSensors();
+            boolean apiOwnsAcquisition = apiAcquisitionActive;
             if (!alreadyAcquiring) {
+                // Nothing is acquiring yet: the API starts the session and owns its deadline.
+                tryStartSensors();
                 scheduleApiAcquisitionTimeout();
+            } else if (apiOwnsAcquisition) {
+                // A repeated API request keeps the existing deadline instead of extending it.
+                return StartTrackResult.waitingForGps();
             }
+            // Otherwise the UI owns the session: no API timeout may stop it.
             return StartTrackResult.waitingForGps();
         }
         Log.i(TAG, "startNewTrack");
