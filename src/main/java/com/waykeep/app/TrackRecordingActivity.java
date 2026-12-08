@@ -10,8 +10,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.animation.AccelerateDecelerateInterpolator;
@@ -28,6 +26,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.Observer;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.Duration;
@@ -46,6 +45,7 @@ import com.waykeep.app.data.models.HeartRate;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.models.TrackBuilder;
 import com.waykeep.app.data.models.TrackPoint;
+import com.waykeep.app.databinding.SheetRecordingActionsBinding;
 import com.waykeep.app.databinding.TrackRecordingBinding;
 import com.waykeep.app.fragments.ChooseActivityTypeDialogFragment;
 import com.waykeep.app.fragments.StatisticsRecordingFragment;
@@ -66,6 +66,7 @@ import com.waykeep.app.ui.markers.MarkerListActivity;
 import com.waykeep.app.ui.trackmap.TrackMapFragment;
 import com.waykeep.app.ui.util.ActivityUtils;
 import com.waykeep.app.ui.util.DetailTabs;
+import com.waykeep.app.ui.util.HoldToStopButton;
 import com.waykeep.app.ui.util.UiHaptics;
 import com.waykeep.app.util.IntentUtils;
 
@@ -162,9 +163,6 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
                 || PreferencesUtils.isKey(R.string.settings_sensor_heart_rate_max_key, key)) {
             heartRateAlert = null;
         }
-        if (key == null) return;
-
-        runOnUiThread(TrackRecordingActivity.this::invalidateOptionsMenu); //TODO Should not be necessary
     };
 
     @Override
@@ -197,22 +195,13 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
         DetailTabs.bind(viewBinding.trackDetailActivityTabs,
                 viewBinding.trackDetailActivityViewPager, initialTab);
 
-        viewBinding.trackRecordingFabAction.setIconResource(R.drawable.ic_baseline_pause_24);
-        viewBinding.trackRecordingFabAction.setText(R.string.action_pause);
-        viewBinding.trackRecordingFabAction.setContentDescription(getString(R.string.action_pause_recording));
-        viewBinding.trackRecordingFabAction.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.opentracks));
-        viewBinding.trackRecordingFabAction.setBackgroundColor(ContextCompat.getColor(this, R.color.opentracks));
-        viewBinding.trackRecordingFabAction.setIconTint(ColorStateList.valueOf(Color.BLACK));
-        viewBinding.trackRecordingFabAction.setOnLongClickListener((view) -> {
-            UiHaptics.perform(view, UiHaptics.Action.STOP);
-            trackRecordingServiceConnection.stopRecording(TrackRecordingActivity.this);
-            Intent newIntent = IntentUtils.newIntent(TrackRecordingActivity.this, TrackStoppedActivity.class)
-                    .putExtra(TrackStoppedActivity.EXTRA_TRACK_ID, trackId);
-            startActivity(newIntent);
-            finish();
-            return true;
-        });
-        viewBinding.trackRecordingFabAction.setOnClickListener((view) -> {
+        viewBinding.recordingBackButton.setOnClickListener(view ->
+                getOnBackPressedDispatcher().onBackPressed());
+        viewBinding.trackDetailLapButton.setOnClickListener(view -> recordLap());
+        viewBinding.recordingMarkerButton.setOnClickListener(view -> insertMarker());
+        viewBinding.recordingMoreButton.setOnClickListener(view -> showMoreActions());
+
+        viewBinding.trackRecordingPauseButton.setOnClickListener((view) -> {
             var service = trackRecordingServiceConnection.getTrackRecordingService();
             if (service == null) {
                 return;
@@ -242,8 +231,16 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
                 Toast.makeText(TrackRecordingActivity.this, getString(R.string.track_paused_hint), Toast.LENGTH_SHORT).show();
             }
         });
+        viewBinding.trackRecordingStopButton.setOnClickListener(view -> confirmStopRecording());
+        HoldToStopButton.bind(viewBinding.trackRecordingStopButton, this::stopRecording);
 
-        setSupportActionBar(viewBinding.bottomAppBar);
+        viewBinding.recordingControlBar.addOnLayoutChangeListener((v, left, top, right, bottom,
+                                                                   oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top == oldBottom - oldTop) {
+                return;
+            }
+            viewBinding.trackRecordingCoordinatorLayout.setPadding(0, 0, 0, bottom - top);
+        });
     }
 
     @Override
@@ -352,91 +349,93 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
         return viewBinding.getRoot();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.track_record, menu);
-        return super.onCreateOptionsMenu(menu);
+    private void recordLap() {
+        var service = trackRecordingServiceConnection.getTrackRecordingService();
+        if (service == null) {
+            Log.w(TAG, "Lap ignored: recording service is not connected.");
+            return;
+        }
+        if (!service.recordLap()) {
+            Log.w(TAG, "Lap ignored: recording is paused or not active.");
+            return;
+        }
+        ActivityUtils.vibrate(this, Duration.ofMillis(80));
+        Toast.makeText(this, R.string.lap_recorded, Toast.LENGTH_SHORT).show();
     }
 
-    @Override
-    public boolean onPrepareOptionsMenu(Menu menu) {
-        MenuItem lap = menu.findItem(R.id.track_detail_lap);
-        if (lap != null) {
-            lap.setVisible(recordingStatus.isRecordingAndNotPaused());
-            lap.setContentDescription(getString(R.string.menu_lap_content_description));
+    private void insertMarker() {
+        var service = trackRecordingServiceConnection.getTrackRecordingService();
+        if (service == null) {
+            return;
         }
-        return super.onPrepareOptionsMenu(menu);
+        TrackPoint trackPoint = service.getLastStoredTrackPointWithLocation();
+        android.location.Location location = trackPoint != null ? trackPoint.position().toLocation() : getLastKnownLocation();
+        if (location == null) {
+            Toast.makeText(this, R.string.marker_add_error, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent intent = IntentUtils
+                .newIntent(this, MarkerEditActivity.class)
+                .putExtra(MarkerEditActivity.EXTRA_TRACK_ID, trackId)
+                .putExtra(MarkerEditActivity.EXTRA_LOCATION, location);
+        startActivity(intent);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.track_detail_lap) {
-            var service = trackRecordingServiceConnection.getTrackRecordingService();
-            if (service == null) {
-                Log.w(TAG, "Lap ignored: recording service is not connected.");
-                return true;
-            }
-            if (!service.recordLap()) {
-                Log.w(TAG, "Lap ignored: recording is paused or not active.");
-                return true;
-            }
-            ActivityUtils.vibrate(this, Duration.ofMillis(80));
-            Toast.makeText(this, R.string.lap_recorded, Toast.LENGTH_SHORT).show();
-            return true;
-        }
-
-        if (item.getItemId() == R.id.track_detail_menu_show_on_map) {
+    private void showMoreActions() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        SheetRecordingActionsBinding sheet = SheetRecordingActionsBinding.inflate(getLayoutInflater());
+        dialog.setContentView(sheet.getRoot());
+        sheet.sheetShowOnMap.setOnClickListener(view -> {
+            dialog.dismiss();
             viewBinding.trackDetailActivityViewPager.setCurrentItem(MAP_TAB_POSITION);
-            return true;
-        }
+        });
+        sheet.sheetMarkers.setOnClickListener(view -> {
+            dialog.dismiss();
+            startActivity(IntentUtils.newIntent(this, MarkerListActivity.class)
+                    .putExtra(MarkerListActivity.EXTRA_TRACK_ID, trackId));
+        });
+        sheet.sheetLayout.setOnClickListener(view -> {
+            dialog.dismiss();
+            selectLayout();
+        });
+        sheet.sheetEdit.setOnClickListener(view -> {
+            dialog.dismiss();
+            startActivity(IntentUtils.newIntent(this, TrackEditActivity.class)
+                    .putExtra(TrackEditActivity.EXTRA_TRACK_ID, trackId));
+        });
+        sheet.sheetSettings.setOnClickListener(view -> {
+            dialog.dismiss();
+            startActivity(IntentUtils.newIntent(this, SettingsActivity.class));
+        });
+        dialog.show();
+    }
 
-        if (item.getItemId() == R.id.track_detail_insert_marker) {
-            TrackPoint trackPoint = trackRecordingServiceConnection.getTrackRecordingService().getLastStoredTrackPointWithLocation();
-            android.location.Location location = trackPoint != null ? trackPoint.position().toLocation() : getLastKnownLocation();
-            if (location == null) {
-                Toast.makeText(this, R.string.marker_add_error, Toast.LENGTH_LONG).show();
-                return true;
-            }
-            Intent intent = IntentUtils
-                    .newIntent(this, MarkerEditActivity.class)
-                    .putExtra(MarkerEditActivity.EXTRA_TRACK_ID, trackId)
-                    .putExtra(MarkerEditActivity.EXTRA_LOCATION, location);
-            startActivity(intent);
-            return true;
-        }
+    private void selectLayout() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        List<String> layoutNames = PreferencesUtils.getAllCustomLayouts().stream()
+                .map(RecordingLayout::getName)
+                .toList();
+        builder.setTitle(getString(R.string.custom_layout_select_layout))
+                .setItems(layoutNames.toArray(new String[0]),
+                        (dialog, which) -> PreferencesUtils.setSelectedLayoutName(layoutNames.get(which)));
+        builder.create().show();
+    }
 
-        if (item.getItemId() == R.id.track_detail_menu_select_layout) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            List<String> layoutNames = PreferencesUtils.getAllCustomLayouts().stream()
-                    .map(RecordingLayout::getName)
-                    .toList();
-            builder.setTitle(getString(R.string.custom_layout_select_layout)).setItems(layoutNames.toArray(new String[0]), (dialog, which) -> PreferencesUtils.setSelectedLayoutName(layoutNames.get(which)));
-            builder.create().show();
-            return true;
-        }
+    private void confirmStopRecording() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.stop_recording_title)
+                .setMessage(R.string.stop_recording_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.image_stop, (dialog, which) -> stopRecording())
+                .show();
+    }
 
-        if (item.getItemId() == R.id.track_detail_markers) {
-            Intent intent = IntentUtils.newIntent(this, MarkerListActivity.class)
-                    .putExtra(MarkerListActivity.EXTRA_TRACK_ID, trackId);
-            startActivity(intent);
-            return true;
-
-        }
-
-        if (item.getItemId() == R.id.track_detail_edit) {
-            Intent intent = IntentUtils.newIntent(this, TrackEditActivity.class)
-                    .putExtra(TrackEditActivity.EXTRA_TRACK_ID, trackId);
-            startActivity(intent);
-            return true;
-        }
-
-        if (item.getItemId() == R.id.track_detail_settings) {
-            Intent intent = IntentUtils.newIntent(this, SettingsActivity.class);
-            startActivity(intent);
-            return true;
-        }
-
-        return super.onOptionsItemSelected(item);
+    private void stopRecording() {
+        trackRecordingServiceConnection.stopRecording(this);
+        Intent newIntent = IntentUtils.newIntent(this, TrackStoppedActivity.class)
+                .putExtra(TrackStoppedActivity.EXTRA_TRACK_ID, trackId);
+        startActivity(newIntent);
+        finish();
     }
 
     /**
@@ -542,9 +541,6 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
         // Tap pauses/resumes, long-press stops: the label shows the tap action.
         updateActionButton(status.isPaused());
 
-        // The lap action is only offered while actively recording.
-        invalidateOptionsMenu();
-
         updateStatusStrip();
 
         setLockscreenPolicy();
@@ -552,15 +548,17 @@ public class TrackRecordingActivity extends AbstractActivity implements ChooseAc
     }
 
     private void updateActionButton(boolean paused) {
-        viewBinding.trackRecordingFabAction.setIconResource(paused
+        viewBinding.trackRecordingPauseButton.setIconResource(paused
                 ? R.drawable.ic_baseline_play_arrow_24
                 : R.drawable.ic_baseline_pause_24);
-        viewBinding.trackRecordingFabAction.setText(paused
+        viewBinding.trackRecordingPauseButton.setText(paused
                 ? R.string.action_resume
                 : R.string.action_pause);
-        viewBinding.trackRecordingFabAction.setContentDescription(getString(paused
+        viewBinding.trackRecordingPauseButton.setContentDescription(getString(paused
                 ? R.string.action_resume_recording
                 : R.string.action_pause_recording));
+        // The lap action is only offered while actively recording.
+        viewBinding.trackDetailLapButton.setEnabled(!paused);
     }
 
     private void onGpsStatusChanged(GpsStatusValue gpsStatusValue) {

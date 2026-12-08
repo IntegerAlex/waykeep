@@ -32,11 +32,11 @@ public final class TrackUiTestUtils {
                 .perform(performClick());
         waitForResumedActivity(TrackRecordingActivity.class, timeout);
         waitForRecordingState(true, timeout);
-        waitUntilDisplayed(withId(R.id.track_recording_fab_action), timeout);
+        waitUntilDisplayed(withId(R.id.track_recording_pause_button), timeout);
     }
 
     public static void stopRecordingToTrackStopped(Duration timeout, @IdRes int... expectedVisibleViewIds) {
-        onView(withId(R.id.track_recording_fab_action))
+        onView(withId(R.id.track_recording_stop_button))
                 .perform(performLongClick());
         waitForResumedActivity(TrackStoppedActivity.class, timeout);
         onView(withId(R.id.track_edit_name)).perform(scrollTo());
@@ -53,7 +53,7 @@ public final class TrackUiTestUtils {
                 .perform(performClick());
         waitForResumedActivity(TrackRecordingActivity.class, timeout);
         waitForRecordingState(true, timeout);
-        waitUntilDisplayed(withId(R.id.track_recording_fab_action), timeout);
+        waitUntilDisplayed(withId(R.id.track_recording_pause_button), timeout);
     }
 
     public static void finishStoppedTrack(Duration timeout) {

@@ -60,18 +60,14 @@ public class EspressoEditTrackRecordingTest {
         {
             // TrackRecordingActivity
 
-            // The lap action must stay visible in the bottom app bar while recording.
-            waitUntilDisplayed(withId(R.id.track_detail_lap), UI_TIMEOUT);
-            onView(withId(R.id.track_detail_lap)).check(matches(isDisplayed()));
+            // The lap action must stay visible in the bottom bar while recording.
+            waitUntilDisplayed(withId(R.id.track_detail_lap_button), UI_TIMEOUT);
+            onView(withId(R.id.track_detail_lap_button)).check(matches(isDisplayed()));
 
-            // open menu
-            onView(allOf(
-                    withContentDescription(androidx.appcompat.R.string.abc_action_menu_overflow_description),
-                    isDescendantOfA(withId(R.id.bottom_app_bar))))
-                    .perform(performClick());
-            onView(withText(R.string.menu_edit))
-                    .inRoot(isPlatformPopup())
-                    .perform(performClickOnAncestor());
+            // open the actions sheet and edit the track
+            onView(withId(R.id.recording_more_button)).perform(performClick());
+            waitUntilDisplayed(withId(R.id.sheet_edit), UI_TIMEOUT);
+            onView(withId(R.id.sheet_edit)).perform(performClick());
             waitUntilDisplayed(withId(R.id.track_edit_name), UI_TIMEOUT);
 
             // change name for "New Name"
@@ -84,7 +80,7 @@ public class EspressoEditTrackRecordingTest {
             // save edition
             onView(withId(R.id.track_edit_save))
                     .perform(performClick());
-            waitUntilDisplayed(withId(R.id.track_recording_fab_action), UI_TIMEOUT);
+            waitUntilDisplayed(withId(R.id.track_recording_pause_button), UI_TIMEOUT);
 
             // stop;
             stopRecordingToTrackStopped(UI_TIMEOUT, R.id.resume_button, R.id.finish_button);
