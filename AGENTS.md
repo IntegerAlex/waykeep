@@ -11,6 +11,10 @@ inventing your own).
 
 Tracker home: <https://codeberg.org/OpenTracksApp/OpenTracks/issues>
 
+Peer projects worth searching too (FitoTrack, RunnerUp, Gadgetbridge, OSM Dashboard, and
+others) are listed with their repos, issue trackers and forums in `docs/peer-projects.md`.
+Understand the users' concern there and fix it in our project only if it is relevant.
+
 Query it through the Gitea API (the HTML pages are often rate-limited):
 
 ```bash
