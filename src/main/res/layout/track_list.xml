@@ -362,7 +362,7 @@ limitations under the License.
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/track_list_fab_action"
-                style="@style/Widget.Waykeep.BottomAction.Primary"
+                style="@style/Widget.Waykeep.BottomAction.Record"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
@@ -379,7 +379,7 @@ limitations under the License.
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/memories_title"
                 android:text="@string/memories_title"
-                app:icon="@drawable/mood_good_static" />
+                app:icon="@drawable/ic_memories_24dp" />
         </LinearLayout>
 
         <LinearLayout

@@ -70,6 +70,12 @@ limitations under the License.
         <item name="iconTint">?attr/colorOnSecondaryContainer</item>
     </style>
 
+    <style name="Widget.Waykeep.BottomAction.Record">
+        <item name="backgroundTint">@color/red_dark</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="iconTint">@android:color/white</item>
+    </style>
+
     <style name="Widget.Waykeep.BottomAction.Stop">
         <item name="backgroundTint">@color/red_dark</item>
         <item name="android:textColor">@android:color/white</item>
