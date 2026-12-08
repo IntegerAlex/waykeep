@@ -1,5 +1,6 @@
 package com.waykeep.app.share;
 
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -97,6 +98,30 @@ public class ShareUtils {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_track_subject))
                 .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_track_share_file_body, trackDescription));
+    }
+
+    /**
+     * The chooser for sharing one generated PNG.
+     *
+     * <p>The URI is also set as {@link ClipData}: the chooser forwards ClipData, not
+     * {@link Intent#EXTRA_STREAM}, to the receiving app. Without it the app gets no read grant
+     * for the URI and reports "unable to share".</p>
+     */
+    @NonNull
+    public static Intent newShareImageChooser(@NonNull Uri uri, @NonNull String subject,
+                                             @NonNull String text) {
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("image/png")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .putExtra(Intent.EXTRA_SUBJECT, subject)
+                .putExtra(Intent.EXTRA_TEXT, text);
+        send.setClipData(ClipData.newRawUri(null, uri));
+
+        Intent chooser = Intent.createChooser(send, null);
+        // Some OEM choosers only propagate the grant from the chooser itself.
+        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return chooser;
     }
 
     /**

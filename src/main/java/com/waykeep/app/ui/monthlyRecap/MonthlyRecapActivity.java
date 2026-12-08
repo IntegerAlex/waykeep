@@ -45,6 +45,7 @@ import com.waykeep.app.databinding.MonthlyCalendarCellBinding;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.settings.UnitSystem;
 import com.waykeep.app.share.ShareImageStore;
+import com.waykeep.app.share.ShareUtils;
 import com.waykeep.app.share.TrackShareImageGenerator;
 import com.waykeep.app.util.IntentUtils;
 import com.waykeep.app.util.AltitudeGainLossSourceLabels;
@@ -190,13 +191,9 @@ public class MonthlyRecapActivity extends AbstractActivity {
                     return;
                 }
                 viewBinding.monthlyProgress.setVisibility(View.GONE);
-                Intent intent = new Intent(Intent.ACTION_SEND)
-                        .setType("image/png")
-                        .putExtra(Intent.EXTRA_STREAM, uri)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_image_subject))
-                        .putExtra(Intent.EXTRA_TEXT, getString(R.string.monthly_recap_share_body, monthTitle(selected)));
-                startActivity(Intent.createChooser(intent, null));
+                startActivity(ShareUtils.newShareImageChooser(uri,
+                        getString(R.string.share_image_subject),
+                        getString(R.string.monthly_recap_share_body, monthTitle(selected))));
             });
         });
     }
