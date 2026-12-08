@@ -13,4 +13,16 @@ public class TrackListStartHeroTest {
         assertEquals(150L, TrackListActivity.startPressDurationMs(false));
         assertEquals(0L, TrackListActivity.startPressDurationMs(true));
     }
+
+    @Test
+    public void startActionIsGreyWhileLocatingAndRedWhenReady() {
+        assertEquals(com.waykeep.app.R.color.light_gray,
+                TrackListActivity.startActionBackgroundRes(true));
+        assertEquals(com.waykeep.app.R.color.red_dark,
+                TrackListActivity.startActionBackgroundRes(false));
+        assertEquals(android.graphics.Color.BLACK,
+                TrackListActivity.startActionForegroundRes(true));
+        assertEquals(android.graphics.Color.WHITE,
+                TrackListActivity.startActionForegroundRes(false));
+    }
 }

@@ -1243,6 +1243,15 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         startGpsSensors();
     }
 
+    /** Grey while there is nothing to start yet; red when Start can begin a run. */
+    static int startActionBackgroundRes(boolean locating) {
+        return locating ? R.color.light_gray : R.color.red_dark;
+    }
+
+    static int startActionForegroundRes(boolean locating) {
+        return locating ? Color.BLACK : Color.WHITE;
+    }
+
     private void setFloatButton() {
         if (viewBinding == null) {
             return;
@@ -1308,8 +1317,8 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         // Grey while there is nothing to start yet (locating, armed wait, countdown); red
         // only when Start can actually begin a run.
         boolean locating = waiting || pending;
-        int background = locating ? R.color.light_gray : R.color.red_dark;
-        int foreground = locating ? Color.BLACK : Color.WHITE;
+        int background = startActionBackgroundRes(locating);
+        int foreground = startActionForegroundRes(locating);
         viewBinding.trackListFabAction.setBackgroundTintList(
                 ContextCompat.getColorStateList(this, background));
         viewBinding.trackListFabAction.setIconTint(ColorStateList.valueOf(foreground));
