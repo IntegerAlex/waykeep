@@ -1,6 +1,7 @@
 package com.waykeep.app.share;
 
 import android.content.ContentValues;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.media.MediaScannerConnection;
@@ -331,7 +332,13 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                     .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_image_subject))
                     .putExtra(Intent.EXTRA_TEXT, weeklySummary ? getString(R.string.share_weekly_body)
                             : getString(R.string.share_image_body_generic));
-            startActivity(Intent.createChooser(intent, null));
+            // The chooser forwards ClipData, not EXTRA_STREAM. Without it the receiving app gets
+            // no read grant for the URI and reports "unable to share".
+            intent.setClipData(ClipData.newRawUri(null, uri));
+            Intent chooser = Intent.createChooser(intent, null);
+            // Some OEM choosers only propagate the grant from the chooser itself.
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(chooser);
         });
     }
 
