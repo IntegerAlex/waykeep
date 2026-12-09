@@ -1,5 +1,7 @@
 package com.waykeep.app.util;
 
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static org.hamcrest.Matchers.allOf;
@@ -11,7 +13,9 @@ import android.view.ViewParent;
 import android.widget.AdapterView;
 
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.test.espresso.NoMatchingViewException;
 import androidx.test.espresso.PerformException;
+import androidx.test.espresso.Root;
 import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.util.HumanReadables;
@@ -21,7 +25,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 
 import org.hamcrest.Description;
 import org.hamcrest.Matcher;
@@ -56,13 +60,16 @@ public class EspressoUtils {
         return new TypeSafeMatcher<>() {
             @Override
             protected boolean matchesSafely(View view) {
-                return view instanceof TabLayout tabLayout
-                        && tabLayout.getSelectedTabPosition() == index;
+                if (!(view instanceof MaterialButtonToggleGroup group)) {
+                    return false;
+                }
+                View button = group.getChildAt(index);
+                return button != null && group.getCheckedButtonId() == button.getId();
             }
 
             @Override
             public void describeTo(Description description) {
-                description.appendText("TabLayout should have selected tab " + index);
+                description.appendText("MaterialButtonToggleGroup should have selected button " + index);
             }
         };
     }
@@ -89,6 +96,30 @@ public class EspressoUtils {
 
     public static void waitUntilDisplayed(final Matcher<View> viewMatcher, final Duration timeout) {
         waitForResumedView(allOf(viewMatcher, isDisplayed()), timeout);
+    }
+
+    /**
+     * Waits for a view inside a specific Espresso root, such as a dialog window. The resumed-activity
+     * wait above only walks activity decor views, and a dialog (for example a BottomSheetDialog) has
+     * its own window.
+     */
+    public static void waitUntilDisplayedInRoot(final Matcher<View> viewMatcher,
+                                                final Matcher<Root> rootMatcher,
+                                                final Duration timeout) {
+        long deadline = SystemClock.uptimeMillis() + timeout.toMillis();
+        do {
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            try {
+                onView(allOf(viewMatcher, isDisplayed()))
+                        .inRoot(rootMatcher)
+                        .check(matches(isDisplayed()));
+                return;
+            } catch (NoMatchingViewException ignored) {
+                // The root or the view has not appeared yet.
+            }
+        } while (SystemClock.uptimeMillis() < deadline);
+
+        throw new AssertionError("Timed out waiting for " + viewMatcher + " in root " + rootMatcher);
     }
 
     public static void waitUntilRecyclerViewItemCount(final Matcher<View> viewMatcher, final int expectedCount, final Duration timeout) {
@@ -137,18 +168,27 @@ public class EspressoUtils {
         return new ViewAction() {
             @Override
             public String getDescription() {
-                return "Selecting tab.";
+                return "Selecting tab " + index + ".";
             }
 
             @Override
             public Matcher<View> getConstraints() {
-                return isDisplayed();
+                return allOf(isDisplayed(), isAssignableFrom(MaterialButtonToggleGroup.class));
             }
 
             @Override
             public void perform(UiController uiController, View view) {
-                TabLayout tabLayout = (TabLayout) view;
-                tabLayout.getTabAt(index).select();
+                MaterialButtonToggleGroup group = (MaterialButtonToggleGroup) view;
+                View button = group.getChildAt(index);
+                if (button == null) {
+                    throw new PerformException.Builder()
+                            .withActionDescription(getDescription())
+                            .withViewDescription(HumanReadables.describe(view))
+                            .withCause(new IndexOutOfBoundsException("No tab at index " + index))
+                            .build();
+                }
+                group.check(button.getId());
+                uiController.loopMainThreadUntilIdle();
             }
         };
     }
@@ -241,6 +281,41 @@ public class EspressoUtils {
             @Override
             public void perform(UiController uiController, View view) {
                 if (!view.performLongClick()) {
+                    throw new PerformException.Builder()
+                            .withActionDescription(getDescription())
+                            .withViewDescription(HumanReadables.describe(view))
+                            .build();
+                }
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+
+    /**
+     * Long-clicks the item at {@code position} in the matched RecyclerView. It targets the adapter
+     * position instead of a descendant view, so the duplicate views RecyclerView keeps around
+     * during item animations cannot make the matcher ambiguous.
+     */
+    public static ViewAction performLongClickOnRecyclerViewItemAtPosition(final int position) {
+        return new ViewAction() {
+            @Override
+            public String getDescription() {
+                return "invoke performLongClick() on the RecyclerView item at position " + position;
+            }
+
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(RecyclerView.class);
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                RecyclerView recyclerView = (RecyclerView) view;
+                recyclerView.scrollToPosition(position);
+                uiController.loopMainThreadUntilIdle();
+
+                RecyclerView.ViewHolder holder = recyclerView.findViewHolderForAdapterPosition(position);
+                if (holder == null || !holder.itemView.performLongClick()) {
                     throw new PerformException.Builder()
                             .withActionDescription(getDescription())
                             .withViewDescription(HumanReadables.describe(view))

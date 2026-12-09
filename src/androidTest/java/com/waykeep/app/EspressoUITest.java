@@ -6,10 +6,11 @@ import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
-import static com.waykeep.app.util.EspressoUtils.performLongClickOnAncestor;
+import static com.waykeep.app.util.EspressoUtils.performLongClickOnRecyclerViewItemAtPosition;
 import static com.waykeep.app.util.EspressoUtils.selectTabAtIndex;
 import static com.waykeep.app.util.EspressoUtils.waitForResumedViewCondition;
 import static com.waykeep.app.util.EspressoUtils.waitUntilDisplayed;
+import static com.waykeep.app.util.EspressoUtils.waitUntilRecyclerViewItemCount;
 import static com.waykeep.app.util.EspressoUtils.withSelectedTab;
 import static com.waykeep.app.util.EspressoUtils.withViewPagerCurrentItem;
 import static com.waykeep.app.util.TestEnvironmentUtils.resetTrackRecordingServiceAndDeleteTracks;
@@ -83,18 +84,18 @@ public class EspressoUITest {
         waitUntilDisplayed(withId(R.id.track_detail_activity_view_pager), UI_TIMEOUT);
         {
             // TrackRecordingActivity
-            ViewInteraction tabLayout = onView(withId(R.id.track_detail_activity_tabs));
+            ViewInteraction tabs = onView(withId(R.id.track_detail_activity_tabs));
 
-            tabLayout.perform(selectTabAtIndex(1));
+            tabs.perform(selectTabAtIndex(1));
             waitUntilTabSelectionSettlesAt(1);
 
-            tabLayout.perform(selectTabAtIndex(2));
+            tabs.perform(selectTabAtIndex(2));
             waitUntilTabSelectionSettlesAt(2);
 
-            tabLayout.perform(selectTabAtIndex(3));
+            tabs.perform(selectTabAtIndex(3));
             waitUntilTabSelectionSettlesAt(3);
 
-            tabLayout.perform(selectTabAtIndex(0));
+            tabs.perform(selectTabAtIndex(0));
             waitUntilTabSelectionSettlesAt(0);
 
             // stop
@@ -117,10 +118,14 @@ public class EspressoUITest {
         TestDataUtil.insertTrackWithLocations(new ContentProviderUtils(ApplicationProvider.getApplicationContext()), trackBuilder.getTrack(), pair.second);
         activityRule.getScenario().recreate();
         waitUntilDisplayed(allOf(withId(R.id.track_list_item_name), withText(uniqueTrackName)), UI_TIMEOUT);
+        // Only the track just inserted is in the list (setUp deletes the rest), so the row is at
+        // adapter position 0. Selecting by position also avoids the transient duplicate views a
+        // RecyclerView keeps while item animations run.
+        waitUntilRecyclerViewItemCount(withId(R.id.track_list), 1, UI_TIMEOUT);
 
         onView(withId(R.id.track_list)).check(matches(isDisplayed()));
-        onView(allOf(withId(R.id.track_list_item_name), withText(uniqueTrackName)))
-                .perform(performLongClickOnAncestor());
+        onView(withId(R.id.track_list))
+                .perform(performLongClickOnRecyclerViewItemAtPosition(0));
 
         onView(withId(androidx.appcompat.R.id.action_mode_bar))
                 .check(matches(isDisplayed()));
