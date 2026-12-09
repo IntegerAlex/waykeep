@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
 import androidx.test.rule.GrantPermissionRule;
+import androidx.test.rule.ServiceTestRule;
 
 import org.junit.Assert;
 import org.junit.Rule;
@@ -14,11 +15,14 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import com.waykeep.app.R;
 import com.waykeep.app.TestUtil;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.Track;
+import com.waykeep.app.services.TrackRecordingService;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.util.IntentUtils;
 
@@ -29,12 +33,22 @@ public class PublicApiTest {
     @Rule
     public GrantPermissionRule mGrantPermissionRule = TestUtil.createGrantPermissionRule();
 
+    @Rule
+    public final ServiceTestRule mServiceRule = ServiceTestRule.withTimeout(5, TimeUnit.SECONDS);
+
     private final Context context = ApplicationProvider.getApplicationContext();
 
     //NOTE: this doesn't check if the TrackRecordingService was started in foreground.
     @Test
-    public void StartStopTest() throws InterruptedException {
+    public void StartStopTest() throws InterruptedException, TimeoutException {
         PreferencesUtils.setBoolean(R.string.publicapi_enabled_key, true);
+
+        // The API start is gated on a current GNSS fix and a device has no fix indoors:
+        // inject one through the (same-process) service before the intent is handled.
+        TrackRecordingService service = ((TrackRecordingService.Binder) mServiceRule.bindService(
+                new Intent(context, TrackRecordingService.class))).getService();
+        service.injectCurrentGpsFixForTesting();
+
         Intent startIntent = IntentUtils.newIntent(context, StartRecording.class);
         startIntent.putExtra("TRACK_NAME", "trackName");
         startIntent.putExtra("TRACK_CATEGORY", "activityTypeLocalized");

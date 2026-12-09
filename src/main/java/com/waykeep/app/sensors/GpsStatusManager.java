@@ -137,11 +137,20 @@ class GpsStatusManager {
      * Anyway, it checks that GPS is enabled because the client assumes that if it's on then GPS is enabled but user can disable GPS by hand.
      */
     public void onGpsEnabled() {
+        LocationManager locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        onGpsEnabled(locationManager != null && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER));
+    }
+
+    /**
+     * Test seam: whether the GPS provider is enabled is a device setting, so instrumented tests
+     * cannot control it through the real LocationManager.
+     */
+    @VisibleForTesting
+    void onGpsEnabled(boolean providerEnabled) {
         if (gpsStatus == GpsStatusValue.GPS_ENABLED) {
             return;
         }
-        LocationManager locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-        if (locationManager != null && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+        if (providerEnabled) {
             setGpsStatus(GpsStatusValue.GPS_ENABLED);
             scheduleTimer();
         } else {
