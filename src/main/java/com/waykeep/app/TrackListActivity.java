@@ -1103,8 +1103,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         }
 
         if (itemId == R.id.list_context_menu_share) {
-            Intent intent = ShareUtils.newShareFileIntent(this, trackIds);
-            startActivity(ShareUtils.newShareChooser(intent));
+            ShareUtils.shareTrackFiles(this, trackIds);
             return true;
         }
 

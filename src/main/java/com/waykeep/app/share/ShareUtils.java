@@ -1,25 +1,32 @@
 package com.waykeep.app.share;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Log;
-import android.util.Pair;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+import androidx.core.content.FileProvider;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import com.waykeep.app.R;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.TrackPointIterator;
-import com.waykeep.app.data.ShareContentProvider;
 import com.waykeep.app.data.models.AltitudeExtremities;
 import com.waykeep.app.data.models.AltitudeGainLoss;
 import com.waykeep.app.data.models.Distance;
@@ -33,6 +40,8 @@ import com.waykeep.app.data.models.Position;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.models.TrackPoint;
 import com.waykeep.app.io.file.TrackFileFormat;
+import com.waykeep.app.io.file.exporter.ExportUtils;
+import com.waykeep.app.io.file.exporter.TrackExporter;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.settings.UnitSystem;
 import com.waykeep.app.ui.intervals.IntervalStatisticsUpdater;
@@ -40,6 +49,14 @@ import com.waykeep.app.ui.intervals.IntervalStatisticsUpdater;
 public class ShareUtils {
 
     private static final String TAG = ShareUtils.class.getSimpleName();
+
+    private static final ExecutorService SHARE_EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "share-export");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private static final String SHARED_TRACKS_DIR = "shared-tracks";
+    private static final long SHARED_TRACK_MAX_AGE_MS = 60 * 60 * 1000L;
 
     /** Points sent to the AI: enough for pacing trends, small enough to paste anywhere. */
     static final int AI_MAX_POINTS = 600;
@@ -49,12 +66,39 @@ public class ShareUtils {
 
 
     /**
-     * Creates an intent to share a track file with an app.
-     *
-     * @param context  the context
-     * @param trackIds the track ids
+     * Exports the tracks to private cache files and opens the share chooser. The export runs
+     * off the UI thread; the chooser opens once the files exist.
      */
-    public static Intent newShareFileIntent(Context context, Track.Id... trackIds) {
+    public static void shareTrackFiles(@NonNull Activity activity, @NonNull Track.Id... trackIds) {
+        Context appContext = activity.getApplicationContext();
+        SHARE_EXECUTOR.execute(() -> {
+            Intent intent;
+            try {
+                intent = newShareFileIntent(appContext, trackIds);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Could not prepare tracks for sharing", e);
+                intent = null;
+            }
+            Intent prepared = intent;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    return;
+                }
+                if (prepared == null) {
+                    Toast.makeText(activity, R.string.share_track_error, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                activity.startActivity(newShareChooser(prepared));
+            });
+        });
+    }
+
+    /**
+     * Creates an intent to share track files with an app. The files are materialized in the
+     * private cache first: receivers that need a size or a seekable stream cannot use a pipe.
+     */
+    @Nullable
+    private static Intent newShareFileIntent(Context context, Track.Id... trackIds) {
         if (trackIds.length == 0) {
             throw new RuntimeException("Need to share at least one track.");
         }
@@ -78,10 +122,15 @@ public class ShareUtils {
 
             TrackFileFormat format = PreferencesUtils.getExportTrackFileFormat();
             String trackName = PreferencesUtils.getTrackFileformatGenerator().format(track, format);
-            Pair<Uri, String> uriAndMime = ShareContentProvider.createURI(trackId, trackName, format);
-
-            uris.add(uriAndMime.first);
-            mime = uriAndMime.second;
+            try {
+                uris.add(createShareFile(context, track, format, trackName));
+                mime = format.getMimeType();
+            } catch (IOException | RuntimeException e) {
+                Log.e(TAG, "Could not export track " + trackId.id(), e);
+            }
+        }
+        if (uris.isEmpty()) {
+            return null;
         }
 
         // #2405: single track must use ACTION_SEND with one EXTRA_STREAM, otherwise apps whose
@@ -98,6 +147,56 @@ public class ShareUtils {
                 .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_track_share_file_body, trackDescription));
         grantRead(intent, uris);
         return intent;
+    }
+
+    /**
+     * Exports one track into the private cache and returns its FileProvider URI. Unlike the
+     * pipe-based virtual file, this has a real size and is seekable.
+     */
+    @NonNull
+    private static Uri createShareFile(@NonNull Context context, @NonNull Track track,
+                                       @NonNull TrackFileFormat format, @NonNull String trackName)
+            throws IOException {
+        File directory = new File(context.getCacheDir(), SHARED_TRACKS_DIR);
+        if (!directory.exists() && !directory.mkdirs()) {
+            throw new IOException("Could not create " + directory);
+        }
+        purgeSharedTracks(directory);
+
+        File file = new File(directory, sanitizeFileName(trackName));
+        TrackExporter exporter = format.createTrackExporter(context, new ContentProviderUtils(context));
+        try (FileOutputStream output = new FileOutputStream(file)) {
+            if (!exporter.writeTrack(new ArrayList<>(List.of(track)), output)) {
+                throw new IOException("Could not export " + trackName);
+            }
+        }
+        ExportUtils.showUnsignedWarning(context, exporter);
+        return FileProvider.getUriForFile(context,
+                context.getApplicationContext().getPackageName() + ".fileprovider", file);
+    }
+
+    private static void purgeSharedTracks(@NonNull File directory) {
+        File[] files = directory.listFiles();
+        if (files == null) {
+            return;
+        }
+        long cutoff = System.currentTimeMillis() - SHARED_TRACK_MAX_AGE_MS;
+        for (File file : files) {
+            if (file.lastModified() < cutoff && !file.delete()) {
+                Log.w(TAG, "Could not delete " + file);
+            }
+        }
+    }
+
+    /** Keeps the receiver-visible name but makes it a single safe path segment. */
+    @VisibleForTesting
+    @NonNull
+    static String sanitizeFileName(@NonNull String name) {
+        String cleaned = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        while (cleaned.startsWith(".")) {
+            cleaned = cleaned.substring(1);
+        }
+        return cleaned.isEmpty() ? "track" : cleaned;
     }
 
     /**
