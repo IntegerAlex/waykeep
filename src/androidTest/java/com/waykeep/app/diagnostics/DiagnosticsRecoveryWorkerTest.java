@@ -7,9 +7,11 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 
+import androidx.lifecycle.LiveData;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.MediumTest;
+import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 import androidx.work.WorkRequest;
@@ -22,7 +24,9 @@ import java.nio.file.Files;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.ActivityType;
@@ -78,11 +82,24 @@ public class DiagnosticsRecoveryWorkerTest {
         }
     }
 
+    /**
+     * Waits for the work to reach a terminal state. {@code getWorkInfoById()} returns the first
+     * snapshot (often ENQUEUED), so it cannot be used to await completion.
+     */
     private WorkInfo.State awaitWork(WorkRequest request) throws Exception {
-        WorkInfo info = WorkManager.getInstance(context)
-                .getWorkInfoById(request.getId())
-                .get(60, TimeUnit.SECONDS);
-        assertNotNull(info);
-        return info.getState();
+        LiveData<WorkInfo> workInfo = WorkManager.getInstance(context)
+                .getWorkInfoByIdLiveData(request.getId());
+        CountDownLatch finished = new CountDownLatch(1);
+        AtomicReference<WorkInfo> result = new AtomicReference<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                workInfo.observeForever(info -> {
+                    if (info != null && info.getState().isFinished()) {
+                        result.set(info);
+                        finished.countDown();
+                    }
+                }));
+        assertTrue("Work " + request.getId() + " did not finish within 60 s",
+                finished.await(60, TimeUnit.SECONDS));
+        return result.get().getState();
     }
 }
