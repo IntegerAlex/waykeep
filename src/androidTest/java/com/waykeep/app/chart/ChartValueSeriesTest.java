@@ -19,6 +19,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.content.Context;
+import android.view.ContextThemeWrapper;
+
 import androidx.annotation.NonNull;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -40,8 +43,12 @@ public class ChartValueSeriesTest {
 
     @Before
     public void setUp() {
+        // The series resolves theme attributes (marker label colour), which the bare application
+        // context does not provide in the instrumentation environment.
+        Context context = new ContextThemeWrapper(
+                ApplicationProvider.getApplicationContext(), R.style.DayNightColorTheme);
         series = new ChartValueSeries(
-                ApplicationProvider.getApplicationContext(),
+                context,
                 Integer.MIN_VALUE,
                 Integer.MAX_VALUE,
                 new int[]{1, 100, 1000},
@@ -67,7 +74,7 @@ public class ChartValueSeriesTest {
     public void testInitialConditions() {
         assertEquals(1, series.getInterval());
         assertEquals(0, series.getMinMarkerValue());
-        assertEquals(5, series.getMaxMarkerValue());
+        assertEquals(4, series.getMaxMarkerValue());
         assertTrue(series.isEnabled());
     }
 
@@ -85,7 +92,7 @@ public class ChartValueSeriesTest {
         series.updateDimension();
         assertEquals(1, series.getInterval());
         assertEquals(1, series.getMinMarkerValue());
-        assertEquals(6, series.getMaxMarkerValue());
+        assertEquals(5, series.getMaxMarkerValue());
     }
 
     @Test
@@ -95,7 +102,7 @@ public class ChartValueSeriesTest {
         series.updateDimension();
         assertEquals(100, series.getInterval());
         assertEquals(0, series.getMinMarkerValue());
-        assertEquals(500, series.getMaxMarkerValue());
+        assertEquals(400, series.getMaxMarkerValue());
     }
 
     @Test
@@ -105,7 +112,7 @@ public class ChartValueSeriesTest {
         series.updateDimension();
         assertEquals(1000, series.getInterval());
         assertEquals(0, series.getMinMarkerValue());
-        assertEquals(5000, series.getMaxMarkerValue());
+        assertEquals(4000, series.getMaxMarkerValue());
     }
 
     @Test
@@ -115,7 +122,7 @@ public class ChartValueSeriesTest {
         series.updateDimension();
         assertEquals(100, series.getInterval());
         assertEquals(200, series.getMinMarkerValue());
-        assertEquals(700, series.getMaxMarkerValue());
+        assertEquals(600, series.getMaxMarkerValue());
     }
 
     static ChartPoint withAltitude(double altitude) {

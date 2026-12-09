@@ -29,6 +29,7 @@ import com.waykeep.app.data.models.AltitudeGainLoss;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.models.TrackPoint;
 import com.waykeep.app.data.tables.MarkerColumns;
+import com.waykeep.app.data.tables.RunMemoryColumns;
 import com.waykeep.app.data.tables.TrackPointsColumns;
 import com.waykeep.app.data.tables.TracksColumns;
 
@@ -120,19 +121,18 @@ public class CustomSQLiteOpenHelperTest {
 
 
         // then - verify table structure
-        int tableCount = 3 + 2; //Three with data tables + two SQLite
+        int tableCount = 4 + 2; //Four with data tables + two SQLite
         assertEquals(tableCount, tableByUpgrade.size());
         assertEquals(tableByUpgrade.size(), tablesByCreate.size());
 
         assertEquals(tablesByCreate.get(TracksColumns.TABLE_NAME), tableByUpgrade.get(TracksColumns.TABLE_NAME));
         assertEquals(tablesByCreate.get(TrackPointsColumns.TABLE_NAME), tableByUpgrade.get(TrackPointsColumns.TABLE_NAME));
         assertEquals(tablesByCreate.get(MarkerColumns.TABLE_NAME), tableByUpgrade.get(MarkerColumns.TABLE_NAME));
+        assertEquals(tablesByCreate.get(RunMemoryColumns.TABLE_NAME), tableByUpgrade.get(RunMemoryColumns.TABLE_NAME));
 
-        // then - verify custom indices
-        assertEquals(3, indicesByCreate.size());
-        assertEquals(indicesByUpgrade.get(TracksColumns.TABLE_NAME), indicesByCreate.get(TracksColumns.TABLE_NAME));
-        assertEquals(indicesByUpgrade.get(TrackPointsColumns.TABLE_NAME), indicesByCreate.get(TrackPointsColumns.TABLE_NAME));
-        assertEquals(indicesByUpgrade.get(MarkerColumns.TABLE_NAME), indicesByCreate.get(MarkerColumns.TABLE_NAME));
+        // then - verify custom indices (compare by index name: the map key is the index name)
+        assertEquals(4, indicesByCreate.size());
+        assertEquals(indicesByCreate, indicesByUpgrade);
     }
 
     @Test
