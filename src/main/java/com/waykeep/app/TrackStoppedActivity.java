@@ -57,12 +57,18 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
         if (trackId == null) {
             Log.e(TAG, "TrackStoppedActivity needs EXTRA_TRACK_ID.");
             finish();
+            return;
         }
 
         heroThumbnailLoader = new TrackThumbnailLoader(this);
 
         ContentProviderUtils contentProviderUtils = new ContentProviderUtils(this);
         Track track = contentProviderUtils.getTrack(trackId);
+        if (track == null) {
+            Log.e(TAG, "Track " + trackId.id() + " not found.");
+            finish();
+            return;
+        }
 
         viewBinding.trackEditName.setText(track.name());
 
