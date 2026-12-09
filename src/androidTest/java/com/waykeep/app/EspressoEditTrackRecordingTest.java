@@ -6,6 +6,7 @@ import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.RootMatchers.isPlatformPopup;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
@@ -15,6 +16,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static com.waykeep.app.util.EspressoUtils.performClick;
 import static com.waykeep.app.util.EspressoUtils.performClickOnAncestor;
 import static com.waykeep.app.util.EspressoUtils.waitUntilDisplayed;
+import static com.waykeep.app.util.EspressoUtils.waitUntilDisplayedInRoot;
 import static com.waykeep.app.util.TestEnvironmentUtils.resetTrackRecordingServiceAndDeleteTracks;
 import static com.waykeep.app.util.TrackUiTestUtils.startRecordingFromTrackList;
 import static com.waykeep.app.util.TrackUiTestUtils.stopRecordingToTrackStopped;
@@ -66,8 +68,10 @@ public class EspressoEditTrackRecordingTest {
 
             // open the actions sheet and edit the track
             onView(withId(R.id.recording_more_button)).perform(performClick());
-            waitUntilDisplayed(withId(R.id.sheet_edit), UI_TIMEOUT);
-            onView(withId(R.id.sheet_edit)).perform(performClick());
+            // The sheet is a BottomSheetDialog: its views live in a dialog window, not in the
+            // activity's decor view.
+            waitUntilDisplayedInRoot(withId(R.id.sheet_edit), isDialog(), UI_TIMEOUT);
+            onView(withId(R.id.sheet_edit)).inRoot(isDialog()).perform(performClick());
             waitUntilDisplayed(withId(R.id.track_edit_name), UI_TIMEOUT);
 
             // change name for "New Name"
