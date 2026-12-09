@@ -1,5 +1,6 @@
 package com.waykeep.app.util;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
 
 import android.content.Context;
@@ -12,12 +13,21 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import com.waykeep.app.data.models.Track;
 import com.waykeep.app.services.TrackRecordingService;
 import com.waykeep.app.services.TrackRecordingServiceConnection;
 
 public final class TrackRecordingServiceTestUtils {
 
     private TrackRecordingServiceTestUtils() {
+    }
+
+    /** Starts a track after injecting a current fix: the start gate needs one. */
+    public static Track.Id startNewTrackWithFix(TrackRecordingService service) {
+        service.injectCurrentGpsFixForTesting();
+        Track.Id trackId = service.startNewTrack();
+        assertNotNull("startNewTrack() needs a current GNSS fix", trackId);
+        return trackId;
     }
 
     public static void waitForRecordingState(boolean isRecording, Duration timeout) {

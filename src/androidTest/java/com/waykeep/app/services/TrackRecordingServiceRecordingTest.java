@@ -53,6 +53,7 @@ import com.waykeep.app.sensors.sensorData.AggregatorHeartRate;
 import com.waykeep.app.sensors.sensorData.AggregatorRunning;
 import com.waykeep.app.services.handlers.TrackPointCreator;
 import com.waykeep.app.settings.PreferencesUtils;
+import com.waykeep.app.util.TrackRecordingServiceTestUtils;
 
 @RunWith(AndroidJUnit4.class)
 public class TrackRecordingServiceRecordingTest {
@@ -115,7 +116,7 @@ public class TrackRecordingServiceRecordingTest {
     public void reCreate_recording() {
         // given
         assertFalse(service.isRecording());
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         assertTrue(service.isRecording());
 
         // when (crash and restart)
@@ -139,7 +140,7 @@ public class TrackRecordingServiceRecordingTest {
         // when
         String startTime = "2020-02-02T02:02:02Z";
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
 
@@ -187,7 +188,7 @@ public class TrackRecordingServiceRecordingTest {
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         String startTime = "2020-02-02T02:02:02Z";
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
 
         //We do not want the real GPS to interfere.
         GpsInternal gpsInternal = (GpsInternal)trackPointCreator.getSensorManager().getGpsHandler().driver;
@@ -232,7 +233,7 @@ public class TrackRecordingServiceRecordingTest {
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
 
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
 
@@ -293,7 +294,7 @@ public class TrackRecordingServiceRecordingTest {
         String startTime = "2020-02-02T02:02:02Z";
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
         sendGPSLocation(trackPointCreator, "2020-02-02T02:02:03Z", 45.0, 35.0, 1, 15);
@@ -337,7 +338,7 @@ public class TrackRecordingServiceRecordingTest {
 
         String starTime = "2020-02-02T02:02:02Z";
         trackPointCreator.setClock(starTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
 
@@ -376,7 +377,7 @@ public class TrackRecordingServiceRecordingTest {
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
 
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
         String stopTime = "2020-02-02T02:02:03Z";
@@ -415,7 +416,7 @@ public class TrackRecordingServiceRecordingTest {
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
 
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
         SensorManager sensorManager = trackPointCreator.getSensorManager();
@@ -474,7 +475,7 @@ public class TrackRecordingServiceRecordingTest {
         String startTime = "2020-02-02T02:02:02Z";
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
 
@@ -582,7 +583,7 @@ public class TrackRecordingServiceRecordingTest {
         String startTime = "2020-02-02T02:02:02Z";
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
         // when
@@ -676,7 +677,7 @@ public class TrackRecordingServiceRecordingTest {
         String startTime = "2020-02-02T02:02:02Z";
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
 
@@ -751,7 +752,7 @@ public class TrackRecordingServiceRecordingTest {
         String startTime = "2020-02-02T02:02:02Z";
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
         // when
@@ -803,7 +804,7 @@ public class TrackRecordingServiceRecordingTest {
         String startTime = "2020-02-02T02:02:02Z";
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         mockAltitudeChange(trackPointCreator, 0);
 
         // when
@@ -891,7 +892,7 @@ public class TrackRecordingServiceRecordingTest {
         String startTime = "2020-02-02T02:02:02Z";
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
         trackPointCreator.setClock(startTime);
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
 
         AggregatorRunning aggregatorRunning = new AggregatorRunning("", "");
         SensorManager sensorManager = trackPointCreator.getSensorManager();

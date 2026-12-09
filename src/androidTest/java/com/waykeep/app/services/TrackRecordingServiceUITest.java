@@ -33,6 +33,7 @@ import com.waykeep.app.io.file.importer.TrackPointAssert;
 import com.waykeep.app.sensors.GpsHandler;
 import com.waykeep.app.sensors.driver.GpsInternal;
 import com.waykeep.app.services.handlers.TrackPointCreator;
+import com.waykeep.app.util.TrackRecordingServiceTestUtils;
 
 @RunWith(AndroidJUnit4.class)
 public class TrackRecordingServiceUITest {
@@ -63,7 +64,7 @@ public class TrackRecordingServiceUITest {
         trackPointCreator.setClock("2020-02-02T02:02:02Z");
 
         // when
-        service.startNewTrack();
+        TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         disconnectRealGps(trackPointCreator.getSensorManager().getGpsHandler());
         trackPointCreator.getSensorManager().reset();
         RecordingData initialRecordingData = waitUntilLatestTrackPointMatches(service, Instant.parse("2020-02-02T02:02:02Z"), false);

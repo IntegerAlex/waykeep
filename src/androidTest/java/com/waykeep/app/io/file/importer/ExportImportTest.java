@@ -78,6 +78,7 @@ import com.waykeep.app.sensors.sensorData.AggregatorTemperature;
 import com.waykeep.app.services.TrackRecordingService;
 import com.waykeep.app.services.handlers.TrackPointCreator;
 import com.waykeep.app.settings.PreferencesUtils;
+import com.waykeep.app.util.TrackRecordingServiceTestUtils;
 
 /**
  * Export a track to {@link TrackFileFormat} and verify that the import is identical.
@@ -152,7 +153,7 @@ public class ExportImportTest {
         TrackPointCreator trackPointCreator = service.getTrackPointCreator();
 
         trackPointCreator.setClock("2020-02-02T02:02:02Z");
-        trackId = service.startNewTrack();
+        trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
 
         Distance sensorDistance = Distance.of(10); // recording distance interval
 

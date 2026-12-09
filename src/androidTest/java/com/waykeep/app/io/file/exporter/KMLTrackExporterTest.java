@@ -41,6 +41,7 @@ import com.waykeep.app.io.file.importer.ExportImportTest;
 import com.waykeep.app.services.TrackRecordingService;
 import com.waykeep.app.services.handlers.TrackPointCreator;
 import com.waykeep.app.settings.PreferencesUtils;
+import com.waykeep.app.util.TrackRecordingServiceTestUtils;
 
 @RunWith(JUnit4.class)
 public class KMLTrackExporterTest {
@@ -74,7 +75,7 @@ public class KMLTrackExporterTest {
         final Track.Id trackIdOne;
         { // first track
             trackPointCreator.setClock("2020-02-02T02:02:02Z");
-            trackIdOne = service.startNewTrack();
+            trackIdOne = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
 
             Position position = ExportImportTest.sendLocation(trackPointCreator, "2020-02-02T02:02:03Z", 3.1234567, 14.0014567, 10, 13, 15, 1020.25, 1f);
             contentProviderUtils.insertMarker(
@@ -93,7 +94,7 @@ public class KMLTrackExporterTest {
         final Track.Id trackIdTwo;
         {  // second track
             trackPointCreator.setClock("2022-02-02T02:02:02Z");
-            trackIdTwo = service.startNewTrack();
+            trackIdTwo = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
 
             Position position = ExportImportTest.sendLocation(trackPointCreator, "2022-02-02T02:02:03Z", 3.1234567, 14.0014567, 10, 13, 15, 1020.25, 1f);
             contentProviderUtils.insertMarker(

@@ -324,6 +324,16 @@ public class TrackRecordingService extends Service implements TrackPointCreator.
         return StartTrackResult.started(trackId);
     }
 
+    /**
+     * Test seam: pretend a current GNSS fix arrived. Instrumented tests create tracks without
+     * a real receiver; production code never calls this.
+     */
+    @VisibleForTesting
+    public void injectCurrentGpsFixForTesting() {
+        lastGpsStatus = GpsStatusValue.GPS_SIGNAL_FIX;
+        lastAcceptedGpsFixElapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos();
+    }
+
     /** Whether an accepted GNSS fix arrived recently enough to start on. */
     private boolean hasRecentGpsFix() {
         return StartRequestPolicy.isFixFresh(lastGpsStatus, lastAcceptedGpsFixElapsedRealtimeNanos,

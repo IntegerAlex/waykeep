@@ -51,6 +51,7 @@ import com.waykeep.app.TestUtil;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.sensors.GpsStatusValue;
+import com.waykeep.app.util.TrackRecordingServiceTestUtils;
 
 /**
  * Testing the states of TrackRecordingService.
@@ -151,7 +152,7 @@ public class TrackRecordingServiceStateMachineTest {
         assertFalse(service.isRecording());
 
         // when
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         waitUntilRecordingStatusIs(new RecordingStatus(trackId));
         waitUntilRecordingDataIsNotDefault();
         waitUntilGpsStatusIs(GpsStatusValue.GPS_ENABLED);
@@ -206,7 +207,7 @@ public class TrackRecordingServiceStateMachineTest {
     @Test
     public void recording_pauseResume_keepsSensorsHot() {
         // given
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         waitUntilRecordingStatusIs(new RecordingStatus(trackId));
         waitUntilGpsStatusIs(GpsStatusValue.GPS_ENABLED);
 
@@ -281,7 +282,7 @@ public class TrackRecordingServiceStateMachineTest {
     @Test
     public void recording_stopGPS_noop() {
         // given
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         assertEquals(GpsStatusValue.GPS_ENABLED, service.getGpsStatusObservable().getValue());
 
         // when
@@ -298,7 +299,7 @@ public class TrackRecordingServiceStateMachineTest {
     @Test
     public void recording_startRecording_alreadyRecording() {
         // given
-        Track.Id trackId = service.startNewTrack();
+        Track.Id trackId = TrackRecordingServiceTestUtils.startNewTrackWithFix(service);
         assertTrue(service.isRecording());
 
         // when
