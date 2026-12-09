@@ -23,6 +23,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+import com.waykeep.app.R;
 import com.waykeep.app.content.data.TestDataUtil;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.ActivityType;
@@ -476,7 +477,10 @@ public class GPXTrackImporterTest {
             trackExporter.writeTrack(List.of(importedTrack), outputStream);
 
             // then
-            assertEquals(new String(inputStreamExpected.readAllBytes(), StandardCharsets.UTF_8), outputStream.toString());
+            // The exporter writes the current app name as GPX creator; the fixture still carries the old brand.
+            String expected = new String(inputStreamExpected.readAllBytes(), StandardCharsets.UTF_8)
+                    .replaceFirst("creator=\"[^\"]*\"", "creator=\"" + context.getString(R.string.app_name) + "\"");
+            assertEquals(expected, outputStream.toString());
         }
     }
 }

@@ -7,9 +7,13 @@ import android.content.Context;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.Locale;
+
+import com.waykeep.app.LocaleRule;
 import com.waykeep.app.settings.UnitSystem;
 
 //TODO Use make parametrized tests?
@@ -17,6 +21,10 @@ import com.waykeep.app.settings.UnitSystem;
 public class SpeedFormatterTest {
 
     private final Context context = ApplicationProvider.getApplicationContext();
+
+    // US English pins unit_mile_per_hour to the default "mph"; en-001 (any other English region) translates it as "mi/h".
+    @Rule
+    public final LocaleRule mLocaleRule = new LocaleRule(Locale.US);
 
     @Test
     public void testGetSpeedParts_pace_metric() {
