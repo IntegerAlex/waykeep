@@ -302,8 +302,8 @@ public class TrackRecordedActivity extends AbstractTrackDeleteActivity implement
                                     .putExtra(ShareTrackImageActivity.EXTRA_TRACK_ID, trackId);
                             startActivity(imageIntent);
                         } else if (which == 1) {
-                            Intent fileIntent = Intent.createChooser(ShareUtils.newShareFileIntent(this, trackId), null);
-                            startActivity(fileIntent);
+                            Intent fileIntent = ShareUtils.newShareFileIntent(this, trackId);
+                            startActivity(ShareUtils.newShareChooser(fileIntent));
                         } else {
                             Toast.makeText(this, R.string.share_ai_preparing, Toast.LENGTH_SHORT).show();
                             new Thread(() -> {

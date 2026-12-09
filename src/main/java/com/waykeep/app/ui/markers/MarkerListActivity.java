@@ -252,8 +252,7 @@ public class MarkerListActivity extends AbstractActivity implements DeleteMarker
         if (itemId == R.id.list_context_menu_share) {
             Intent intent = ShareUtils.newShareFileIntent(this, markerIds);
             if (intent != null) {
-                intent = Intent.createChooser(intent, null);
-                startActivity(intent);
+                startActivity(ShareUtils.newShareChooser(intent));
             }
             return true;
         }

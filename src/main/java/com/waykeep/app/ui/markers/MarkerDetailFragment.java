@@ -113,8 +113,9 @@ public class MarkerDetailFragment extends Fragment {
                 if (item.getItemId() == R.id.marker_detail_share) {
                     if (marker.photoUrl() != null) {
                         Intent intent = ShareUtils.newShareFileIntent(getContext(), marker.id());
-                        intent = Intent.createChooser(intent, null);
-                        startActivity(intent);
+                        if (intent != null) {
+                            startActivity(ShareUtils.newShareChooser(intent));
+                        }
                     }
                     return true;
                 }

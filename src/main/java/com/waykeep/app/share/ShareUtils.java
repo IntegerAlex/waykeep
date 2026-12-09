@@ -93,11 +93,42 @@ public class ShareUtils {
                 : new Intent(Intent.ACTION_SEND_MULTIPLE)
                         .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
 
-        return intent
-                .setType(mime)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        intent.setType(mime)
                 .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_track_subject))
                 .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_track_share_file_body, trackDescription));
+        grantRead(intent, uris);
+        return intent;
+    }
+
+    /**
+     * The chooser for a share whose stream URIs the receiver must be able to read.
+     *
+     * <p>A grant on the send intent alone is not enough for every chooser, so the chooser
+     * carries the read permission as well.</p>
+     */
+    @NonNull
+    public static Intent newShareChooser(@NonNull Intent target) {
+        Intent chooser = Intent.createChooser(target, null);
+        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return chooser;
+    }
+
+    /**
+     * Grants read access to every stream URI.
+     *
+     * <p>The grant follows {@link ClipData}, so the URIs are mirrored there: the chooser
+     * forwards ClipData, not {@link Intent#EXTRA_STREAM}.</p>
+     */
+    private static void grantRead(@NonNull Intent intent, @NonNull List<Uri> uris) {
+        if (uris.isEmpty()) {
+            return;
+        }
+        ClipData clipData = ClipData.newRawUri(null, uris.get(0));
+        for (int i = 1; i < uris.size(); i++) {
+            clipData.addItem(new ClipData.Item(uris.get(i)));
+        }
+        intent.setClipData(clipData);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     }
 
     /**
@@ -113,15 +144,10 @@ public class ShareUtils {
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("image/png")
                 .putExtra(Intent.EXTRA_STREAM, uri)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 .putExtra(Intent.EXTRA_SUBJECT, subject)
                 .putExtra(Intent.EXTRA_TEXT, text);
-        send.setClipData(ClipData.newRawUri(null, uri));
-
-        Intent chooser = Intent.createChooser(send, null);
-        // Some OEM choosers only propagate the grant from the chooser itself.
-        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        return chooser;
+        grantRead(send, List.of(uri));
+        return newShareChooser(send);
     }
 
     /**
@@ -416,12 +442,13 @@ public class ShareUtils {
          * In .setType, to avoid side effects because the #166 bug described above it checks if mime is null.
          * If it is then it hardcode "images/*".
          */
-        return new Intent(Intent.ACTION_SEND_MULTIPLE)
+        Intent intent = new Intent(Intent.ACTION_SEND_MULTIPLE)
                 .setType(mime != null ? mime : "image/*")
                 .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_image_subject))
                 .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_image_body));
+        grantRead(intent, uris);
+        return intent;
     }
 
 }
