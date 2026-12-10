@@ -64,7 +64,9 @@ public class GpsStatusTest {
         subject.onGpsDisabled();
         assertEquals(List.of(GPS_ENABLED, GPS_DISABLED), statusList);
 
-        subject.onGpsEnabled();
+        // Whether the system GPS provider is enabled is a device setting; the test drives
+        // the enabled transition directly instead of depending on it.
+        subject.onGpsEnabled(true);
         assertEquals(List.of(GPS_ENABLED, GPS_DISABLED, GPS_ENABLED), statusList);
 
         subject.stop();

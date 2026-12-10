@@ -819,8 +819,9 @@ public class TrackRecordingServiceRecordingTest {
         String gps2 = "2020-02-02T02:02:06Z";
         sendGPSLocation(trackPointCreator, gps2, 45.1, 35.0, 1, 15);
 
-        // then
-        assertEquals(new Statistics(Instant.parse(startTime), Instant.parse(gps2), Duration.ofSeconds(4), Duration.ofSeconds(4), Distance.of(11113.275390625), Speed.of(2778.31884765625f), null, new AltitudeGainLoss(0, 0), null, null)
+        // then: the 11 km hop in 3 s cannot be movement, so gps2 opens an automatic segment.
+        // Such a break ends the distance chain: only the 1 s before it is counted.
+        assertEquals(new Statistics(Instant.parse(startTime), Instant.parse(gps2), Duration.ofSeconds(1), Duration.ofSeconds(1), Distance.ZERO, Speed.of(15), null, new AltitudeGainLoss(0, 0), null, null)
                 , contentProviderUtils.getTrack(trackId).statistics());
 
         // when
@@ -828,8 +829,8 @@ public class TrackRecordingServiceRecordingTest {
         trackPointCreator.setClock(stopTime);
         service.endCurrentTrack();
 
-        // then
-        assertEquals(new Statistics(Instant.parse(startTime), Instant.parse(stopTime), Duration.ofSeconds(10), Duration.ofSeconds(10), Distance.of(11113.275390625), Speed.of(1111.3275146484375), null, new AltitudeGainLoss(0, 0), null, null)
+        // then: gps2 -> stop adds 6 s to the 1 s before the break.
+        assertEquals(new Statistics(Instant.parse(startTime), Instant.parse(stopTime), Duration.ofSeconds(7), Duration.ofSeconds(7), Distance.ZERO, Speed.of(15), null, new AltitudeGainLoss(0, 0), null, null)
                 , contentProviderUtils.getTrack(trackId).statistics());
 
 
@@ -941,11 +942,13 @@ public class TrackRecordingServiceRecordingTest {
 
         // when
         String gps3 = "2020-02-02T02:02:12Z";
-        sendGPSLocation(trackPointCreator, gps3, 45.001, 35.0, 1, 15);
+        // ~55 m in 7 s stays plausible for the footpod-reported 5 m/s (allowance 5 m/s):
+        // a larger step would open an automatic segment instead of a track point.
+        sendGPSLocation(trackPointCreator, gps3, 45.0005, 35.0, 1, 15);
 
         // when
         String gps4 = "2020-02-02T02:02:14Z";
-        sendGPSLocation(trackPointCreator, gps4, 45.001, 35.0, 1, 15);
+        sendGPSLocation(trackPointCreator, gps4, 45.0005, 35.0, 1, 15);
 
 
         // when
@@ -1009,7 +1012,7 @@ public class TrackRecordingServiceRecordingTest {
                         TrackPoint.Type.TRACKPOINT,
                         new Position(
                                 Instant.parse(gps3),
-                                45.001, 35d, Distance.of(1),
+                                45.0005, 35d, Distance.of(1),
                                 null, null,
                                 null,
                                 Speed.of(5)),
@@ -1025,7 +1028,7 @@ public class TrackRecordingServiceRecordingTest {
                         TrackPoint.Type.TRACKPOINT,
                         new Position(
                                 Instant.parse(gps4),
-                                45.001, 35d, Distance.of(1),
+                                45.0005, 35d, Distance.of(1),
                                 null, null,
                                 null,
                                 Speed.of(5)),
@@ -1041,7 +1044,7 @@ public class TrackRecordingServiceRecordingTest {
                         TrackPoint.Type.SEGMENT_END_MANUAL,
                         new Position(
                                 Instant.parse(stopTime),
-                                45.001, 35d, Distance.of(1),
+                                45.0005, 35d, Distance.of(1),
                                 null, null,
                                 null,
                                 Speed.ZERO), //Sensor data is now outdated, but we do not fall back to GPS.
