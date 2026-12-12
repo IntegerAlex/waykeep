@@ -190,6 +190,42 @@ public class CustomSQLiteOpenHelperTest {
     }
 
     @Test
+    public void onUpgrade_PreservesTrackPointElevationGainAndLoss() {
+        createVersion23();
+        try (CustomSQLiteOpenHelper db = new CustomSQLiteOpenHelper(context, DATABASE_NAME, 29)) {
+            SQLiteDatabase db29 = db.getWritableDatabase();
+            db29.execSQL("INSERT INTO tracks (_id) VALUES (1)");
+            db29.execSQL("INSERT INTO trackpoints (trackid, elevation_gain, elevation_loss) VALUES (1, 12.5, 3.25)");
+        }
+
+        try (CustomSQLiteOpenHelper db = new CustomSQLiteOpenHelper(context, DATABASE_NAME)) {
+            assertTrackPointElevation(db.getReadableDatabase());
+        }
+    }
+
+    @Test
+    public void onDowngrade_PreservesTrackPointElevationGainAndLoss() {
+        try (CustomSQLiteOpenHelper db = new CustomSQLiteOpenHelper(context, DATABASE_NAME)) {
+            SQLiteDatabase currentDb = db.getWritableDatabase();
+            currentDb.execSQL("INSERT INTO tracks (_id) VALUES (1)");
+            currentDb.execSQL("INSERT INTO trackpoints (trackid, elevation_gain, elevation_loss) VALUES (1, 12.5, 3.25)");
+        }
+
+        try (CustomSQLiteOpenHelper db = new CustomSQLiteOpenHelper(context, DATABASE_NAME, 29)) {
+            assertTrackPointElevation(db.getReadableDatabase());
+        }
+    }
+
+    private static void assertTrackPointElevation(SQLiteDatabase db) {
+        try (Cursor cursor = db.rawQuery("SELECT elevation_gain, elevation_loss FROM trackpoints WHERE trackid = 1", null)) {
+            assertEquals(1, cursor.getCount());
+            assertTrue(cursor.moveToFirst());
+            assertEquals(12.5, cursor.getDouble(0), 0.0);
+            assertEquals(3.25, cursor.getDouble(1), 0.0);
+        }
+    }
+
+    @Test
     public void track_uuid_unique() {
         try (CustomSQLiteOpenHelper db = new CustomSQLiteOpenHelper(context, DATABASE_NAME)) {
             db.getWritableDatabase().execSQL("INSERT INTO tracks (uuid) VALUES (0x00)");
