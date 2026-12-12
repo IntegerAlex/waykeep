@@ -1,0 +1,11 @@
+Waykeep 1.4.0
+
+- Recording starts only after a fresh GNSS fix. Home, GPX-route starts and the public API share the same gate; API callers get a not_ready result and a bounded acquisition window.
+- Bottom bars: state-first Start, Pause and Stop with hold-to-stop, one status strip, and a redesigned save/stop screen.
+- Home: route thumbnails, private mood/photo memory strip, weekly and monthly stats, and a GPS-acquisition countdown with cancel.
+- Monthly recap: distance and goal, heat calendar, and a day sheet. Weekly share card in 4:5, 1:1 and 9:16.
+- Sharing: read grants on every stream; track files export to a real file through FileProvider so names and sizes appear correctly in other apps.
+- Export/import: KML elevation gain and loss are no longer swapped, and legacy database upgrades preserve elevation loss.
+- Charts: one-row controls, smoothed pace line, overlap-safe tick labels.
+- Permissions: background location and battery-optimization exemptions removed; support now lives in Settings.
+- Release builds: R8 enabled; the APK is about 6 MB.
