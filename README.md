@@ -10,10 +10,12 @@ _Waykeep_ is a privacy-respecting sport tracker for Android. It is a fork of [_O
 > (flavor names in [`AGENTS.md`](AGENTS.md)).
 > Bug reports and feature requests belong in the [Waykeep issue tracker](https://github.com/IntegerAlex/waykeep/issues).
 
-<p align="center">
-  <img src="screenshots-marketing/track-detail-map-cyclosm.png" width="250" alt="Track route on a CyclOSM map">
-  <img src="screenshots-marketing/aggregated-stats-year.png" width="250" alt="Aggregated statistics for the month">
-</p>
+<table>
+  <tr>
+    <td align="center"><a href="screenshots-marketing/track-detail-map-cyclosm.png"><img src="screenshots-marketing/featured-map.png" width="300" alt="Real marathon route on the offline CyclOSM map"></a><br><sub><b>Real routes, offline maps</b></sub></td>
+    <td align="center"><a href="screenshots-marketing/share-editor-portrait-dark.png"><img src="screenshots-marketing/featured-card.png" width="300" alt="Shareable route and stats card"></a><br><sub><b>Share-ready stats</b></sub></td>
+  </tr>
+</table>
 
 ## Features
 
