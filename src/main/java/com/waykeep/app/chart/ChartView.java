@@ -999,20 +999,24 @@ public class ChartView extends View {
     private void drawXAxis(Canvas canvas) {
         double interval = getXAxisInterval();
         NumberFormat numberFormat = interval < 1 ? X_FRACTION_FORMAT : X_NUMBER_FORMAT;
+        float lastLabelRight = Float.NEGATIVE_INFINITY;
         for (double marker : getXAxisMarkerPositions(interval)) {
-            drawXAxisMarker(canvas, marker, numberFormat);
+            lastLabelRight = drawXAxisMarker(canvas, marker, numberFormat, lastLabelRight);
         }
     }
 
     /**
      * Draws one X tick label, centred on its tick and nudged inward when it would run past the
-     * plot edge, so the first and last label are never clipped.
+     * plot edge, so the first and last label are never clipped. Labels that would touch the
+     * previously drawn one are skipped instead of piling up on narrow charts.
      *
-     * @param canvas       the canvas
-     * @param value        the value
-     * @param numberFormat the number format
+     * @param canvas         the canvas
+     * @param value          the value
+     * @param numberFormat   the number format
+     * @param lastLabelRight right edge of the previous label, or -infinity for the first one
+     * @return the right edge of the drawn label, or lastLabelRight if it was skipped
      */
-    private void drawXAxisMarker(Canvas canvas, double value, NumberFormat numberFormat) {
+    private float drawXAxisMarker(Canvas canvas, double value, NumberFormat numberFormat, float lastLabelRight) {
         String marker = chartByDistance ? numberFormat.format(value) : StringUtils.formatElapsedTime(Duration.ofMillis((long) value));
         Rect rect = getRect(xAxisMarkerPaint, marker);
         float y = topBorder + effectiveHeight + spacer + rect.height();
@@ -1020,7 +1024,11 @@ public class ChartView extends View {
         float left = getScrollX() + leftBorder;
         float right = left + effectiveWidth;
         float x = Math.min(Math.max(getX(value), left + rect.width() / 2f), right - rect.width() / 2f);
+        if (x - rect.width() / 2f < lastLabelRight + spacer) {
+            return lastLabelRight;
+        }
         canvas.drawText(marker, x, y, xAxisMarkerPaint);
+        return x + rect.width() / 2f;
     }
 
     private String getXAxisLabel() {
