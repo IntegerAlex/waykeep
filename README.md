@@ -17,11 +17,11 @@ _Waykeep_ is a privacy-respecting sport tracker for Android. It is a fork of [_O
 
 ## Features
 
-* **Tracking** with voice announcements, markers, and photos
-* **Offline-capable in-app map** (CyclOSM by default, minimal canvas alternative, via [osmdroid](https://github.com/osmdroid/osmdroid)); viewed tiles are cached
-* **Activity feed** with generated route thumbnails, stats, personal bests, monthly recap
+* **Tracking** with voice announcements, markers, and photos. Recording starts only after a fresh GNSS fix; Pause/Start and Stop use state-first bottom bars with a hold-to-stop gesture
+* **Offline-capable in-app map** (CyclOSM by default, HOT and minimal canvas alternatives, via [osmdroid](https://github.com/osmdroid/osmdroid)); viewed tiles are cached
+* **Activity feed** with generated route thumbnails, stats, personal bests, monthly recap, and a private mood/photo memory strip
 * **Home-screen stats widget** (weekly/monthly totals)
-* **Export** as KMZ 2.3 (incl. photos), KML 2.3, or GPX 1.1, manually or automatically after each recording
+* **Export** as KMZ 2.3 (incl. photos), KML 2.3, or GPX 1.1, manually or automatically after each recording; share cards can be produced in portrait, square, or story formats
 * **Altitude** gain/loss via barometer or BLE; **Bluetooth LE sensors** (HR, speed, cadence, power) — [tested sensors](README_TESTED_SENSORS.md)
 * **Gadgetbridge** integration for live stats on wearables
 
@@ -43,10 +43,12 @@ _Waykeep_ is a privacy-respecting sport tracker for Android. It is a fork of [_O
   </tr>
   <tr>
     <td align="center"><img src="screenshots-marketing/share-editor-portrait-dark.png" width="220" alt="Feed-format share card"><br><sub><b>Share cards</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/share-editor-story-clear.png" width="220" alt="Story-format share card"><br><sub><b>Story format</b></sub></td>
-    <td align="center"></td>
+    <td align="center"><img src="screenshots-marketing/share-editor-story-light.png" width="220" alt="Story-format share card"><br><sub><b>Story format</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/monthly-recap.png" width="220" alt="Monthly recap"><br><sub><b>Monthly recap</b></sub></td>
   </tr>
 </table>
+
+Screenshots use two public-domain (CC0) half-marathon GPX courses from [kekomat/marathon-gpx-dataset](https://github.com/kekomat/marathon-gpx-dataset); no personal recordings are shown.
 
 ## Privacy
 
