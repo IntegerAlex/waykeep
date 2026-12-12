@@ -394,7 +394,7 @@ public class KMLTrackExporter implements TrackExporter {
         cadenceList.add(trackPoint.cadence() != null ? trackPoint.cadence().getRPM() : null);
         powerList.add(trackPoint.power() != null ? trackPoint.power().getW() : null);
         if (trackPoint.altitudeGainLoss() != null) {
-            altitudeGainList.add(trackPoint.altitudeGainLoss().loss_m());
+            altitudeGainList.add(trackPoint.altitudeGainLoss().gain_m());
             altitudeLossList.add(trackPoint.altitudeGainLoss().loss_m());
         } else {
             altitudeGainList.add(null);
