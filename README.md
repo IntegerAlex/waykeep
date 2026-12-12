@@ -37,11 +37,13 @@ _Waykeep_ is a privacy-respecting sport tracker for Android. It is a fork of [_O
   </tr>
   <tr>
     <td align="center"><img src="screenshots-marketing/track-detail-chart-pace-distance.png" width="220" alt="Interactive pace chart"><br><sub><b>Interactive charts</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/track-detail-map-minimal.png" width="220" alt="Dark map style"><br><sub><b>Dark basemap</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/track-detail-map-cyclosm.png" width="220" alt="CyclOSM map"><br><sub><b>Offline CyclOSM map</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/track-detail-map-minimal.png" width="220" alt="Minimal map style"><br><sub><b>Minimal basemap</b></sub></td>
   </tr>
   <tr>
     <td align="center"><img src="screenshots-marketing/personal-bests.png" width="220" alt="Personal bests"><br><sub><b>Personal bests</b></sub></td>
     <td align="center"><img src="screenshots-marketing/track-detail-share-sheet.png" width="220" alt="Share sheet"><br><sub><b>Export &amp; share</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/aggregated-stats-year.png" width="220" alt="Activity totals"><br><sub><b>Activity totals</b></sub></td>
   </tr>
   <tr>
     <td align="center"><img src="screenshots-marketing/share-editor-portrait-dark.png" width="220" alt="Feed-format share card"><br><sub><b>Share cards</b></sub></td>
