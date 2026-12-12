@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -19,9 +20,6 @@ import com.waykeep.app.R;
  */
 public final class HoldToStopButton {
 
-    private static final long HOLD_ANIMATION_MS = 700;
-    private static final long HOLDING_LABEL_DELAY_MS = 250;
-
     private HoldToStopButton() {
     }
 
@@ -29,6 +27,9 @@ public final class HoldToStopButton {
         Context context = button.getContext();
         int idleColor = ContextCompat.getColor(context, R.color.red_dark);
         int holdColor = ContextCompat.getColor(context, R.color.semantic_stop_hold);
+        // Finish the tint exactly when the platform long-click (and therefore the stop) fires.
+        long holdingAnimationMs = ViewConfiguration.get(context).getLongPressTimeout();
+        long holdingLabelDelayMs = holdingAnimationMs / 2;
 
         button.setText(R.string.action_hold_to_stop);
         button.setBackgroundTintList(ColorStateList.valueOf(idleColor));
@@ -46,9 +47,9 @@ public final class HoldToStopButton {
             @Override
             public boolean onTouch(View view, MotionEvent event) {
                 if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                    view.postDelayed(showHolding, HOLDING_LABEL_DELAY_MS);
+                    view.postDelayed(showHolding, holdingLabelDelayMs);
                     animator = ValueAnimator.ofFloat(0f, 1f);
-                    animator.setDuration(HOLD_ANIMATION_MS);
+                    animator.setDuration(holdingAnimationMs);
                     animator.addUpdateListener(animation -> button.setBackgroundTintList(
                             ColorStateList.valueOf(blend(idleColor, holdColor,
                                     (float) animation.getAnimatedValue()))));
