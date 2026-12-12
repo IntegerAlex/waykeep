@@ -95,7 +95,9 @@ public class MarkerListActivity extends AbstractActivity implements DeleteMarker
 
         @Override
         public void onDestroy() {
-            viewBinding.bottomAppBarLayout.bottomAppBar.performShow(true);
+            if (viewBinding != null) {
+                viewBinding.bottomAppBarLayout.bottomAppBar.performShow(true);
+            }
         }
     };
     private MenuItem insertMarkerMenuItem;

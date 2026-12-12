@@ -201,7 +201,9 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
         @Override
         public void onDestroy() {
-            viewBinding.bottomBar.setVisibility(View.VISIBLE);
+            if (viewBinding != null) {
+                viewBinding.bottomBar.setVisibility(View.VISIBLE);
+            }
         }
     };
 
