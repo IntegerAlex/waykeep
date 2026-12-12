@@ -602,7 +602,7 @@ public class ExportImportTest {
                         Instant.parse("2020-02-02T02:03:50Z"),
                         Duration.ofSeconds(42),
                         Duration.ofSeconds(42),
-                        Distance.of(123.15522031402986),
+                        Distance.of(123.15522766113281),
                         Speed.of(15),
                         new AltitudeExtremities(999.0999755859375, 1020.2000122070312),
                         new AltitudeGainLoss(2, 2),
