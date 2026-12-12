@@ -11,7 +11,7 @@
 <open>1</open>
 <visibility>1</visibility>
 <name><![CDATA[2020-02-02T03:02+01]]></name>
-<atom:generator><![CDATA[OpenTracks]]></atom:generator>
+<atom:generator><![CDATA[Waykeep]]></atom:generator>
 <Style id="track">
 <LineStyle><color>7f0000ff</color><width>4</width></LineStyle>
 <IconStyle>

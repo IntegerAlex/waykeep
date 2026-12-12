@@ -375,13 +375,17 @@ public class ExportImportTest {
                         new AltitudeGainLoss(0, 0))
         ), actual);
 
+        // An SEGMENT_START_AUTOMATIC ends the distance chain (TrackStatisticsUpdater).
+        // The 222 km hop from 14.002456 to 16 is a bad fix, not movement: only the
+        // 10 m + 2 m of sensor distance remain. The broken second also loses the
+        // 1 s before the automatic start in total/moving time.
         assertEquals(new Statistics(
                         Instant.parse("2020-02-02T02:02:02Z"),
                         Instant.parse("2020-02-02T02:04:00Z"),
-                        Duration.ofSeconds(56),
-                        Duration.ofSeconds(26),  //TODO Likely too low
-                        Distance.of(222049.34375), //TODO Too low
-                        Speed.of(22203.734375),
+                        Duration.ofSeconds(55),
+                        Duration.ofSeconds(25),
+                        Distance.of(12),
+                        Speed.of(15),
                         new AltitudeExtremities(999.1229858398438, 1020.25),
                         new AltitudeGainLoss(2, 2),
                         null,
@@ -425,13 +429,15 @@ public class ExportImportTest {
         Statistics importedTrackStatistics = importedTrack.statistics();
 
         assertEquals(track.zoneOffset(), importedTrack.zoneOffset());
+        // Same 1.4 policy as in track(): the automatic segment start at 02:03:22
+        // discards the bogus 222 km hop, leaving only 10 m + 2 m of sensor distance.
         assertEquals(new Statistics(
                         Instant.parse("2020-02-02T02:02:02Z"),
                         Instant.parse("2020-02-02T02:04:00Z"),
-                        Duration.ofSeconds(56),
-                        Duration.ofSeconds(26),  //TODO Likely too low
-                        Distance.of(222049.421875), //TODO Too low
-                        Speed.of(22203.7421875),
+                        Duration.ofSeconds(55),
+                        Duration.ofSeconds(25),
+                        Distance.of(12),
+                        Speed.of(15),
                         new AltitudeExtremities(999.1229858398438, 1020.25),
                         new AltitudeGainLoss(2, 2),
                         null,
@@ -588,13 +594,16 @@ public class ExportImportTest {
         assertEquals(track.zoneOffset(), importedTrack.zoneOffset());
 
         Statistics importedTrackStatistics = importedTrack.statistics();
+        // GPX splits each trkseg into its own SEGMENT_START_AUTOMATIC. With the 1.4
+        // distance-chain rule each split drops the leg into it: the 222 km hop and
+        // the 111 m resume step are gone; 12 m sensor + 111 m (16 -> 16.001) remain.
         assertEquals(new Statistics(
                         Instant.parse("2020-02-02T02:02:03Z"),
                         Instant.parse("2020-02-02T02:03:50Z"),
-                        Duration.ofSeconds(107),
-                        Duration.ofSeconds(107),
-                        Distance.of(222271.734375),
-                        Speed.of(2077.305908203125),
+                        Duration.ofSeconds(42),
+                        Duration.ofSeconds(42),
+                        Distance.of(123.15522031402986),
+                        Speed.of(15),
                         new AltitudeExtremities(999.0999755859375, 1020.2000122070312),
                         new AltitudeGainLoss(2, 2),
                         null,

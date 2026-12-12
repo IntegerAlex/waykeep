@@ -25,10 +25,12 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import com.waykeep.app.TestUtil;
+import com.waykeep.app.TimezoneRule;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.Altitude;
 import com.waykeep.app.data.models.Distance;
@@ -51,6 +53,10 @@ public class KMLTrackExporterTest {
 
     @Rule
     public GrantPermissionRule mGrantPermissionRule = TestUtil.createGrantPermissionRule();
+
+    // The fixture hardcodes +01:00; ZoneOffset.systemDefault() at recording time must match it.
+    @Rule
+    public TimezoneRule timezoneRule = new TimezoneRule(TimeZone.getTimeZone("Europe/Berlin"));
 
     private static final Context context = ApplicationProvider.getApplicationContext();
 
