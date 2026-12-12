@@ -326,7 +326,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     }
 
     private void shareImage() {
-        renderForExport(bitmap -> {
+        renderForExport(bitmap -> executor.execute(() -> {
             File file = ShareImageStore.save(this, bitmap,
                     weeklySummary ? "share-weekly" : "share-track-" + trackId.id());
             bitmap.recycle();
@@ -335,11 +335,16 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 return;
             }
             Uri uri = ShareImageStore.uri(this, file);
-            startActivity(ShareUtils.newShareImageChooser(uri,
-                    getString(R.string.share_image_subject),
-                    weeklySummary ? getString(R.string.share_weekly_body)
-                            : getString(R.string.share_image_body_generic)));
-        });
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                startActivity(ShareUtils.newShareImageChooser(uri,
+                        getString(R.string.share_image_subject),
+                        weeklySummary ? getString(R.string.share_weekly_body)
+                                : getString(R.string.share_image_body_generic)));
+            });
+        }));
     }
 
     /**
