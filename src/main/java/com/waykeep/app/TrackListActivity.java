@@ -502,6 +502,14 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
 
         // No recording may begin once Home is in the background.
         cancelPendingStart();
+        // The GPS warm-up is for making Start instant while Home is visible; an idle
+        // session (and its foreground notification) must not survive the app going away.
+        // Recording and paused sessions keep it, and a rotation is not leaving.
+        if (StartRequestPolicy.shouldStopWarmupOnHomeHidden(recordingStatusReady,
+                recordingStatus.isRecording(), recordingStatus.isPaused(),
+                startRequestInFlight, isChangingConfigurations())) {
+            recordingStatusConnection.stopService(this);
+        }
         startRequestInFlight = false;
         acquisitionHandler.removeCallbacks(clearStartRequestInFlight);
         PreferencesUtils.unregisterOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);

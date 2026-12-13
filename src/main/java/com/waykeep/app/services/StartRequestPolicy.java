@@ -86,4 +86,21 @@ public final class StartRequestPolicy {
         return recordingStatusReady && !recording && !paused && !gpsStarted
                 && locationEnabled && gpsPermissionGranted && !gpsStoppedByUser;
     }
+
+    /**
+     * Whether leaving Home may tear down the GPS warm-up session.
+     *
+     * <p>The warm-up exists to make Start instant while Home is visible, not to keep a
+     * foreground notification and the location chip alive in the background. A recording
+     * (running or paused) owns its session and must survive; a start already in flight is
+     * left alone so a track cannot begin behind a service teardown; and a rotation is not
+     * leaving the app at all.</p>
+     */
+    public static boolean shouldStopWarmupOnHomeHidden(boolean recordingStatusReady,
+                                                       boolean recording, boolean paused,
+                                                       boolean startRequestInFlight,
+                                                       boolean changingConfigurations) {
+        return recordingStatusReady && !recording && !paused && !startRequestInFlight
+                && !changingConfigurations;
+    }
 }

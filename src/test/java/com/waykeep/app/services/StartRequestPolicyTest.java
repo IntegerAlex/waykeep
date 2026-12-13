@@ -92,6 +92,27 @@ public class StartRequestPolicyTest {
     }
 
     @Test
+    public void leavingHomeStopsTheWarmupOnlyWhenIdle() {
+        // Idle and status known: the background session must not outlive Home.
+        assertTrue(StartRequestPolicy.shouldStopWarmupOnHomeHidden(
+                true, false, false, false, false));
+        // A recording, paused or running, owns the session.
+        assertFalse(StartRequestPolicy.shouldStopWarmupOnHomeHidden(
+                true, true, false, false, false));
+        assertFalse(StartRequestPolicy.shouldStopWarmupOnHomeHidden(
+                true, false, true, false, false));
+        // A start already in flight may be creating a track right now.
+        assertFalse(StartRequestPolicy.shouldStopWarmupOnHomeHidden(
+                true, false, false, true, false));
+        // Rotation is not leaving the app.
+        assertFalse(StartRequestPolicy.shouldStopWarmupOnHomeHidden(
+                true, false, false, false, true));
+        // Unknown status: could be a recording that has not reported yet.
+        assertFalse(StartRequestPolicy.shouldStopWarmupOnHomeHidden(
+                false, false, false, false, false));
+    }
+
+    @Test
     public void autoAcquireNeverRunsWhileRecordingOrAfterUserOptOut() {
         assertFalse(StartRequestPolicy.shouldAutoAcquire(
                 true, true, false, false, true, true, false));
