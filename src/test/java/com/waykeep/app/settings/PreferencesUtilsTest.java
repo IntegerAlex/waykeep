@@ -77,4 +77,31 @@ public class PreferencesUtilsTest {
             Locale.setDefault(original);
         }
     }
+
+    @Test
+    public void themeValuePacksModeAndDynamicColor() {
+        assertEquals(0, PreferencesUtils.themeValue(PreferencesUtils.THEME_MODE_SYSTEM, false));
+        assertEquals(1, PreferencesUtils.themeValue(PreferencesUtils.THEME_MODE_SYSTEM, true));
+        assertEquals(4, PreferencesUtils.themeValue(PreferencesUtils.THEME_MODE_NIGHT, false));
+        assertEquals(7, PreferencesUtils.themeValue(PreferencesUtils.THEME_MODE_OLED, true));
+    }
+
+    @Test
+    public void themeValueRoundTripsEveryMode() {
+        for (int mode = PreferencesUtils.THEME_MODE_SYSTEM; mode <= PreferencesUtils.THEME_MODE_OLED; mode++) {
+            for (boolean dynamic : new boolean[]{false, true}) {
+                int value = PreferencesUtils.themeValue(mode, dynamic);
+                assertEquals(mode, PreferencesUtils.themeModeOf(value));
+                assertEquals(dynamic, PreferencesUtils.themeDynamicOf(value));
+            }
+        }
+    }
+
+    @Test
+    public void themeModeClampsOutOfRangeValues() {
+        assertEquals(PreferencesUtils.THEME_MODE_SYSTEM, PreferencesUtils.themeModeOf(-3));
+        assertEquals(PreferencesUtils.THEME_MODE_OLED, PreferencesUtils.themeModeOf(99));
+        assertEquals(PreferencesUtils.THEME_MODE_OLED,
+                PreferencesUtils.themeValue(PreferencesUtils.THEME_MODE_OLED, false) / 2);
+    }
 }

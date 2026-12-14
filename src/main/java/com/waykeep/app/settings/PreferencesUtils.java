@@ -1029,40 +1029,58 @@ public class PreferencesUtils {
     record ThemeConfig(int themeResourceId, int dayNight, boolean dynamicColor) {
     }
 
-    private static ThemeConfig getThemeMode() {
-        final String defaultValue = getKey(R.string.theme_default);
-        final String value = getString(R.string.theme_key, defaultValue);
+    public static final int THEME_MODE_SYSTEM = 0;
+    public static final int THEME_MODE_DAY = 1;
+    public static final int THEME_MODE_NIGHT = 2;
+    public static final int THEME_MODE_OLED = 3;
 
-        switch (value) {
-            case "0" -> {
-                return new ThemeConfig(R.style.DayNightColorTheme, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, false);
-            }
-            case "1" -> {
-                return new ThemeConfig(R.style.DayNightDynamicTheme, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, true);
-            }
-            case "2" -> {
-                return new ThemeConfig(R.style.DayNightColorTheme, AppCompatDelegate.MODE_NIGHT_NO, false);
-            }
-            case "3" -> {
-                return new ThemeConfig(R.style.DayNightDynamicTheme, AppCompatDelegate.MODE_NIGHT_NO, true);
-            }
-            case "4" -> {
-                return new ThemeConfig(R.style.DayNightColorTheme, AppCompatDelegate.MODE_NIGHT_YES, false);
-            }
-            case "5" -> {
-                return new ThemeConfig(R.style.DayNightDynamicTheme, AppCompatDelegate.MODE_NIGHT_YES, true);
-            }
-            case "6" -> {
-                return new ThemeConfig(R.style.NightOledColorTheme, AppCompatDelegate.MODE_NIGHT_YES, false);
-            }
-            case "7" -> {
-                return new ThemeConfig(R.style.NightOledDynamicTheme, AppCompatDelegate.MODE_NIGHT_YES, true);
-            }
+    /**
+     * The stored theme packs the mode and dynamic colour into one value: {@code mode * 2 + dynamic}.
+     * Mode: 0 system, 1 day, 2 night, 3 OLED night.
+     */
+    static int themeValue(int mode, boolean dynamicColor) {
+        int clamped = Math.max(THEME_MODE_SYSTEM, Math.min(THEME_MODE_OLED, mode));
+        return clamped * 2 + (dynamicColor ? 1 : 0);
+    }
 
-            default -> {
-                return new ThemeConfig(R.style.DayNightColorTheme, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, false);
-            }
+    static int themeModeOf(int value) {
+        return Math.max(THEME_MODE_SYSTEM, Math.min(THEME_MODE_OLED, value / 2));
+    }
+
+    static boolean themeDynamicOf(int value) {
+        return value % 2 == 1;
+    }
+
+    /** Raw value stored under {@code theme_key}; 0 when it cannot be read. */
+    public static int getThemeValue() {
+        try {
+            return Integer.parseInt(getString(R.string.theme_key, resources.getString(R.string.theme_default)));
+        } catch (NumberFormatException e) {
+            return 0;
         }
+    }
+
+    public static void setThemeValue(int value) {
+        setString(R.string.theme_key, String.valueOf(value));
+    }
+
+    private static ThemeConfig getThemeMode() {
+        int value = getThemeValue();
+        int mode = themeModeOf(value);
+        boolean dynamicColor = themeDynamicOf(value);
+
+        int themeResourceId = switch (mode) {
+            case THEME_MODE_OLED -> dynamicColor ? R.style.NightOledDynamicTheme : R.style.NightOledColorTheme;
+            case THEME_MODE_DAY, THEME_MODE_NIGHT ->
+                    dynamicColor ? R.style.DayNightDynamicTheme : R.style.DayNightColorTheme;
+            default -> dynamicColor ? R.style.DayNightDynamicTheme : R.style.DayNightColorTheme;
+        };
+        int dayNight = switch (mode) {
+            case THEME_MODE_DAY -> AppCompatDelegate.MODE_NIGHT_NO;
+            case THEME_MODE_NIGHT, THEME_MODE_OLED -> AppCompatDelegate.MODE_NIGHT_YES;
+            default -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+        };
+        return new ThemeConfig(themeResourceId, dayNight, dynamicColor);
     }
 
     public static void applyTheme(Context context) {

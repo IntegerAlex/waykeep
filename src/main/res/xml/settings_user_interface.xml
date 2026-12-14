@@ -10,13 +10,9 @@
         android:title="@string/settings_locale_title"
         app:useSimpleSummaryProvider="true" />
 
-    <ListPreference
-        android:defaultValue="@string/theme_default"
-        android:entries="@array/night_mode_options"
-        android:entryValues="@array/night_mode_values"
+    <com.waykeep.app.settings.ThemePreference
         android:key="@string/theme_key"
-        android:title="@string/settings_night_mode_title"
-        app:useSimpleSummaryProvider="true" />
+        android:layout="@layout/preference_theme" />
 
     <PreferenceCategory app:title="@string/settings_charts_title">
         <SwitchPreferenceCompat
