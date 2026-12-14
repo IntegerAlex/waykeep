@@ -518,6 +518,13 @@ limitations under the License.
     <string name="settings_group_about">About</string>
     <string name="settings_units_format_title">Units &amp; format</string>
     <string name="settings_units_format_summary">Distance units and pace or speed</string>
+    <string name="settings_units_segment_metric">Metric</string>
+    <string name="settings_units_segment_imperial">Imperial</string>
+    <string name="settings_units_segment_nautical">Nautical</string>
+    <string name="settings_units_altitude_meters">Altitude in meters</string>
+    <string name="settings_rate_segment_auto">Auto</string>
+    <string name="settings_rate_segment_speed">Speed</string>
+    <string name="settings_rate_segment_pace">Pace</string>
     <string name="settings_goal_row_summary">%1$s · 7-day distance</string>
     <string name="settings_goal_row_off">Off · tap to set a 7-day goal</string>
     <string name="settings_summary_on">On</string>

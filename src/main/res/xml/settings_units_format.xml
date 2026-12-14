@@ -1,23 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/settings_units_format_title">
 
-    <ListPreference
-        android:defaultValue="@string/stats_units_default"
-        android:entries="@array/stats_units_options"
-        android:entryValues="@array/stats_units_values"
+    <com.waykeep.app.settings.SegmentedPreference
         android:key="@string/stats_units_key"
-        android:title="@string/settings_stats_units_title"
-        app:useSimpleSummaryProvider="true" />
+        android:layout="@layout/preference_segmented"
+        android:title="@string/settings_stats_units_title" />
 
-    <ListPreference
-        android:defaultValue="@string/stats_rate_default"
-        android:entries="@array/stats_rate_metric_options"
-        android:entryValues="@array/stats_rate_values"
+    <SwitchPreferenceCompat
+        android:key="@string/stats_units_meter_key"
+        android:persistent="false"
+        android:title="@string/settings_units_altitude_meters" />
+
+    <com.waykeep.app.settings.SegmentedPreference
         android:key="@string/stats_rate_key"
-        android:title="@string/settings_stats_rate_title"
-        app:useSimpleSummaryProvider="true" />
+        android:layout="@layout/preference_segmented"
+        android:title="@string/settings_stats_rate_title" />
 
 </PreferenceScreen>
