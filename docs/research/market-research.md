@@ -41,6 +41,23 @@ users ([Endurance Sports Wire](https://www.endurancesportswire.com/nike-is-shutt
 [Runify](https://www.runifyapp.com/blog/nike-run-club-statistics)). Chinese sports apps are
 therefore a walled, local-content market.
 
+### 2.3 The privacy-first niche (our actual lane)
+
+Iteration 4 found that "no account, local data" is not an empty playing field:
+
+| App | Facts |
+|---|---|
+| **PAIesque** | Closest competitor: local-first Android workout recorder with BLE heart rate + GPS, GPX/CSV export, training-load metrics, optional end-to-end-encrypted sharing through self-hosted servers. MIT, F-Droid, Android 14+ ([Codeberg](https://codeberg.org/ojrandom/paiesque), [F-Droid](https://f-droid.org/packages/org.ojrandom.paiesque/)). |
+| **OpenVitals** | Health Connect dashboard, no `INTERNET` permission at all, AGPL-3.0, Play + F-Droid ([GitHub](https://github.com/Hale-MTU/OpenVitals)). |
+| **Spix**, **MILES**, **Sehat** | Smaller local-first trackers/wellness apps on F-Droid or GitHub ([F-Droid Spix](https://f-droid.org/packages/com.spix.app.foss/), [MILES](https://github.com/anshlabs716/miles), [Sehat](https://roufsyed.github.io/Sehat/)). |
+| **OpenTracks** itself | Listed as "the gold standard for private, local-first sports tracking on Android" ([Open Terrain](https://openterrain.eu/software/opentracks)). |
+
+Implication: privacy alone is no longer a differentiator; several FOSS apps already claim it.
+Waykeep's remaining edge is breadth of the sport-tracker experience in one private package -
+in-app offline map, activity feed with thumbnails, personal bests, widget, share cards,
+mood/photo memories, BLE sensors and Gadgetbridge integration ([README.md](README.md)) - plus
+brand and polish. PAIesque is the closest rival and is worth tracking.
+
 ## 3. The key structural insight
 
 Across every paid tier studied, the subscription buys **content, coaching, social features or
@@ -126,6 +143,8 @@ so we must win on trust and usefulness, not on "it tracks runs".
 - **Evidence gap**: the 400M (Keep) and 200M (Codoon) figures are company claims, not measured
   MAU; treat as scale indicators only.
 - **Iteration log**: pass 1 (peer issues) → pass 2 (pricing/positioning of Keep, Strava, Huawei)
-  → pass 3 (Zepp, Codoon, Garmin, Samsung, Nike) → converged on §3's insight, which every player's
-  pricing page repeats independently. Convergence criterion: a conclusion is stated only when
-  at least two independent sources agree; single-source claims are marked as such.
+  → pass 3 (Zepp, Codoon, Garmin, Samsung, Nike) → pass 4 (the privacy niche: PAIesque,
+  OpenVitals, Spix, MILES, Sehat) → converged on §3's insight, which every player's pricing page
+  repeats independently, with §2.3 correcting the first-pass assumption that our niche was empty.
+  Convergence criterion: a conclusion is stated only when at least two independent sources
+  agree; single-source claims are marked as such.
