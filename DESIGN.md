@@ -61,6 +61,7 @@ tokens via `MotionUtils`, never hard-coded.
 - The week lane is data-keyed: unchanged (current, goal, average) snaps instantly; first
   show fills in `motionDurationLong1` (450 ms) emphasized-decelerate, later changes in
   `motionDurationShort4` (200 ms). It is the one authored moment on the home.
+- The week profile is static: it redraws only when its data changes, never mid-value.
 - Segmented tabs switch instantly; no decorative entrance animations.
 - Reduced motion is correctness: animator scale 0 (or a cancelled animation) snaps every
   animated value to its true final state — never a frozen mid-value.
@@ -84,13 +85,16 @@ tokens via `MotionUtils`, never hard-coded.
 ## Components
 
 - **Home route hero**: the latest real route, rendered at the hero size with the whole shape fitted (`fitCenter`) on asphalt; fixed light ink for distance, date and time.
-- **Week strip**: `WeekLaneView` plus the weekly distance and goal numbers, kept visible below the route hero.
+- **Week strip**: `WeekProfileView` - seven daily distances as a terrain silhouette with a
+  dashed goal-pace line and today at the right edge - plus the weekly distance and goal
+  numbers, kept visible below the route hero.
 - **Home feed**: `track_list_item.xml` is route-first: 88dp fitted route tile, 11sp tracked date, 26sp display distance, 12sp context.
 - **Bottom actions**: `BottomAction` shows an icon and a visible label; content descriptions update with GPS state.
 - **Detail route hero**: the recorded route above the segmented tabs, with the whole shape fitted and the distance/date/time overlay.
 - **Stats strip**: the default Stats view is three metrics — moving pace, moving time, elevation range. The full instrument grid lives behind a “More stats” toggle; the duplicated start date and auto-generated date header are removed.
 - **Detail shell**: `MaterialButtonToggleGroup` as one tonal segmented control (40dp segments inside a 20dp container), synced by `DetailTabs`.
-- **Chart controls**: `ChartMetricChip` and the axis pills share `tab_toggle_background` / `tab_toggle_text`.
+- **Chart controls**: the metric chips and the Time/Distance axis share the segmented control
+  (`Widget.Waykeep.SegmentedButton`).
 - **Map**: `WrappedCopyrightOverlay` wraps the attribution and keeps it legible.
 
 ## Rules

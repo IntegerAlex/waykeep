@@ -18,53 +18,6 @@
         android:title="@string/settings_night_mode_title"
         app:useSimpleSummaryProvider="true" />
 
-    <PreferenceCategory app:title="@string/settings_recording_title">
-
-        <Preference
-            app:key="@string/stats_custom_layout_key"
-            app:title="@string/settings_recording_customize_layout_title" />
-
-        <EditTextPreference
-            android:defaultValue="@string/settings_weekly_goal_default"
-            android:inputType="number"
-            android:key="@string/settings_weekly_goal_key"
-            android:summary="@string/settings_weekly_goal_summary"
-            android:title="@string/settings_weekly_goal_title" />
-
-        <com.waykeep.app.settings.ResetDialogPreference
-            android:dialogMessage="@string/settings_layout_reset_confirm_message"
-            android:dialogTitle="@string/settings_layout_reset_confirm_title"
-            android:key="@string/settings_layout_reset_key"
-            android:negativeButtonText="@android:string/cancel"
-            android:persistent="false"
-            android:positiveButtonText="@android:string/ok"
-            android:title="@string/settings_layout_reset" />
-
-        <SwitchPreferenceCompat
-            android:defaultValue="@bool/stats_show_on_lockscreen_while_recording_default"
-            android:key="@string/stats_show_on_lockscreen_while_recording_key"
-            android:summary="@string/settings_recording_show_on_lockscreen_while_recording_summary"
-            android:title="@string/settings_recording_show_on_lockscreen_while_recording_title" />
-
-        <SwitchPreferenceCompat
-            android:defaultValue="@bool/stats_keep_screen_on_while_recording_default"
-            android:key="@string/stats_keep_screen_on_while_recording_key"
-            android:summary="@string/settings_recording_keep_screen_on_while_recording_summary"
-            android:title="@string/settings_recording_keep_screen_on_while_recording_title" />
-
-        <SwitchPreferenceCompat
-            android:defaultValue="@bool/stats_fullscreen_while_recording_default"
-            android:key="@string/stats_fullscreen_while_recording_key"
-            android:summary="@string/settings_recording_fullscreen_on_while_recording_summary"
-            android:title="@string/settings_recording_fullscreen_on_while_recording_title" />
-
-        <SwitchPreferenceCompat
-            android:defaultValue="@bool/stats_show_gps_disabled_warnings_default"
-            android:key="@string/stats_show_gps_disabled_warnings_key"
-            android:summary="@string/settings_recording_show_gps_disabled_warning_summary"
-            android:title="@string/settings_recording_show_gps_disabled_warning_title" />
-    </PreferenceCategory>
-
     <PreferenceCategory app:title="@string/settings_charts_title">
         <SwitchPreferenceCompat
             android:icon="@drawable/ic_activity_climbing_24dp"

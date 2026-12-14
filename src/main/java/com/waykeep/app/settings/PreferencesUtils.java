@@ -752,6 +752,14 @@ public class PreferencesUtils {
     }
 
     /**
+     * Stores the weekly distance goal in metres, in the same string form the old text field
+     * wrote. Zero turns the goal off.
+     */
+    public static void setWeeklyGoalDistance(@NonNull Distance distance) {
+        setString(R.string.settings_weekly_goal_key, String.valueOf(Math.round(distance.toM())));
+    }
+
+    /**
      * A weekly goal is either off (0) or at least 1 km.
      */
     static boolean isValidWeeklyGoalMeters(@Nullable String value) {

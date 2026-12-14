@@ -480,10 +480,10 @@ limitations under the License.
     <string name="sensor_could_not_scan">Could not scan for Bluetooth devices (error %1$i).</string>
     <string name="bluetooth_disabled">Please enable Bluetooth.</string>
     <string name="bluetooth_sensor_summary">%1$s (%2$s)</string>
-    <string name="settings_defaults_title">Default Units and Activity</string>
-    <string name="settings_defaults_summary">Preferred Units, Default Activity, Track Default Name</string>
-    <string name="settings_ui_title">User Interface</string>
-    <string name="settings_ui_summary">Appearance, Recording Layout, Theme</string>
+    <string name="settings_defaults_title">Activity defaults</string>
+    <string name="settings_defaults_summary">Default activity, track naming, custom activity types</string>
+    <string name="settings_ui_title">Appearance</string>
+    <string name="settings_ui_summary">Theme, language, charts</string>
     <string name="settings_gps_sensor">GPS</string>
     <string name="settings_gps_summary">Time interval, Distance interval, Max Distance, Accuracy</string>
     <string name="settings_sensors_title">Sensors</string>
@@ -508,8 +508,35 @@ limitations under the License.
     <string name="settings_chart_display_heart_rate_title">Display heart rate</string>
     <!-- Settings Recording -->
     <string name="settings_recording_title">Recording</string>
+    <string name="settings_recording_display_category">While recording</string>
     <string name="settings_weekly_goal_title">Weekly goal</string>
-    <string name="settings_weekly_goal_summary">Distance in meters (minimum 1000 m, 0 turns the goal off).</string>
+    <!-- Settings groups and rows -->
+    <string name="settings_group_display">Display</string>
+    <string name="settings_group_recording">Recording</string>
+    <string name="settings_group_goal">Goal</string>
+    <string name="settings_group_data">Data</string>
+    <string name="settings_group_about">About</string>
+    <string name="settings_units_format_title">Units &amp; format</string>
+    <string name="settings_units_format_summary">Distance units and pace or speed</string>
+    <string name="settings_goal_row_summary">%1$s · 7-day distance</string>
+    <string name="settings_goal_row_off">Off · tap to set a 7-day goal</string>
+    <string name="settings_summary_on">On</string>
+    <string name="settings_summary_off">Off</string>
+    <string name="settings_theme_dynamic">Dynamic colour</string>
+    <string name="settings_map_summary_offline">Offline tiles only</string>
+    <!-- Weekly goal screen -->
+    <string name="settings_weekly_goal_decrease">Decrease goal</string>
+    <string name="settings_weekly_goal_increase">Increase goal</string>
+    <string name="settings_weekly_goal_slider">Weekly goal distance</string>
+    <string name="settings_weekly_goal_uses_title">Where it shows up</string>
+    <string name="settings_weekly_goal_uses_home">Home week profile</string>
+    <string name="settings_weekly_goal_uses_streak">Streak</string>
+    <string name="settings_weekly_goal_uses_widget">Goal widget</string>
+    <string name="settings_weekly_goal_uses_share">Share card</string>
+    <string name="settings_weekly_goal_explainer">The dashed line on Home is your goal spread over seven days. Set it once here.</string>
+    <string name="settings_weekly_goal_reset">Reset to default</string>
+    <string name="settings_weekly_goal_off">Off</string>
+    <string name="settings_weekly_goal_preview_description">Preview of the Home week profile at this goal</string>
     <string name="settings_recording_gps_confidence_key" translatable="false">show_gps_confidence</string>
     <string name="settings_recording_gps_confidence_title">Show GPS confidence</string>
     <string name="settings_recording_gps_confidence_summary">Add one factual GPS quality line to a saved activity.</string>

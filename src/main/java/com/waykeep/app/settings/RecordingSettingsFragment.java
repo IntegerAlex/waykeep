@@ -1,8 +1,12 @@
 package com.waykeep.app.settings;
 
+import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.fragment.app.DialogFragment;
 import androidx.preference.ListPreference;
+import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import com.waykeep.app.R;
@@ -37,6 +41,12 @@ public class RecordingSettingsFragment extends PreferenceFragmentCompat {
                             return getString(R.string.settings_recording_max_recording_distance_summary, formatter.formatDistance(distance));
                         }
                 );
+
+        Preference customLayoutPreference = findPreference(getString(R.string.stats_custom_layout_key));
+        customLayoutPreference.setOnPreferenceClickListener((preference) -> {
+            startActivity(new Intent(getContext(), SettingsCustomLayoutListActivity.class));
+            return true;
+        });
     }
 
     @Override
@@ -57,5 +67,22 @@ public class RecordingSettingsFragment extends PreferenceFragmentCompat {
 
         ListPreference idleDuration = findPreference(getString(R.string.idle_duration_key));
         idleDuration.setEntries(PreferencesUtils.getIdleDurationEntries());
+    }
+
+    @Override
+    public void onDisplayPreferenceDialog(@NonNull Preference preference) {
+        DialogFragment dialogFragment = null;
+
+        if (preference instanceof ResetDialogPreference) {
+            dialogFragment = ResetDialogPreference.ResetPreferenceDialog.newInstance(preference.getKey());
+        }
+
+        if (dialogFragment != null) {
+            dialogFragment.setTargetFragment(this, 0);
+            dialogFragment.show(getParentFragmentManager(), getClass().getSimpleName());
+            return;
+        }
+
+        super.onDisplayPreferenceDialog(preference);
     }
 }

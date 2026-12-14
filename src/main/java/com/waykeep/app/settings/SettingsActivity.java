@@ -6,7 +6,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.preference.PreferenceFragmentCompat;
+import androidx.fragment.app.Fragment;
 
 import com.waykeep.app.AbstractActivity;
 import com.waykeep.app.R;
@@ -22,7 +22,7 @@ public class SettingsActivity extends AbstractActivity implements ChooseActivity
 
     private String exportErrorMessage = null;
 
-    private PreferenceFragmentCompat fragment = null;
+    private Fragment fragment = null;
 
     private SettingsBinding viewBinding;
 
@@ -36,14 +36,19 @@ public class SettingsActivity extends AbstractActivity implements ChooseActivity
         }
 
         if (savedInstanceState != null) {
-            fragment = (PreferenceFragmentCompat) getSupportFragmentManager().getFragment(savedInstanceState, FRAGMENT_KEY);
+            fragment = getSupportFragmentManager().getFragment(savedInstanceState, FRAGMENT_KEY);
         }
         if (fragment == null) {
             fragment = new MainSettingsFragment();
         }
 
         setSupportActionBar(viewBinding.topAppBar);
-        setSupportActionBar(viewBinding.bottomAppBarLayout.bottomAppBar);
+        // The bottom bar keeps its own back arrow; it must not replace the top bar as the
+        // action bar, or every screen title would land on it invisibly.
+        viewBinding.bottomAppBarLayout.bottomAppBar.setNavigationContentDescription(
+                androidx.appcompat.R.string.abc_action_bar_up_description);
+        viewBinding.bottomAppBarLayout.bottomAppBar.setNavigationOnClickListener(
+                v -> getOnBackPressedDispatcher().onBackPressed());
 
         getSupportFragmentManager().beginTransaction().replace(R.id.settings_fragment, fragment).commit();
     }
@@ -79,13 +84,17 @@ public class SettingsActivity extends AbstractActivity implements ChooseActivity
         return viewBinding.getRoot();
     }
 
-    private PreferenceFragmentCompat getPreferenceScreen(String key) {
-        PreferenceFragmentCompat fragment = null;
+    private Fragment getPreferenceScreen(String key) {
+        Fragment fragment = null;
 
         if (key.equals(getString(R.string.settings_defaults_key))) {
             fragment = new DefaultsSettingsFragment();
+        } else if (key.equals(getString(R.string.settings_units_key))) {
+            fragment = new UnitsFormatSettingsFragment();
         } else if (key.equals(getString(R.string.settings_ui_key))) {
             fragment = new UserInterfaceSettingsFragment();
+        } else if (key.equals(getString(R.string.settings_weekly_goal_key))) {
+            fragment = new WeeklyGoalSettingsFragment();
         } else if (key.equals(getString(R.string.settings_gps_key))) {
             fragment = new RecordingSettingsFragment();
         } else if (key.equals(getString(R.string.settings_sensors_key))) {
@@ -103,7 +112,7 @@ public class SettingsActivity extends AbstractActivity implements ChooseActivity
         return fragment;
     }
 
-    public PreferenceFragmentCompat openScreen(String key) {
+    public Fragment openScreen(String key) {
         fragment = getPreferenceScreen(key);
         getSupportFragmentManager().beginTransaction().replace(R.id.settings_fragment, fragment).addToBackStack(key).commit();
         return fragment;

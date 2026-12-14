@@ -181,6 +181,17 @@ limitations under the License.
         <item name="android:paddingBottom">6dp</item>
     </style>
 
+    <!-- Quiet tag pill: says what a value reaches without competing with it. -->
+    <style name="Widget.Waykeep.TagChip" parent="Widget.Material3.Chip.Suggestion">
+        <item name="android:clickable">false</item>
+        <item name="android:checkable">false</item>
+        <item name="chipBackgroundColor">@android:color/transparent</item>
+        <item name="chipStrokeColor">?attr/colorOutlineVariant</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipMinHeight">28dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
+    </style>
+
     <!-- bottom buttons bar -->
     <style name="BottomButton" parent="Widget.Material3Expressive.Button.TextButton">
         <item name="android:layout_height">wrap_content</item>
