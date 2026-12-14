@@ -63,25 +63,21 @@ limitations under the License.
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/chart_axis_group"
+                style="@style/Widget.Waykeep.SegmentedGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                app:selectionRequired="true"
-                app:singleSelection="true">
+                app:checkedButton="@id/chart_axis_time">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/chart_axis_time"
-                    style="@style/ChartControlButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/Widget.Waykeep.SegmentedButton.Wrap"
                     android:maxLines="1"
                     android:text="@string/chart_axis_time" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/chart_axis_distance"
-                    style="@style/ChartControlButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/Widget.Waykeep.SegmentedButton.Wrap"
                     android:maxLines="1"
                     android:text="@string/chart_axis_distance" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
