@@ -3,12 +3,15 @@ package com.waykeep.app.ui.aggregatedStatistics;
 import android.content.Context;
 import android.util.Pair;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.waykeep.app.R;
 import com.waykeep.app.data.AggregatedStatistic;
@@ -25,6 +28,8 @@ public class AggregatedStatisticsAdapter extends RecyclerView.Adapter<RecyclerVi
 
     private List<AggregatedStatistic> aggregatedStatistics;
     private final Context context;
+    /** Which activity sections have their reference metrics open. */
+    private final Set<Integer> expandedPositions = new HashSet<>();
 
     public AggregatedStatisticsAdapter(Context context, @NonNull List<AggregatedStatistic> aggregatedStatistics) {
         this.context = context;
@@ -49,6 +54,14 @@ public class AggregatedStatisticsAdapter extends RecyclerView.Adapter<RecyclerVi
         } else {
             viewHolder.setPace(aggregatedStatistic);
         }
+
+        boolean expanded = expandedPositions.contains(position);
+        viewHolder.bindExpansion(expanded, v -> {
+            if (!expandedPositions.remove(position)) {
+                expandedPositions.add(position);
+            }
+            notifyItemChanged(position);
+        });
     }
 
     @Override
@@ -58,6 +71,7 @@ public class AggregatedStatisticsAdapter extends RecyclerView.Adapter<RecyclerVi
 
     public void swapData(List<AggregatedStatistic> aggregatedStatistics) {
         this.aggregatedStatistics = aggregatedStatistics;
+        expandedPositions.clear();
         this.notifyDataSetChanged();
     }
 
@@ -75,6 +89,13 @@ public class AggregatedStatisticsAdapter extends RecyclerView.Adapter<RecyclerVi
         public ViewHolder(AggregatedStatsListItemBinding viewBinding) {
             super(viewBinding.getRoot());
             this.viewBinding = viewBinding;
+        }
+
+        /** Reference metrics stay folded away until the runner asks for them. */
+        void bindExpansion(boolean expanded, View.OnClickListener onMore) {
+            viewBinding.aggregatedStatsMoreGroup.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            viewBinding.aggregatedStatsMore.setText(expanded ? R.string.stats_less : R.string.stats_more);
+            viewBinding.aggregatedStatsMore.setOnClickListener(onMore);
         }
 
         public void setSpeed(AggregatedStatistic aggregatedStatistic) {
