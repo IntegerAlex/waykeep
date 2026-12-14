@@ -114,6 +114,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
             renderPreview();
         });
         syncToggleGroups();
+        syncBackgroundSelection();
         updateDimensions();
 
         loadTrackAsync();
@@ -162,7 +163,19 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     private void setBackground(TrackShareImageGenerator.Background selected) {
         background = selected;
         TrackShareImageGenerator.saveBackground(this, selected);
+        syncBackgroundSelection();
         renderPreview();
+    }
+
+    /**
+     * The background choices are swatch cells, not a toggle group: the selected cell drives
+     * both the ring around its swatch and the label weight.
+     */
+    private void syncBackgroundSelection() {
+        viewBinding.shareImageBgDark.setSelected(background == TrackShareImageGenerator.Background.DARK);
+        viewBinding.shareImageBgLight.setSelected(background == TrackShareImageGenerator.Background.LIGHT);
+        viewBinding.shareImageBgTransparent.setSelected(background == TrackShareImageGenerator.Background.TRANSPARENT);
+        viewBinding.shareImageBgMap.setSelected(background == TrackShareImageGenerator.Background.MAP_TINT);
     }
 
     /**
@@ -174,9 +187,6 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 : aspect == Aspect.STORY_9_16 ? R.id.share_image_aspect_story : R.id.share_image_aspect_feed);
         viewBinding.shareImageStyleGroup.check(style == TrackShareImageGenerator.Style.ROUTE_ONLY
                 ? R.id.share_image_style_route : R.id.share_image_style_stats);
-        viewBinding.shareImageBgGroup.check(background == TrackShareImageGenerator.Background.LIGHT ? R.id.share_image_bg_light
-                : background == TrackShareImageGenerator.Background.TRANSPARENT ? R.id.share_image_bg_transparent
-                : background == TrackShareImageGenerator.Background.MAP_TINT ? R.id.share_image_bg_map : R.id.share_image_bg_dark);
     }
 
     private void loadTrackAsync() {

@@ -84,6 +84,9 @@ limitations under the License.
     <color name="track_surface_high">#D5DDD8</color>
     <color name="track_ink">#0B0E0D</color>
     <color name="track_ink_muted">#46524D</color>
+    <!-- Share-image background previews are content, not chrome: fixed in both themes. -->
+    <color name="share_swatch_dark">#14181B</color>
+    <color name="share_swatch_map">#D9E5D3</color>
     <color name="track_outline">#6F7C76</color>
     <color name="track_outline_variant">#C3CCC7</color>
     <color name="track_lane">#C9D3CD</color>

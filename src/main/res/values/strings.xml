@@ -970,6 +970,9 @@ limitations under the License.
     <string name="share_image_aspect_portrait">Portrait (4:5)</string>
     <string name="share_image_aspect_story">Story (9:16)</string>
     <string name="share_image_aspect_square">Square (1:1)</string>
+    <string name="share_image_aspect_ratio_portrait">4:5</string>
+    <string name="share_image_aspect_ratio_story">9:16</string>
+    <string name="share_image_aspect_ratio_square">1:1</string>
     <string name="share_image_size_dimensions">%1$d × %2$d px</string>
     <string name="share_image_style_stats">Stats card</string>
     <string name="share_image_style_route">Route only</string>
