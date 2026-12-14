@@ -361,6 +361,7 @@ limitations under the License.
     <string name="marker_add_success">A marker was inserted</string>
     <string name="marker_add_canceled">Canceled, no marker added</string>
     <string name="marker_add_photo_canceled">Canceled, no photo marker added</string>
+    <string name="marker_photo_remove">Remove photo</string>
     <string name="marker_delete_one_confirm_message">The marker will be permanently deleted from the device</string>
     <string name="marker_delete_one_confirm_title">Delete marker?</string>
     <string name="marker_delete_multiple_confirm_message">The selected markers will be permanently deleted from the device</string>

@@ -119,16 +119,15 @@ limitations under the License.
 
                     <ImageView
                         android:id="@+id/marker_edit_photo_delete"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_alignParentTop="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginTop="16dp"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="8dp"
                         android:background="@drawable/shape_circle_darkgray"
-                        android:padding="4dp"
+                        android:contentDescription="@string/marker_photo_remove"
+                        android:padding="12dp"
                         android:src="@drawable/ic_delete_forever_24dp" />
                 </RelativeLayout>
             </LinearLayout>
