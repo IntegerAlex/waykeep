@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Clear" reads as no fill: a dashed edge instead of a solid colour. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@android:color/transparent" />
-    <stroke
-        android:width="1dp"
-        android:color="?attr/colorOutlineVariant"
-        android:dashGap="2dp"
-        android:dashWidth="3dp" />
-    <corners android:radius="10dp" />
-</shape>
+<!-- "Clear" is transparent: the usual light/dark checkerboard, not a solid fill. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2 h20 a10,10 0 0 1 10,10 v20 a10,10 0 0 1 -10,10 h-20 a10,10 0 0 1 -10,-10 v-20 a10,10 0 0 1 10,-10 z" />
+
+    <path
+        android:fillColor="#D9DDDA"
+        android:pathData="M6,6h8v8h-8z M22,6h8v8h-8z M14,14h8v8h-8z M30,14h8v8h-8z M6,22h8v8h-8z M22,22h8v8h-8z M14,30h8v8h-8z M30,30h8v8h-8z" />
+
+    <path
+        android:strokeColor="#C3CCC7"
+        android:strokeWidth="1"
+        android:pathData="M12,2 h20 a10,10 0 0 1 10,10 v20 a10,10 0 0 1 -10,10 h-20 a10,10 0 0 1 -10,-10 v-20 a10,10 0 0 1 10,-10 z" />
+</vector>
