@@ -27,7 +27,7 @@ limitations under the License.
         <com.google.android.material.search.SearchBar
             android:id="@+id/track_list_toolbar"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="56dp"
             android:hint="@string/menu_search"
             app:layout_behavior="@string/searchbar_scrolling_view_behavior"
             app:menu="@menu/track_list"
