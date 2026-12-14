@@ -72,6 +72,7 @@ import com.google.android.material.motion.MotionUtils;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.io.File;
 import java.io.IOException;
@@ -91,6 +92,7 @@ import org.xml.sax.SAXException;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.TrackListIterator;
 import com.waykeep.app.data.insights.InsightSummary;
+import com.waykeep.app.data.insights.WeekDays;
 import com.waykeep.app.data.models.Distance;
 import com.waykeep.app.data.models.DistanceFormatter;
 import com.waykeep.app.data.models.Track;
@@ -767,10 +769,13 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
             }
             // Insight covers the whole history, so skip it while the feed is filtered.
             final boolean unfiltered = TextUtils.isEmpty(query);
+            final Instant now = Instant.now();
+            final ZoneId zone = ZoneId.systemDefault();
             final InsightSummary insight = unfiltered
-                    ? InsightSummary.compute(items, Instant.now(), ZoneId.systemDefault(),
+                    ? InsightSummary.compute(items, now, zone,
                     PreferencesUtils.getWeeklyGoalDistance())
                     : null;
+            final WeekDays weekDays = unfiltered ? WeekDays.compute(items, now, zone) : null;
             final TrackListIterator.Item latest = items.isEmpty() ? null : items.get(0);
             final List<TrackListIterator.Item> feedItems = unfiltered && items.size() > 1
                     ? items.subList(1, items.size())
@@ -787,7 +792,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                         viewBinding.trackListEmptyAction.setVisibility(searching ? View.GONE : View.VISIBLE);
                     }
                     renderLatestRoute(unfiltered ? latest : null);
-                    renderInsight(insight);
+                    renderInsight(insight, weekDays);
                 }
             });
         });
@@ -971,7 +976,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
         };
     }
 
-    private void renderInsight(@Nullable InsightSummary summary) {
+    private void renderInsight(@Nullable InsightSummary summary, @Nullable WeekDays weekDays) {
         if (viewBinding == null || summary == null) {
             return;
         }
@@ -998,18 +1003,22 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 : getString(summary.streakLineRes()));
 
         if (summary.hasGoal()) {
-            Distance goal = summary.weeklyGoal();
             viewBinding.insightSetGoalHint.setVisibility(View.GONE);
             viewBinding.insightGoalProgress.setVisibility(View.VISIBLE);
-            viewBinding.insightLane.setVisibility(View.VISIBLE);
             viewBinding.insightGoalProgress.setText(insightLines[0]);
-            viewBinding.insightLane.setValues(weekDistance.toM(), goal.toM(),
-                    summary.fourWeekWeeklyAverage().toM());
         } else {
             viewBinding.insightGoalProgress.setVisibility(View.GONE);
-            viewBinding.insightLane.setVisibility(View.GONE);
             viewBinding.insightSetGoalHint.setVisibility(View.VISIBLE);
         }
+
+        double[] profileMeters = weekDays != null ? weekDays.metersByDay() : new double[WeekDays.DAYS];
+        LocalDate profileToday = weekDays != null ? weekDays.today() : LocalDate.now();
+        int activeDays = weekDays != null ? weekDays.activeDays() : 0;
+        viewBinding.insightProfile.setValues(profileMeters, summary.weeklyGoal().toM(), profileToday);
+        viewBinding.insightProfile.setContentDescription(summary.hasGoal()
+                ? getString(R.string.insight_profile_description_goal, weekDistanceText,
+                formatter.formatDistance(summary.weeklyGoal()), activeDays)
+                : getString(R.string.insight_profile_description, weekDistanceText, activeDays));
 
         insightReady = true;
         updateInsightHeroVisibility();

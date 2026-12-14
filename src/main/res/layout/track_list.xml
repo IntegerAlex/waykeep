@@ -182,11 +182,11 @@ limitations under the License.
                 </LinearLayout>
             </LinearLayout>
 
-            <com.waykeep.app.ui.insights.WeekLaneView
-                android:id="@+id/insight_lane"
+            <com.waykeep.app.ui.insights.WeekProfileView
+                android:id="@+id/insight_profile"
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
-                android:contentDescription="@string/insight_goal_progress_description" />
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"

@@ -431,7 +431,8 @@ limitations under the License.
     <string name="insight_goal_progress">%1$s of %2$s in the last 7 days</string>
     <string name="insight_goal_percent">%1$d%% of %2$s</string>
     <string name="insight_average_compact">4-week avg %1$s</string>
-    <string name="insight_goal_progress_description">7-day activity distance goal progress</string>
+    <string name="insight_profile_description_goal">%1$s of %2$s in the last 7 days, active on %3$d of 7 days</string>
+    <string name="insight_profile_description">%1$s in the last 7 days, active on %2$d of 7 days</string>
     <plurals name="insight_streak_weeks_active">
         <item quantity="one">%1$d active week in a row</item>
         <item quantity="other">%1$d active weeks in a row</item>
