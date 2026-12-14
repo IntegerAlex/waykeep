@@ -83,13 +83,20 @@ public class ListItemUtils {
      * {@link #setDateAndTime}, joined for a single TextView.
      */
     public static String getDateTimeText(Context context, Instant time, ZoneOffset timeZone) {
+        return StringUtils.formatDateTodayRelative(context, OffsetDateTime.ofInstant(time, timeZone))
+                + " " + getClockText(time, timeZone);
+    }
+
+    /**
+     * "21:51" for the home row, plus the track's UTC offset only when it differs from the
+     * device's current one. The offset uses {@code xxx} so half- and quarter-hour zones read
+     * as times ("+05:30"), never as opaque digits ("+0530").
+     */
+    public static String getClockText(Instant time, ZoneOffset timeZone) {
         OffsetDateTime offsetDateTime = OffsetDateTime.ofInstant(time, timeZone);
-        String pattern = "HH:mm";
-        if (!offsetDateTime.getOffset().equals(OffsetDateTime.now().getOffset())) {
-            pattern = "HH:mm x";
-        }
-        return StringUtils.formatDateTodayRelative(context, offsetDateTime)
-                + " " + offsetDateTime.format(DateTimeFormatter.ofPattern(pattern));
+        String pattern = offsetDateTime.getOffset().equals(OffsetDateTime.now().getOffset())
+                ? "HH:mm" : "HH:mm xxx";
+        return offsetDateTime.format(DateTimeFormatter.ofPattern(pattern));
     }
 
     /**

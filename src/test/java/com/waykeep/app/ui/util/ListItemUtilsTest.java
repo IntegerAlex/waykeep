@@ -1,6 +1,11 @@
 package com.waykeep.app.ui.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 import org.junit.Test;
 
@@ -32,5 +37,19 @@ public class ListItemUtilsTest {
     public void buildContextLine_markersWithoutActivity() {
         assertEquals("Today 07:13 · 3 markers",
                 ListItemUtils.buildContextLine("Today 07:13", null, "3 markers"));
+    }
+
+    @Test
+    public void clockText_hidesTheOffsetForTheCurrentZone() {
+        String text = ListItemUtils.getClockText(Instant.now(), OffsetDateTime.now().getOffset());
+        assertTrue(text, text.matches("\\d{2}:\\d{2}"));
+    }
+
+    @Test
+    public void clockText_showsAForeignOffsetAsATime() {
+        ZoneOffset foreign = OffsetDateTime.now().getOffset().equals(ZoneOffset.ofHoursMinutes(5, 30))
+                ? ZoneOffset.ofHours(9) : ZoneOffset.ofHoursMinutes(5, 30);
+        String text = ListItemUtils.getClockText(Instant.now(), foreign);
+        assertTrue(text, text.endsWith(foreign.getId()));
     }
 }
