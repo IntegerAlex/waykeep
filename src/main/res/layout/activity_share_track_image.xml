@@ -227,7 +227,7 @@
         android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/share_image_download_button"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
@@ -235,9 +235,12 @@
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:minHeight="48dp"
-            android:text="@string/share_image_download" />
+            android:text="@string/share_image_download"
+            app:icon="@drawable/ic_file_download_24dp"
+            app:iconGravity="textStart"
+            app:iconTint="?attr/colorPrimary" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/share_image_share_button"
             style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
@@ -245,7 +248,10 @@
             android:layout_weight="1"
             android:minHeight="48dp"
             android:text="@string/share_image_action_share"
-            app:backgroundTint="?attr/colorPrimary" />
+            app:backgroundTint="?attr/colorPrimary"
+            app:icon="@drawable/ic_share_24dp"
+            app:iconGravity="textStart"
+            app:iconTint="?attr/colorOnPrimary" />
 
     </LinearLayout>
 
