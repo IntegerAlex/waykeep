@@ -254,8 +254,16 @@
         <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="TextAppearance.OpenTracks.LaneLabel" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/inter</item>
+    <!-- Document section label: mono, caps, accent. Used by About. -->
+    <style name="TextAppearance.OpenTracks.SectionLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+
+    <style name="TextAppearance.OpenTracks.LaneLabel" parent="TextAppearance.Material3.LabelSmall">        <item name="android:fontFamily">@font/inter</item>
         <item name="android:textColor">?attr/colorPrimary</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textAllCaps">false</item>

@@ -15,6 +15,17 @@ See the License for the specific language governing permissions and
 limitations under the License.
 --><resources>
     <string name="about_preference_title">About</string>
+    <string name="about_version_compact">%1$s · %2$d</string>
+    <string name="about_group_app">The app</string>
+    <string name="about_group_open_source">Open source</string>
+    <string name="about_group_data">Your data</string>
+    <string name="about_group_legal">Legal</string>
+    <string name="about_website">Website</string>
+    <string name="about_maintainer_title">Maintainer</string>
+    <string name="about_source_code_title">Source code</string>
+    <string name="about_history_title">History</string>
+    <string name="about_license_title">License</string>
+    <string name="about_license_summary">GNU GPL v3</string>
     <string name="about_description"><i>Waykeep</i> is a sport tracking application that completely respects your privacy.</string>
     <string name="app_tagline">Your routes, on your phone.</string>
     <string name="about_url">Project webpage: <a href="%1$s">%1$s</a></string>
@@ -27,6 +38,14 @@ limitations under the License.
     <string name="about_libraries">Libraries</string>
     <!-- Help -->
     <string name="help_feature_title">Waykeep has the following features:</string>
+    <string name="help_group_basics">The basics</string>
+    <string name="help_group_recording">Recording</string>
+    <string name="help_group_viewing">Viewing your tracks</string>
+    <string name="help_group_data">Data &amp; privacy</string>
+    <string name="help_group_troubleshooting">Troubleshooting</string>
+    <string name="help_search_hint">Search help</string>
+    <string name="help_no_results">No help matches</string>
+    <string name="help_support_action">Still stuck? Open a support issue</string>
     <string name="help_feature_content">* create GPS tracks
 \n* use a heart rate sensor (Bluetooth LE only)
 \n* voice announcements (by time or distance)

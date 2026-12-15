@@ -15,6 +15,7 @@ limitations under the License.
 -->
 <resources>
     <string name="app_web_url" translatable="false">https://waykeep.gossorg.in</string>
+    <string name="source_code_url" translatable="false">https://github.com/IntegerAlex/waykeep</string>
     <string name="support_url" translatable="false">https://waykeep.gossorg.in/support</string>
     <string name="health_connect_privacy" translatable="false">Privacy policy: https://waykeep.gossorg.in/privacy</string>
     <string name="about_source_code">Source code: <a href="https://github.com/IntegerAlex/waykeep">github.com/IntegerAlex/waykeep</a></string>
