@@ -1063,7 +1063,14 @@ limitations under the License.
     <string name="memories_title">Memories</string>
     <string name="memories_empty">Runs you give a mood land here — a private timeline of how they felt.</string>
     <string name="memory_prompt_title">How was it?</string>
-    <string name="track_stopped_saved_on_device">Saved on this device</string>
+    <string name="track_stopped_saved_on_device">Saved on this device · no upload</string>
+    <string name="track_stopped_paused">paused</string>
+    <string name="track_stopped_mood_note">Optional - saved with the track as a memory.</string>
+    <string name="track_stopped_edit_details">Edit</string>
+    <string name="track_stopped_done_details">Done</string>
+    <string name="track_stopped_add_description">add a description</string>
+    <string name="track_stopped_meta">%1$s · %2$s</string>
+    <string name="track_stopped_gain">↑ %1$s %2$s</string>
     <string name="memory_add_photo">Add photo</string>
     <string name="memory_photo_count">%1$d photos — long-press to remove the last</string>
     <string name="memory_photo_failed">Could not attach that photo.</string>

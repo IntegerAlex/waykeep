@@ -17,6 +17,7 @@ import com.google.android.material.motion.MotionUtils;
 
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.models.ActivityType;
+import com.waykeep.app.data.models.AltitudeGainLoss;
 import com.waykeep.app.data.models.DistanceFormatter;
 import com.waykeep.app.data.models.SpeedFormatter;
 import com.waykeep.app.data.models.Track;
@@ -92,11 +93,34 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
 
         viewBinding.trackEditDescription.setText(track.description());
 
+        updateDetailsSummary(track);
+        viewBinding.trackStoppedDetailsToggle.setOnClickListener(v -> {
+            boolean expand = viewBinding.trackStoppedDetailsCard.getVisibility() != View.VISIBLE;
+            viewBinding.trackStoppedDetailsCard.setVisibility(expand ? View.VISIBLE : View.GONE);
+            viewBinding.trackStoppedDetailsToggle.setText(expand
+                    ? R.string.track_stopped_done_details : R.string.track_stopped_edit_details);
+            if (!expand) {
+                updateDetailsSummary(track);
+            }
+        });
+
         new MemoryStripController(this, findViewById(R.id.memory_strip_view), trackId, null);
 
         renderStoppedHeroArtwork();
 
         viewBinding.time.setText(StringUtils.formatElapsedTime(track.statistics().movingDuration()));
+
+        viewBinding.timeStopped.setText(StringUtils.formatElapsedTime(track.statistics().getStoppedTime()));
+
+        AltitudeGainLoss gainLoss = track.statistics().altitudeGainLoss();
+        if (gainLoss != null && gainLoss.gain_m() > 0) {
+            Pair<String, String> gain = StringUtils.getAltitudeParts(
+                    this, gainLoss.gain_m(), PreferencesUtils.getUnitSystem());
+            viewBinding.elevationGain.setText(getString(R.string.track_stopped_gain, gain.first, gain.second));
+            viewBinding.elevationGain.setVisibility(View.VISIBLE);
+        } else {
+            viewBinding.elevationGain.setVisibility(View.GONE);
+        }
 
         {
             Pair<String, String> parts = SpeedFormatter.Builder()
@@ -154,7 +178,7 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
             int width = viewBinding.trackStoppedRouteImage.getWidth();
             int height = viewBinding.trackStoppedRouteImage.getHeight();
             float density = getResources().getDisplayMetrics().density;
-            heroThumbnailLoader.load(trackId, width, height,
+            heroThumbnailLoader.loadPaceColored(trackId, width, height,
                     Math.round(28 * density), Math.round(5 * density), bitmap -> {
                 if (viewBinding == null) {
                     return;
@@ -246,6 +270,18 @@ public class TrackStoppedActivity extends AbstractTrackDeleteActivity implements
     protected View createRootView() {
         viewBinding = TrackStoppedBinding.inflate(getLayoutInflater());
         return viewBinding.getRoot();
+    }
+
+    /** The closed details row reads back the current values, edited or not. */
+    private void updateDetailsSummary(@NonNull Track track) {
+        String name = viewBinding.trackEditName.getText().toString().trim();
+        viewBinding.trackStoppedDetailsName.setText(name.isEmpty() ? track.name() : name);
+
+        String activity = viewBinding.trackEditActivityType.getText().toString();
+        String description = viewBinding.trackEditDescription.getText().toString().trim();
+        viewBinding.trackStoppedDetailsMeta.setText(getString(R.string.track_stopped_meta,
+                activity, description.isEmpty()
+                        ? getString(R.string.track_stopped_add_description) : description));
     }
 
     private void setActivityTypeIcon(ActivityType activityType) {

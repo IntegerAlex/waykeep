@@ -74,6 +74,7 @@ public final class TrackUiTestUtils {
         onView(withId(R.id.track_recording_stop_button))
                 .perform(performLongClick());
         waitForResumedActivity(TrackStoppedActivity.class, timeout);
+        expandStoppedTrackDetails(timeout);
         onView(withId(R.id.track_edit_name)).perform(scrollTo());
         waitUntilDisplayed(withId(R.id.track_edit_name), timeout);
         for (int viewId : expectedVisibleViewIds) {
@@ -81,6 +82,12 @@ public final class TrackUiTestUtils {
         }
         onView(withId(R.id.track_edit_name))
                 .perform(closeSoftKeyboard());
+    }
+
+    /** Details are collapsed on the stopped screen; the form fields only exist once opened. */
+    private static void expandStoppedTrackDetails(Duration timeout) {
+        onView(withId(R.id.track_stopped_details_toggle)).perform(performClick());
+        waitUntilDisplayed(withId(R.id.track_edit_name), timeout);
     }
 
     public static void resumeStoppedTrack(Duration timeout) {
@@ -99,6 +106,7 @@ public final class TrackUiTestUtils {
     }
 
     public static void renameStoppedTrack(String name, Duration timeout) {
+        expandStoppedTrackDetails(timeout);
         waitUntilDisplayed(withId(R.id.track_edit_name), timeout);
         onView(withId(R.id.track_edit_name))
                 .perform(scrollTo(), replaceText(name), closeSoftKeyboard());
