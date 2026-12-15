@@ -372,6 +372,7 @@ limitations under the License.
     <string name="import_confirm_positive">Import</string>
     <string name="import_progress_message">Importing from %1$s…</string>
     <string name="import_progress_summary_ok_msg">Files imported</string>
+    <string name="transfer_progress_of">of</string>
     <string name="import_progress_summary_exists_msg">Already exists</string>
     <string name="import_progress_summary_errors_msg">Errors</string>
     <!-- Marker -->

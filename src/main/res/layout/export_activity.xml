@@ -2,6 +2,7 @@
 
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -17,282 +18,244 @@
             app:navigationIcon="@drawable/ic_baseline_import_export_24" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <LinearLayout android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        xmlns:tools="http://schemas.android.com/tools"
-        android:orientation="vertical"
         android:layout_marginBottom="@dimen/m3_bottom_nav_min_height"
+        android:orientation="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <androidx.core.widget.NestedScrollView
-            android:layout_weight="1"
             android:layout_width="match_parent"
-            android:layout_height="0dp">
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_weight="1"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="20dp">
 
-                <androidx.constraintlayout.widget.Guideline
-                    android:id="@+id/guideline_vertical_half"
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:orientation="vertical"
-                    app:layout_constraintGuide_percent="0.7" />
-
-                <TextView
-                    android:id="@+id/export_progress_done"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:layout_marginStart="24dp"
-                    android:layout_marginTop="48dp"
-                    app:layout_constraintEnd_toStartOf="@id/export_progress_slash"
-                    app:layout_constraintHorizontal_chainStyle="packed"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    tools:text="1" />
+                <ImageView
+                    android:id="@+id/export_progress_alert_icon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/ic_dialog_success_24dp"
+                    tools:visibility="visible" />
 
                 <TextView
-                    android:id="@+id/export_progress_slash"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/export_progress_alert_msg"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:text="@string/generic_separator_done_total"
-                    app:layout_constraintBottom_toBottomOf="@id/export_progress_done"
-                    app:layout_constraintEnd_toStartOf="@id/export_progress_total"
-                    app:layout_constraintStart_toEndOf="@id/export_progress_done"
-                    app:layout_constraintTop_toTopOf="@id/export_progress_done" />
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/barlow_condensed_bold"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="30sp"
+                    android:visibility="gone"
+                    tools:text="Export finished"
+                    tools:visibility="visible" />
 
-                <TextView
-                    android:id="@+id/export_progress_total"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:layout_marginEnd="24dp"
-                    app:layout_constraintBottom_toBottomOf="@id/export_progress_slash"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/export_progress_slash"
-                    app:layout_constraintTop_toTopOf="@id/export_progress_slash"
-                    tools:text="10" />
+                    android:layout_marginTop="14dp"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/export_progress_done"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_condensed_bold"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="34sp"
+                        tools:text="7" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:text="@string/transfer_progress_of"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/export_progress_total"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="3dp"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="11sp"
+                        tools:text="12" />
+                </LinearLayout>
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/export_progress_bar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="24dp"
                     android:layout_marginTop="8dp"
-                    android:layout_marginEnd="24dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/export_progress_done"
-                    tools:progress="25" />
+                    tools:progress="58" />
 
-                <!-- Start Summary -->
-                <!-- Tracks exported (new tracks) -->
-                <TextView
-                    android:id="@+id/export_progress_summary_new_msg"
-                    android:layout_width="0dp"
+                <!-- Receipt: one row per outcome, hidden while its count is zero. -->
+                <LinearLayout
+                    android:id="@+id/export_progress_summary_new_row"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:gravity="end"
-                    android:layout_margin="16dp"
-                    android:text="@string/export_progress_summary_new_msg"
-                    app:layout_constraintEnd_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/export_progress_bar" />
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp">
 
-                <TextView
-                    android:id="@+id/export_progress_summary_new"
-                    android:layout_width="0dp"
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@drawable/bg_fact_dot"
+                        android:backgroundTint="?attr/colorPrimary" />
+
+                    <TextView
+                        android:id="@+id/export_progress_summary_new_msg"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/export_progress_summary_new_msg"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/export_progress_summary_new"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_condensed_bold"
+                        android:textColor="?attr/colorPrimary"
+                        android:textSize="21sp"
+                        tools:text="4" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/export_progress_summary_overwrite_row"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    app:layout_constraintBottom_toBottomOf="@id/export_progress_summary_new_msg"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintTop_toTopOf="@id/export_progress_summary_new_msg"
-                    tools:text="10" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp">
 
-                <androidx.constraintlayout.widget.Barrier
-                    android:id="@+id/export_progress_summary_new_barrier"
-                    android:layout_width="wrap_content"
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@drawable/bg_fact_dot"
+                        android:backgroundTint="?attr/colorOutline" />
+
+                    <TextView
+                        android:id="@+id/export_progress_summary_overwrite_msg"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/export_progress_summary_overwrite_msg"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/export_progress_summary_overwrite"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_condensed_bold"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="21sp"
+                        tools:text="2" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/export_progress_summary_skip_row"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:barrierDirection="bottom"
-                    app:constraint_referenced_ids="export_progress_summary_new_msg,export_progress_summary_new" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp">
 
-                <androidx.constraintlayout.widget.Group
-                    android:id="@+id/export_progress_summary_new_group"
-                    android:layout_width="wrap_content"
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@drawable/bg_fact_dot"
+                        android:backgroundTint="?attr/colorOutline" />
+
+                    <TextView
+                        android:id="@+id/export_progress_summary_skip_msg"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/export_progress_summary_skip_msg"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/export_progress_summary_skip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_condensed_bold"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="21sp"
+                        tools:text="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/export_progress_summary_errors_row"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    tools:visibility="visible"
-                    app:constraint_referenced_ids="export_progress_summary_new_msg,export_progress_summary_new" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp">
 
-                <!-- Tracks overwritten -->
-                <TextView
-                    android:id="@+id/export_progress_summary_overwrite_msg"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:gravity="end"
-                    android:layout_margin="16dp"
-                    android:text="@string/export_progress_summary_overwrite_msg"
-                    app:layout_constraintEnd_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/export_progress_summary_new_barrier" />
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@drawable/bg_fact_dot"
+                        android:backgroundTint="?attr/colorError" />
 
-                <TextView
-                    android:id="@+id/export_progress_summary_overwrite"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    app:layout_constraintBottom_toBottomOf="@id/export_progress_summary_overwrite_msg"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintTop_toTopOf="@id/export_progress_summary_overwrite_msg"
-                    tools:text="10" />
+                    <TextView
+                        android:id="@+id/export_progress_summary_errors_msg"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/export_progress_summary_errors_msg"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <androidx.constraintlayout.widget.Barrier
-                    android:id="@+id/export_progress_summary_overwrite_barrier"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:barrierDirection="bottom"
-                    app:constraint_referenced_ids="export_progress_summary_overwrite_msg,export_progress_summary_overwrite" />
+                    <TextView
+                        android:id="@+id/export_progress_summary_errors"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_condensed_bold"
+                        android:textColor="?attr/colorError"
+                        android:textSize="21sp"
+                        tools:text="0" />
+                </LinearLayout>
 
-                <androidx.constraintlayout.widget.Group
-                    android:id="@+id/export_progress_summary_overwrite_group"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    tools:visibility="visible"
-                    app:constraint_referenced_ids="export_progress_summary_overwrite_msg,export_progress_summary_overwrite" />
-
-                <!-- Tracks skipped -->
-                <TextView
-                    android:id="@+id/export_progress_summary_skip_msg"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:gravity="end"
-                    android:layout_margin="16dp"
-                    android:text="@string/export_progress_summary_skip_msg"
-                    app:layout_constraintEnd_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/export_progress_summary_overwrite_barrier" />
-
-                <TextView
-                    android:id="@+id/export_progress_summary_skip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    app:layout_constraintBottom_toBottomOf="@id/export_progress_summary_skip_msg"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintTop_toTopOf="@id/export_progress_summary_skip_msg"
-                    tools:text="10" />
-
-                <androidx.constraintlayout.widget.Barrier
-                    android:id="@+id/export_progress_summary_skip_barrier"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:barrierDirection="bottom"
-                    app:constraint_referenced_ids="export_progress_summary_skip_msg,export_progress_summary_skip" />
-
-                <androidx.constraintlayout.widget.Group
-                    android:id="@+id/export_progress_summary_skip_group"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    tools:visibility="visible"
-                    app:constraint_referenced_ids="export_progress_summary_skip_msg,export_progress_summary_skip" />
-
-                <!-- Tracks errors -->
-                <TextView
-                    android:id="@+id/export_progress_summary_errors_msg"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:gravity="end"
-                    android:layout_margin="16dp"
-                    android:text="@string/export_progress_summary_errors_msg"
-                    app:layout_constraintEnd_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/export_progress_summary_skip_barrier" />
-
-                <TextView
-                    android:id="@+id/export_progress_summary_errors"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    app:layout_constraintBottom_toBottomOf="@id/export_progress_summary_errors_msg"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/guideline_vertical_half"
-                    app:layout_constraintTop_toTopOf="@id/export_progress_summary_errors_msg"
-                    tools:text="10" />
-
-                <androidx.constraintlayout.widget.Barrier
-                    android:id="@+id/export_progress_summary_errors_barrier"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:barrierDirection="bottom"
-                    app:constraint_referenced_ids="export_progress_summary_errors_msg,export_progress_summary_errors" />
-
-                <androidx.constraintlayout.widget.Group
-                    android:id="@+id/export_progress_summary_errors_group"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    tools:visibility="visible"
-                    app:constraint_referenced_ids="export_progress_summary_errors_msg,export_progress_summary_errors" />
-                <!-- End Summary -->
-
-                <ImageView
-                    android:id="@+id/export_progress_alert_icon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="24dp"
-                    android:layout_marginEnd="8dp"
-                    app:layout_constraintHorizontal_chainStyle="packed"
-                    app:layout_constraintBottom_toBottomOf="@id/export_progress_alert_msg"
-                    app:layout_constraintEnd_toStartOf="@id/export_progress_alert_msg"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/export_progress_alert_msg"
-                    app:srcCompat="@drawable/ic_report_problem_24" />
-
-                <TextView
-                    android:id="@+id/export_progress_alert_msg"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="?attr/textAppearanceSubtitle1"
-                    android:layout_marginTop="48dp"
-                    android:layout_marginEnd="24dp"
-                    android:layout_marginBottom="24dp"
-                    app:layout_constraintBottom_toTopOf="@id/export_progress_apply_to_all"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/export_progress_alert_icon"
-                    app:layout_constraintTop_toBottomOf="@id/export_progress_summary_errors_barrier"
-                    app:layout_constraintVertical_chainStyle="packed"
-                    tools:text="The track already exists" />
-
-                <CheckBox
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/export_progress_apply_to_all"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="24dp"
-                    android:layout_marginEnd="24dp"
-                    android:layout_marginBottom="24dp"
-                    android:checked="false"
+                    android:layout_marginTop="10dp"
                     android:text="@string/export_all_do_it_for_all"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:visibility="gone"
-                    tools:visibility="visible"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/export_progress_alert_msg" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
+                    tools:visibility="visible" />
+            </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
         <View style="@style/BottomButtonDivider" />
@@ -302,8 +265,8 @@
             <Button
                 android:id="@+id/export_progress_left_button"
                 style="@style/BottomButton"
-                android:layout_gravity="center"
-                android:text="@string/generic_skip"
+                android:layout_gravity="start"
+                android:text="@string/generic_show_errors"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -311,12 +274,10 @@
                 android:id="@+id/export_progress_right_button"
                 style="@style/BottomButton"
                 android:layout_gravity="end"
-                android:text="@string/generic_overwrite"
+                android:text="@android:string/ok"
                 android:visibility="gone"
-                tools:visibility="visible"/>
-
+                tools:visibility="visible" />
         </LinearLayout>
-
     </LinearLayout>
 
     <include

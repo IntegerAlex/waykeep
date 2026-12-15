@@ -182,9 +182,9 @@ public class ImportActivity extends AbstractActivity {
         viewBinding.importProgressSummaryOk.setText(String.valueOf(summary.getSuccessCount()));
         viewBinding.importProgressSummaryExists.setText(String.valueOf(summary.getExistsCount()));
         viewBinding.importProgressSummaryErrors.setText(String.valueOf(summary.getErrorCount()));
-        viewBinding.importProgressSummaryOkGroup.setVisibility(summary.getSuccessCount() > 0 ? View.VISIBLE : View.GONE);
-        viewBinding.importProgressSummaryExistsGroup.setVisibility(summary.getExistsCount() > 0 ? View.VISIBLE : View.GONE);
-        viewBinding.importProgressSummaryErrorsGroup.setVisibility(summary.getErrorCount() > 0 ? View.VISIBLE : View.GONE);
+        viewBinding.importProgressSummaryOkRow.setVisibility(summary.getSuccessCount() > 0 ? View.VISIBLE : View.GONE);
+        viewBinding.importProgressSummaryExistsRow.setVisibility(summary.getExistsCount() > 0 ? View.VISIBLE : View.GONE);
+        viewBinding.importProgressSummaryErrorsRow.setVisibility(summary.getErrorCount() > 0 ? View.VISIBLE : View.GONE);
 
         if (summary.isDone()) {
             onImportEnded(summary);
