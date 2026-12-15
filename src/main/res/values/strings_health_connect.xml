@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="health_connect_title">Write your runs to Health Connect</string>
+    <string name="health_connect_promise">Optional. Waykeep keeps its own copy either way.</string>
+
+    <string name="health_connect_fact_write_index" translatable="false">01</string>
+    <string name="health_connect_fact_write">Exercise session, distance, speed, elevation and the route are written to Health Connect.</string>
+
+    <string name="health_connect_fact_read_index" translatable="false">02</string>
+    <string name="health_connect_fact_read">Nothing comes back into Waykeep: no data is read from Health Connect.</string>
+
+    <string name="health_connect_fact_share_index" translatable="false">03</string>
+    <string name="health_connect_fact_share">Only the apps you already allowed in Health Connect can see it.</string>
+
+    <string name="health_connect_not_now">Not now</string>
+    <string name="health_connect_connect">Connect</string>
+
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher-widget strings. Labels are written in caps because the widget typography is
+     mono caps while textAllCaps stays off (RemoteViews-safe, no theme attrs). -->
+<resources>
+    <string name="widget_goal_period">7 DAYS</string>
+</resources>

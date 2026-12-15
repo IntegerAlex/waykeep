@@ -8,10 +8,13 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.View.MeasureSpec;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,6 +22,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 
 import java.util.List;
 
@@ -47,8 +51,10 @@ public class TourOverlay extends FrameLayout {
 
     private final SpotlightView spotlightView;
     private final MaterialCardView tooltip;
+    private final TextView stepLabel;
     private final TextView title;
     private final TextView body;
+    private final LinearLayout dots;
     private final MaterialButton next;
 
     private int index = 0;
@@ -66,8 +72,10 @@ public class TourOverlay extends FrameLayout {
 
         View.inflate(activity, R.layout.tour_tooltip, this);
         tooltip = findViewById(R.id.tour_tooltip);
+        stepLabel = tooltip.findViewById(R.id.tour_step);
         title = tooltip.findViewById(R.id.tour_title);
         body = tooltip.findViewById(R.id.tour_body);
+        dots = tooltip.findViewById(R.id.tour_dots);
         next = tooltip.findViewById(R.id.tour_next);
         MaterialButton skip = tooltip.findViewById(R.id.tour_skip);
 
@@ -101,10 +109,36 @@ public class TourOverlay extends FrameLayout {
 
         Rect spotlight = targetRect(target);
         spotlightView.setSpotlight(spotlight);
+        stepLabel.setText(getContext().getString(R.string.tour_step, i + 1, steps.size()));
         title.setText(step.title());
         body.setText(step.body());
+        renderDots(i);
         next.setText(i == steps.size() - 1 ? getContext().getString(R.string.tour_done) : getContext().getString(R.string.tour_next));
         positionTooltip(spotlight);
+    }
+
+    /**
+     * Dot progress: one dot per step, the current one elongated into a pill.
+     */
+    private void renderDots(int active) {
+        dots.removeAllViews();
+        int dotSize = dp(6);
+        int activeWidth = dp(18);
+        int gap = dp(6);
+        int activeColor = MaterialColors.getColor(dots, androidx.appcompat.R.attr.colorPrimary, 0);
+        int inactiveColor = MaterialColors.getColor(dots, com.google.android.material.R.attr.colorOutlineVariant, 0);
+        for (int i = 0; i < steps.size(); i++) {
+            View dot = new View(getContext());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(i == active ? activeWidth : dotSize, dotSize);
+            params.setMarginEnd(i == steps.size() - 1 ? 0 : gap);
+            params.gravity = Gravity.CENTER_VERTICAL;
+            dot.setLayoutParams(params);
+            GradientDrawable shape = new GradientDrawable();
+            shape.setCornerRadius(dotSize / 2f);
+            shape.setColor(i == active ? activeColor : inactiveColor);
+            dot.setBackground(shape);
+            dots.addView(dot);
+        }
     }
 
     private void advance() {
@@ -173,17 +207,15 @@ public class TourOverlay extends FrameLayout {
         private final RectF spotlightRect = new RectF();
         private final Paint holePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float cornerRadius;
 
         SpotlightView(Context context) {
             super(context);
-            cornerRadius = 16 * context.getResources().getDisplayMetrics().density;
 
             holePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
 
             strokePaint.setStyle(Paint.Style.STROKE);
             strokePaint.setStrokeWidth(2 * context.getResources().getDisplayMetrics().density);
-            strokePaint.setColor(0xFFFFFFFF);
+            strokePaint.setColor(MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0));
         }
 
         void setSpotlight(Rect rect) {
@@ -198,6 +230,8 @@ public class TourOverlay extends FrameLayout {
                 return;
             }
             spotlightRect.set(spotlight);
+            // Fully rounded ring: pill for wide targets, circle for square ones.
+            float cornerRadius = Math.min(spotlightRect.width(), spotlightRect.height()) / 2f;
 
             // Draw the scrim, punch the hole, then stroke its outline.
             int layer = canvas.saveLayer(null, null);

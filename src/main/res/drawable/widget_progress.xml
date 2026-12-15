@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Goal progress track: plain layer-list so the launcher can inflate it (no ?attr, no ripple).
+     Track is hero ink at 20% over the asphalt widget background. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <solid android:color="#33E8EDEA" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="2dp" />
+                <solid android:color="@color/waykeep_cyan" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

@@ -2,6 +2,7 @@ package com.waykeep.app.ui.aggregatedStatistics;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -14,6 +15,9 @@ import androidx.core.util.Pair;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.datepicker.MaterialDatePicker;
 
 import java.time.Instant;
@@ -33,8 +37,14 @@ public class FilterDialogFragment extends DialogFragment {
     private static final String TAG = FilterDialogFragment.class.getSimpleName();
     public static final String KEY_FILTER_ITEMS = "filterItems";
 
+    // "Any time" is an effectively unbounded range: TrackSelection only filters when both ends
+    // exist and the callback requires non-null dates.
+    // ponytail: epoch..tomorrow includes every real track; the stats header prints that wide range.
+    private static final LocalDateTime ANY_TIME_START = LocalDateTime.of(1970, 1, 1, 0, 0);
+
     private FilterDialogListener filterDialogListener;
     private ArrayList<FilterItem> filterItems = new ArrayList<>();
+    private MaterialDatePicker<Pair<Long, Long>> dateRangePicker;
 
     public static void showDialog(FragmentManager fragmentManager) {
         FilterDialogFragment filterDialogFragment = new FilterDialogFragment();
@@ -57,55 +67,130 @@ public class FilterDialogFragment extends DialogFragment {
 
         FragmentFilterDialogBinding layout = FragmentFilterDialogBinding.inflate(getActivity().getLayoutInflater());
 
+        setupDragHandle(layout);
+        setupActivityChips(layout);
+        setupDateRange(layout);
+
+        layout.filterClear.setOnClickListener(v -> clearFilters(layout));
+        layout.filterApply.setOnClickListener(v -> {
+            Pair<LocalDateTime, LocalDateTime> range = selectedDateRange(layout);
+            filterDialogListener.onFilterDone(filterItems, range.first, range.second);
+            dismiss();
+        });
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        builder.setView(layout.getRoot(), 0, 0, 0, 0);
+
+        return builder.create();
+    }
+
+    private void setupDragHandle(FragmentFilterDialogBinding layout) {
+        GradientDrawable handle = new GradientDrawable();
+        handle.setCornerRadius(2 * getResources().getDisplayMetrics().density);
+        handle.setColor(MaterialColors.getColor(layout.filterDragHandle, com.google.android.material.R.attr.colorOutlineVariant));
+        layout.filterDragHandle.setBackground(handle);
+    }
+
+    private void setupActivityChips(FragmentFilterDialogBinding layout) {
         for (FilterItem item : filterItems) {
             FragmentFilterDialogItemBinding view = FragmentFilterDialogItemBinding.inflate(getActivity().getLayoutInflater());
+            Chip chip = view.getRoot();
 
-            view.filterDialogCheckButton.setText(item.value);
-            view.filterDialogCheckButton.setChecked(item.isChecked);
-            view.filterDialogCheckButton.setTag(item.id);
-            view.filterDialogCheckButton.setOnClickListener(v -> item.isChecked = !item.isChecked);
+            chip.setText(item.value);
+            chip.setChecked(item.isChecked);
+            chip.setOnClickListener(v -> {
+                item.isChecked = chip.isChecked();
+                layout.filterActivityAll.setChecked(areAllActivityChipsChecked(layout.filterItems));
+            });
 
-            layout.filterItems.addView(view.getRoot());
+            layout.filterItems.addView(chip);
         }
 
+        layout.filterActivityAll.setOnClickListener(v -> {
+            boolean checkAll = !areAllActivityChipsChecked(layout.filterItems);
+            for (int i = 0; i < layout.filterItems.getChildCount(); i++) {
+                View child = layout.filterItems.getChildAt(i);
+                if (child instanceof Chip chip && chip.getId() != R.id.filter_activity_all) {
+                    chip.setChecked(checkAll);
+                }
+            }
+            filterItems.forEach(item -> item.isChecked = checkAll);
+            layout.filterActivityAll.setChecked(checkAll);
+        });
 
+        layout.filterActivityAll.setChecked(areAllActivityChipsChecked(layout.filterItems));
+    }
+
+    private static boolean areAllActivityChipsChecked(ChipGroup chipGroup) {
+        for (int i = 0; i < chipGroup.getChildCount(); i++) {
+            View child = chipGroup.getChildAt(i);
+            if (child instanceof Chip chip && chip.getId() != R.id.filter_activity_all && !chip.isChecked()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void setupDateRange(FragmentFilterDialogBinding layout) {
         // Interval is last 7 days.
         LocalDateTime initialToDate = LocalDate.now().atStartOfDay();
         LocalDateTime initialFromDate = initialToDate.minusDays(6);
 
-        MaterialDatePicker<Pair<Long, Long>> dateRangePicker = MaterialDatePicker.Builder
+        dateRangePicker = MaterialDatePicker.Builder
                 .dateRangePicker()
                 .setSelection(new Pair<>(
                         initialFromDate.toInstant(ZoneOffset.UTC).toEpochMilli(),
-                        initialToDate.toInstant(ZoneOffset.UTC).toEpochMilli())
-
-                )
+                        initialToDate.toInstant(ZoneOffset.UTC).toEpochMilli()))
                 .build();
 
         layout.filterDateEditTextFrom.setText(StringUtils.formatLocalDateTime(initialFromDate));
         layout.filterDateEditTextTo.setText(StringUtils.formatLocalDateTime(initialToDate));
 
         dateRangePicker.addOnPositiveButtonClickListener(selection -> {
-            Pair<LocalDateTime, LocalDateTime> javaxSelection = to(dateRangePicker);
+            Pair<LocalDateTime, LocalDateTime> range = to(dateRangePicker);
 
-            layout.filterDateEditTextFrom.setText(StringUtils.formatLocalDateTime(javaxSelection.first));
-            layout.filterDateEditTextTo.setText(StringUtils.formatLocalDateTime(javaxSelection.second));
+            layout.filterDateEditTextFrom.setText(StringUtils.formatLocalDateTime(range.first));
+            layout.filterDateEditTextTo.setText(StringUtils.formatLocalDateTime(range.second));
+            layout.filterDateCustom.setChecked(true);
         });
 
         View.OnClickListener openDatePicker = v -> dateRangePicker.show(getChildFragmentManager(), "DATE_PICKER");
         layout.filterDateEditTextFrom.setOnClickListener(openDatePicker);
         layout.filterDateEditTextTo.setOnClickListener(openDatePicker);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        builder.setTitle(getString(R.string.generic_filter));
-        builder.setView(layout.getRoot());
-        builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
-            Pair<LocalDateTime, LocalDateTime> a = to(dateRangePicker);
-            filterDialogListener.onFilterDone(filterItems, a.first, a.second);
-        });
-        builder.setNegativeButton(android.R.string.cancel, null);
+        layout.filterDatePresets.setOnCheckedStateChangeListener((group, checkedIds) ->
+                layout.filterDateFields.setVisibility(checkedIds.contains(R.id.filter_date_custom) ? View.VISIBLE : View.GONE));
+    }
 
-        return builder.create();
+    @NonNull
+    private Pair<LocalDateTime, LocalDateTime> selectedDateRange(FragmentFilterDialogBinding layout) {
+        int checkedId = layout.filterDatePresets.getCheckedChipId();
+        LocalDate today = LocalDate.now();
+        LocalDateTime endOfToday = today.plusDays(1).atStartOfDay();
+
+        if (checkedId == R.id.filter_date_any_time) {
+            return new Pair<>(ANY_TIME_START, endOfToday);
+        }
+        if (checkedId == R.id.filter_date_this_month) {
+            return new Pair<>(today.withDayOfMonth(1).atStartOfDay(), endOfToday);
+        }
+        if (checkedId == R.id.filter_date_this_year) {
+            return new Pair<>(today.withDayOfYear(1).atStartOfDay(), endOfToday);
+        }
+        return to(dateRangePicker);
+    }
+
+    private void clearFilters(FragmentFilterDialogBinding layout) {
+        for (int i = 0; i < layout.filterItems.getChildCount(); i++) {
+            View child = layout.filterItems.getChildAt(i);
+            if (child instanceof Chip chip) {
+                chip.setChecked(true);
+            }
+        }
+        // Programmatic setChecked does not fire the click listeners that sync FilterItem.
+        filterItems.forEach(item -> item.isChecked = true);
+
+        layout.filterDatePresets.check(R.id.filter_date_any_time);
     }
 
     private static Pair<LocalDateTime, LocalDateTime> to(MaterialDatePicker<Pair<Long, Long>> dateRangePicker) {

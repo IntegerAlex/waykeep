@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="error_page_title">Something went wrong</string>
+    <string name="error_page_body">The rest of the app is unaffected, so you can go back and keep using it.</string>
+    <string name="error_copy_details">Copy details</string>
+    <string name="error_details_copied">Error details copied</string>
+    <string name="error_report_problem">Report this problem</string>
+    <string name="loading_in_progress">Loading…</string>
+
+</resources>

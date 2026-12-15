@@ -62,6 +62,10 @@ public class MarkerEditActivity extends AbstractActivity {
     public static final String EXTRA_MARKER_ID = "marker_id";
     //TODO Check if we can send a position instead.
     public static final String EXTRA_LOCATION = "location";
+    /**
+     * Display name of the app that requested this marker through the public API, if known.
+     */
+    public static final String EXTRA_REQUESTING_APP = "requesting_app";
 
     private static final String CAMERA_PHOTO_URI_KEY = "camera_photo_uri_key";
 
@@ -110,6 +114,12 @@ public class MarkerEditActivity extends AbstractActivity {
         hasCamera = getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
 
         // Setup UI elements
+        String requestingApp = getIntent().getStringExtra(EXTRA_REQUESTING_APP);
+        if (requestingApp != null && !requestingApp.isEmpty()) {
+            viewBinding.markerEditRequestingApp.setText(getString(R.string.marker_edit_requested_by, requestingApp));
+            viewBinding.markerEditRequestingApp.setVisibility(View.VISIBLE);
+        }
+
         viewBinding.markerEditMarkerType.setAdapter(MarkerColumns.getTypes(this));
         viewBinding.markerEditPhotoDelete.setOnClickListener(v -> viewModel.onPhotoDelete(viewBinding.markerEditName.getText().toString(),
                 viewBinding.markerEditMarkerType.getText().toString(),

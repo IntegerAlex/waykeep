@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
+import android.util.Pair;
 import android.widget.RemoteViews;
 
 import java.time.Instant;
@@ -87,12 +88,14 @@ public class GoalWidgetProvider extends AppWidgetProvider {
         int layout = WidgetLayoutPolicy.usesCompact(fontScale)
                 ? R.layout.widget_goal_compact : R.layout.widget_goal;
         RemoteViews views = new RemoteViews(context.getPackageName(), layout);
-        views.setTextViewText(R.id.widget_goal_distance, formatter.formatDistance(summary.goalProgressDistance()));
+        Pair<String, String> distance = formatter.getDistanceParts(summary.goalProgressDistance());
+        views.setTextViewText(R.id.widget_goal_distance, distance.first);
+        views.setTextViewText(R.id.widget_goal_unit, distance.second);
 
         int streakWeeks = summary.weeklyStreak().consecutiveWeeks();
-        views.setTextViewText(R.id.widget_goal_streak, streakWeeks > 0
-                ? context.getResources().getQuantityString(R.plurals.insight_streak_weeks_active, streakWeeks, streakWeeks)
-                : context.getString(summary.streakLineRes()));
+        // Short form: the streak shares the footer line with the goal percentage.
+        views.setTextViewText(R.id.widget_goal_streak,
+                context.getString(summary.streakLineRes(), streakWeeks));
 
         if (summary.hasGoal()) {
             views.setViewVisibility(R.id.widget_goal_bar, android.view.View.VISIBLE);

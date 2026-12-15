@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aggregated_stats_hero_meta">%1$d activities · %2$s moving · %3$s gain</string>
+    <string name="aggregated_stats_section_by_activity">By activity</string>
+    <string name="aggregated_stats_empty_hint">Record a track or change the period to see totals.</string>
+</resources>

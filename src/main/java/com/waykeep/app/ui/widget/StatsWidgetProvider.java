@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.format.TextStyle;
 import java.time.temporal.WeekFields;
 import java.util.List;
 import java.util.Locale;
@@ -84,8 +85,10 @@ public class StatsWidgetProvider extends AppWidgetProvider {
         ContentProviderUtils contentProviderUtils = new ContentProviderUtils(context);
         ZoneId zone = ZoneId.systemDefault();
         Instant now = Instant.now();
-        Instant weekStart = LocalDate.now().with(WeekFields.of(Locale.getDefault()).dayOfWeek(), 1).atStartOfDay(zone).toInstant();
-        Instant monthStart = YearMonth.now().atDay(1).atStartOfDay(zone).toInstant();
+        Locale locale = Locale.getDefault();
+        Instant weekStart = LocalDate.now().with(WeekFields.of(locale).dayOfWeek(), 1).atStartOfDay(zone).toInstant();
+        YearMonth currentMonth = YearMonth.now();
+        Instant monthStart = currentMonth.atDay(1).atStartOfDay(zone).toInstant();
 
         Totals week = total(contentProviderUtils.getAggregatedStatisticsForTracks(new TrackSelection().addDateRange(weekStart, now)));
         Totals month = total(contentProviderUtils.getAggregatedStatisticsForTracks(new TrackSelection().addDateRange(monthStart, now)));
@@ -96,10 +99,14 @@ public class StatsWidgetProvider extends AppWidgetProvider {
                 .build(context);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_stats);
+        views.setTextViewText(R.id.widget_month_label,
+                currentMonth.getMonth().getDisplayName(TextStyle.FULL, locale).toUpperCase(locale));
         views.setTextViewText(R.id.widget_week_distance, formatter.formatDistance(week.distance));
         views.setTextViewText(R.id.widget_week_detail, context.getString(R.string.stats_widget_week_detail,
                 week.sessions, StringUtils.formatElapsedTime(week.movingTime)));
-        views.setTextViewText(R.id.widget_month_line, context.getString(R.string.stats_widget_month_line, formatter.formatDistance(month.distance)));
+        views.setTextViewText(R.id.widget_month_distance, formatter.formatDistance(month.distance));
+        views.setTextViewText(R.id.widget_month_line, context.getString(R.string.stats_widget_week_detail,
+                month.sessions, StringUtils.formatElapsedTime(month.movingTime)));
 
         Intent intent = IntentUtils.newIntent(context, AggregatedStatisticsActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent,

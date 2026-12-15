@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording layout editor and layout list. -->
+<resources>
+
+    <!-- Editor: preview -->
+    <string name="custom_layout_preview">Preview</string>
+    <string name="custom_layout_preview_empty">No shown rows</string>
+    <string name="custom_layout_columns">Columns</string>
+
+    <!-- Editor: row sections -->
+    <string name="custom_layout_section_shown">Shown</string>
+    <string name="custom_layout_section_hidden">Hidden</string>
+    <string name="custom_layout_primary">Primary</string>
+    <string name="custom_layout_remove_field">Remove from layout</string>
+    <string name="custom_layout_add_field">Add to layout</string>
+    <string name="custom_layout_reorder">Reorder</string>
+
+    <!-- Editor: reset -->
+    <string name="custom_layout_reset_to_default">Reset to default</string>
+    <string name="custom_layout_reset_title">Reset to default layout?</string>
+    <string name="custom_layout_reset_message">Shown and hidden rows, their order and the column count return to the default layout.</string>
+    <string name="custom_layout_reset_action">Reset</string>
+
+    <!-- List: add -->
+    <string name="custom_layout_add_hint">Layout name</string>
+    <string name="custom_layout_add">Add</string>
+
+    <!-- List: row actions -->
+    <string name="custom_layout_rename_title">Rename layout</string>
+    <string name="custom_layout_rename">Rename</string>
+    <string name="custom_layout_rename_action">Rename layout</string>
+    <string name="custom_layout_delete_action">Delete layout</string>
+    <string name="custom_layout_name_empty">Name can\'t be empty</string>
+    <string name="custom_layout_name_exists">A layout with this name already exists</string>
+
+    <plurals name="custom_layout_rows_count">
+        <item quantity="one">%d row</item>
+        <item quantity="other">%d rows</item>
+    </plurals>
+
+</resources>

@@ -1,131 +1,61 @@
 package com.waykeep.app.ui.customRecordingLayout;
 
 import android.content.Context;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.Callable;
-
 import com.waykeep.app.R;
-import com.waykeep.app.data.models.ActivityType;
-import com.waykeep.app.data.models.Altitude;
-import com.waykeep.app.data.models.AltitudeGainLoss;
-import com.waykeep.app.data.models.Distance;
-import com.waykeep.app.data.models.Position;
-import com.waykeep.app.data.models.Speed;
-import com.waykeep.app.data.models.Statistics;
-import com.waykeep.app.data.models.Track;
-import com.waykeep.app.data.models.TrackPoint;
-import com.waykeep.app.databinding.CustomStatsItemBinding;
-import com.waykeep.app.services.RecordingData;
-import com.waykeep.app.settings.UnitSystem;
-import com.waykeep.app.viewmodels.Mapping;
-import com.waykeep.app.viewmodels.StatisticViewHolder;
+import com.waykeep.app.databinding.CustomLayoutItemBinding;
 
 public class SettingsCustomLayoutEditAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final String TAG = SettingsCustomLayoutEditAdapter.class.getSimpleName();
-
-    private static final RecordingData demoData;
-
-    static {
-        Statistics statistics = new Statistics(
-                Instant.ofEpochMilli(0),
-                Instant.ofEpochMilli(0),
-                Duration.ofMinutes(0),
-                Duration.ofMinutes(0),
-
-                Distance.ZERO,
-                Speed.ZERO,
-                null,
-
-                new AltitudeGainLoss(0f, 0f),
-
-                null,
-                null
-        );
-
-        Track track = new Track(
-                null,
-                null,
-                "",
-                "",
-                "",
-                ActivityType.AIRPLANE,
-                ZoneOffset.UTC,
-                statistics);
-
-        Position position = new Position(
-                Instant.ofEpochMilli(0),
-                0.0,
-                0.0,
-                null,
-                Altitude.EGM2008.of(0),
-                null,
-                null,
-                Speed.ZERO
-        );
-
-        demoData = new RecordingData(track, new TrackPoint(TrackPoint.Type.TRACKPOINT, position), null, statistics);
-    }
 
     private RecordingLayout recordingLayout;
     private final Context context;
     private final SettingsCustomLayoutItemClickListener itemClickListener;
-    private final Map<String, Callable<StatisticViewHolder<?>>> mapping;
-
 
     public SettingsCustomLayoutEditAdapter(Context context, SettingsCustomLayoutItemClickListener itemClickListener, RecordingLayout recordingLayout) {
         this.context = context;
         this.itemClickListener = itemClickListener;
         this.recordingLayout = recordingLayout;
-
-        mapping = Mapping.create(context);
     }
 
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        CustomStatsItemBinding binding = CustomStatsItemBinding.inflate(LayoutInflater.from(context), parent, false);
-        return new SettingsCustomLayoutEditAdapter.ViewHolder(binding);
+        CustomLayoutItemBinding binding = CustomLayoutItemBinding.inflate(LayoutInflater.from(context), parent, false);
+        return new ViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        SettingsCustomLayoutEditAdapter.ViewHolder viewHolder = (SettingsCustomLayoutEditAdapter.ViewHolder) holder;
+        ViewHolder viewHolder = (ViewHolder) holder;
+        CustomLayoutItemBinding binding = viewHolder.viewBinding;
         DataField field = recordingLayout.getFields().get(position);
-        viewHolder.itemView.setTag(field.getKey());
-        try {
-            StatisticViewHolder<?> m = mapping.get(field.getKey()).call();
-            if (m == null) {
-                Log.e(TAG, "Skipping unknown DataField key " + field.getKey());
-                return;
-            }
-            m.initialize(context, LayoutInflater.from(context));
-            m.configureUI(field);
-            m.onChanged(UnitSystem.METRIC, demoData);
 
-            viewHolder.viewBinding.statsLayout.removeAllViews(); //TODO this is not really performant
-            viewHolder.viewBinding.statsLayout.addView(m.getView());
-        } catch (Exception e) {
-            // One bad field must not kill the editor screen; the row stays listed.
-            Log.e(TAG, "Couldn't instantiate UI for DataField with key " + field.getKey() + " " + e.getMessage());
-            return;
-        }
-        viewHolder.viewBinding.statsIconShowStatus.setVisibility(field.isVisible() ? View.GONE : View.VISIBLE);
-        viewHolder.viewBinding.statsIconShowStatus.setImageDrawable(AppCompatResources.getDrawable(context, R.drawable.ic_baseline_visibility_off_24));
-        viewHolder.viewBinding.statsIvDragIndicator.setVisibility(field.isVisible() ? View.VISIBLE : View.GONE);
+        binding.customLayoutTitle.setText(DataFieldLabels.labelFor(field.getKey()));
+
+        boolean primary = field.isVisible() && field.isPrimary();
+        binding.customLayoutMeta.setText(R.string.custom_layout_primary);
+        binding.customLayoutMeta.setVisibility(primary ? View.VISIBLE : View.GONE);
+
+        binding.customLayoutDragHandle.setVisibility(field.isVisible() ? View.VISIBLE : View.GONE);
+
+        binding.customLayoutActionToggle.setVisibility(View.VISIBLE);
+        binding.customLayoutActionToggle.setImageResource(field.isVisible() ? R.drawable.ic_baseline_visibility_off_24 : R.drawable.ic_baseline_add_24);
+        binding.customLayoutActionToggle.setContentDescription(context.getString(field.isVisible() ? R.string.custom_layout_remove_field : R.string.custom_layout_add_field));
+
+        holder.itemView.setOnClickListener(view -> itemClickListener.onSettingsCustomLayoutItemClicked(field));
+        binding.customLayoutActionToggle.setOnClickListener(view -> {
+            if (field.isVisible()) {
+                itemClickListener.onSettingsCustomLayoutItemRemoved(field);
+            } else {
+                itemClickListener.onSettingsCustomLayoutItemClicked(field);
+            }
+        });
     }
 
     @Override
@@ -135,17 +65,6 @@ public class SettingsCustomLayoutEditAdapter extends RecyclerView.Adapter<Recycl
         } else {
             return recordingLayout.getFields().size();
         }
-    }
-
-    public boolean isItemFullWidth(int position) {
-        DataField dataField = recordingLayout.getFields().get(position);
-        // The plate gives the hero (first visible primary) a full-width row, so the editor
-        // has to preview it at the same width.
-        return dataField.isWide() || dataField.isPrimary();
-    }
-
-    public DataField getItem(int position) {
-        return recordingLayout.getFields().get(position);
     }
 
     public void swapValues(RecordingLayout data) {
@@ -161,26 +80,19 @@ public class SettingsCustomLayoutEditAdapter extends RecyclerView.Adapter<Recycl
         return recordingLayout;
     }
 
-    private class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    private static class ViewHolder extends RecyclerView.ViewHolder {
 
-        final CustomStatsItemBinding viewBinding;
+        final CustomLayoutItemBinding viewBinding;
 
-        public ViewHolder(@NonNull CustomStatsItemBinding viewBinding) {
+        ViewHolder(@NonNull CustomLayoutItemBinding viewBinding) {
             super(viewBinding.getRoot());
             this.viewBinding = viewBinding;
-
-            viewBinding.getRoot().setOnClickListener(this);
-        }
-
-        @Override
-        public void onClick(View view) {
-            String statTitle = (String) view.getTag();
-            Optional<DataField> optionalField = recordingLayout.getFields().stream().filter(f -> f.getKey().equals(statTitle)).findFirst();
-            optionalField.ifPresent(itemClickListener::onSettingsCustomLayoutItemClicked);
         }
     }
 
     public interface SettingsCustomLayoutItemClickListener {
         void onSettingsCustomLayoutItemClicked(@NonNull DataField field);
+
+        void onSettingsCustomLayoutItemRemoved(@NonNull DataField field);
     }
 }

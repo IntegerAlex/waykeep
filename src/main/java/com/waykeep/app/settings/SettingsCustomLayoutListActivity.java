@@ -15,8 +15,6 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.snackbar.Snackbar;
-
 import com.waykeep.app.AbstractActivity;
 import com.waykeep.app.R;
 import com.waykeep.app.databinding.ActivitySettingsCustomLayoutListBinding;
@@ -41,7 +39,7 @@ public class SettingsCustomLayoutListActivity extends AbstractActivity implement
 
         viewBinding.customLayoutListOkButton.setEnabled(false);
         viewBinding.customLayoutListOkButton.setOnClickListener(view -> {
-            PreferencesUtils.addCustomLayout(viewBinding.customLayoutListEditName.getText().toString());
+            PreferencesUtils.addCustomLayout(viewBinding.customLayoutListEditName.getText().toString().trim());
             clearAndHideEditLayout();
             adapter.reloadLayouts();
         });
@@ -49,12 +47,14 @@ public class SettingsCustomLayoutListActivity extends AbstractActivity implement
         viewBinding.customLayoutListEditName.addTextChangedListener(new TextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s == null || s.toString().isEmpty()) {
+                String name = s == null ? "" : s.toString().trim();
+                if (name.isEmpty()) {
                     viewBinding.customLayoutListOkButton.setEnabled(false);
+                    viewBinding.customLayoutListInputLayout.setError("");
                     return;
                 }
 
-                if (adapter.getLayouts().stream().anyMatch(layout -> layout.sameName(s.toString()))) {
+                if (adapter.getLayouts().stream().anyMatch(layout -> layout.sameName(name))) {
                     viewBinding.customLayoutListOkButton.setEnabled(false);
                     viewBinding.customLayoutListInputLayout.setError(getString(R.string.custom_layout_list_edit_already_exists));
                 } else {
@@ -81,18 +81,7 @@ public class SettingsCustomLayoutListActivity extends AbstractActivity implement
 
             @Override
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
-                final int position = viewHolder.getAbsoluteAdapterPosition();
-                final RecordingLayout item = adapter.getLayouts().get(position);
-
-                adapter.removeLayout(position);
-
-                Snackbar snackbar = Snackbar.make(viewBinding.recyclerView, getString(R.string.custom_layout_list_layout_removed), Snackbar.LENGTH_LONG);
-                snackbar.setAction(getString(R.string.generic_undo).toUpperCase(), view -> {
-                    adapter.restoreItem(item, position);
-                    viewBinding.recyclerView.scrollToPosition(position);
-                });
-
-                snackbar.show();
+                adapter.deleteLayoutWithUndo(viewBinding.recyclerView, viewHolder.getAbsoluteAdapterPosition());
             }
         };
 

@@ -24,9 +24,10 @@ public class GoalWidgetLayoutTest {
         Context context = ApplicationProvider.getApplicationContext();
         View root = LayoutInflater.from(context).inflate(R.layout.widget_goal, null);
 
-        ((TextView) root.findViewById(R.id.widget_goal_distance)).setText("33.7 km");
+        ((TextView) root.findViewById(R.id.widget_goal_distance)).setText("33.7");
+        ((TextView) root.findViewById(R.id.widget_goal_unit)).setText("km");
         ((TextView) root.findViewById(R.id.widget_goal_percent)).setText("100% of 20.0 km");
-        ((TextView) root.findViewById(R.id.widget_goal_streak)).setText("3 active weeks in a row");
+        ((TextView) root.findViewById(R.id.widget_goal_streak)).setText("12-week streak");
 
         int size = dp(context, 110);
         int exact = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY);
@@ -47,8 +48,12 @@ public class GoalWidgetLayoutTest {
 
     private static void assertInside(View root, int id) {
         View view = root.findViewById(id);
-        assertTrue("view starts above widget: " + id, view.getTop() >= 0);
-        assertTrue("view extends past widget: " + id + " bottom=" + view.getBottom(),
+        String name = root.getResources().getResourceEntryName(id);
+        assertTrue("view starts above widget: " + name + " top=" + view.getTop()
+                        + " rootH=" + root.getMeasuredHeight() + " childH=" + view.getHeight(),
+                view.getTop() >= 0);
+        assertTrue("view extends past widget: " + name + " bottom=" + view.getBottom()
+                        + " rootH=" + root.getMeasuredHeight(),
                 view.getBottom() <= root.getMeasuredHeight());
     }
 

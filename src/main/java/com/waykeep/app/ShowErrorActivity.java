@@ -1,11 +1,14 @@
 package com.waykeep.app;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -28,6 +31,9 @@ public class ShowErrorActivity extends AbstractActivity {
         viewBinding.textViewError.setText(getIntent().getStringExtra(EXTRA_ERROR_TEXT));
         viewBinding.showErrorToolbar.setTitle(createErrorTitle());
         setSupportActionBar(viewBinding.bottomAppBarLayout.bottomAppBar);
+
+        viewBinding.errorCopyDetails.setOnClickListener(view -> copyErrorDetails());
+        viewBinding.errorReportProblem.setOnClickListener(view -> reportBug());
     }
 
     @NonNull
@@ -39,6 +45,15 @@ public class ShowErrorActivity extends AbstractActivity {
 
     private String createErrorTitle() {
         return String.format(getString(R.string.error_crash_title), getString(R.string.app_name));
+    }
+
+    private void copyErrorDetails() {
+        final ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+        if (clipboard == null) {
+            return;
+        }
+        clipboard.setPrimaryClip(ClipData.newPlainText(createErrorTitle(), viewBinding.textViewError.getText()));
+        Toast.makeText(this, R.string.error_details_copied, Toast.LENGTH_SHORT).show();
     }
 
     private void reportBug() {

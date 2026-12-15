@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marker edit: provenance banner shown when another app asked Waykeep to create the marker. -->
+    <string name="marker_edit_requested_by">Requested by %1$s</string>
+</resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher widget: RemoteViews only (no custom views, no ?attr colors — the launcher inflates this). -->
+<!-- Launcher widget: RemoteViews only (no custom views, no ?attr colors - the launcher inflates this).
+     Two equal columns, one rule between: mono caps label, Barlow value, mono meta. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -7,38 +8,101 @@
     android:background="@drawable/bg_widget"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="10dp">
-
-    <TextView
-        android:id="@+id/widget_week_distance"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="12dp"
-        android:textColor="#FFFFFFFF"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:gravity="center_vertical"
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/widget_week_detail"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#B3FFFFFF"
-            android:textSize="12sp" />
+            android:ellipsize="end"
+            android:fontFamily="@font/jetbrains_mono"
+            android:letterSpacing="0.12"
+            android:maxLines="1"
+            android:text="@string/stats_widget_this_week"
+            android:textAllCaps="false"
+            android:textColor="@color/hero_ink_muted"
+            android:textSize="8sp" />
+
+        <TextView
+            android:id="@+id/widget_week_distance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/barlow_condensed_bold"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.01"
+            android:maxLines="1"
+            android:textColor="@color/hero_ink"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/widget_week_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/jetbrains_mono"
+            android:maxLines="1"
+            android:textColor="@color/hero_ink_muted"
+            android:textSize="8sp" />
+    </LinearLayout>
+
+    <!-- RemoteViews whitelist has no plain View in this project's test; an empty TextView draws the rule. -->
+    <TextView
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/widget_divider"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_month_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/jetbrains_mono"
+            android:letterSpacing="0.12"
+            android:maxLines="1"
+            android:textAllCaps="false"
+            android:textColor="@color/hero_ink_muted"
+            android:textSize="8sp" />
+
+        <TextView
+            android:id="@+id/widget_month_distance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/barlow_condensed_bold"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.01"
+            android:maxLines="1"
+            android:textColor="@color/hero_ink"
+            android:textSize="24sp" />
 
         <TextView
             android:id="@+id/widget_month_line"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="#B3FFFFFF"
-            android:textSize="12sp" />
-
+            android:ellipsize="end"
+            android:fontFamily="@font/jetbrains_mono"
+            android:maxLines="1"
+            android:textColor="@color/hero_ink_muted"
+            android:textSize="8sp" />
     </LinearLayout>
 
 </LinearLayout>
