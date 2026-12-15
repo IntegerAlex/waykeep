@@ -30,10 +30,14 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.waykeep.app.R;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.TrackPointIterator;
 import com.waykeep.app.data.models.AltitudeExtremities;
+import com.waykeep.app.data.models.Distance;
 import com.waykeep.app.data.models.DistanceFormatter;
 import com.waykeep.app.data.models.HeartRate;
 import com.waykeep.app.data.models.HeartRateZones;
@@ -51,6 +55,7 @@ import com.waykeep.app.data.statistics.SensorStatistics;
 import com.waykeep.app.util.AltitudeGainLossSourceLabels;
 import com.waykeep.app.util.StringUtils;
 import com.waykeep.app.util.TrackNameUtils;
+import com.waykeep.app.ui.intervals.IntervalStatisticsUpdater;
 
 /**
  * A fragment to display track statistics to the user for a recorded {@link TrackBuilder}.
@@ -88,6 +93,7 @@ public class StatisticsRecordedFragment extends Fragment {
     private UnitSystem unitSystem = UnitSystem.defaultUnitSystem();
     private boolean preferenceReportSpeed;
     private boolean moreExpanded = false;
+    private List<Statistics> splitIntervals = List.of();
 
     private final SharedPreferences.OnSharedPreferenceChangeListener sharedPreferenceChangeListener = (sharedPreferences, key) -> {
         boolean updateUInecessary = false;
@@ -239,6 +245,7 @@ public class StatisticsRecordedFragment extends Fragment {
                     loadTrackDescription(track);
                     updateUI();
                     updateSensorUI();
+                    loadHighlights(track.id());
                 }
             });
         }
@@ -360,6 +367,108 @@ public class StatisticsRecordedFragment extends Fragment {
                         AltitudeGainLossSourceLabels.resource(trackStatistics.altitudeGainLoss().source()));
             }
         }
+
+        renderHighlights();
+    }
+
+    /**
+     * Computes the fastest and slowest split off the UI thread; the strings are rendered by
+     * {@link #renderHighlights()} so a unit change reformats without re-reading the track.
+     */
+    private void loadHighlights(@NonNull Track.Id id) {
+        final UnitSystem units = unitSystem;
+        final android.app.Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        zoneExecutor.execute(() -> {
+            List<Statistics> intervals = new ArrayList<>();
+            try (TrackPointIterator iterator = contentProviderUtils.getTrackPointIterator(id, null)) {
+                IntervalStatisticsUpdater updater = new IntervalStatisticsUpdater(Distance.one(units), false);
+                updater.addTrackPoints(iterator);
+                intervals.addAll(updater.getIntervalList());
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not compute split highlights.", e);
+                return;
+            }
+            activity.runOnUiThread(() -> {
+                if (isResumed() && viewBinding != null && id.equals(trackId)) {
+                    splitIntervals = intervals;
+                    renderHighlights();
+                }
+            });
+        });
+    }
+
+    /** Shows the fastest and slowest split as one line each; hidden when there is nothing to say. */
+    private void renderHighlights() {
+        if (viewBinding == null) {
+            return;
+        }
+        int fastestIndex = -1;
+        int slowestIndex = -1;
+        for (int i = 0; i < splitIntervals.size(); i++) {
+            Statistics interval = splitIntervals.get(i);
+            // Interval statistics only fill distance, duration and sensors; everything else
+            // (start, stop, moving time) is null by construction.
+            if (interval.totalDistance() == null || interval.totalDuration() == null
+                    || interval.totalDistance().isZero() || interval.totalDuration().isZero()) {
+                continue;
+            }
+            if (fastestIndex < 0 || interval.getAverageSpeed().toMPS()
+                    > splitIntervals.get(fastestIndex).getAverageSpeed().toMPS()) {
+                fastestIndex = i;
+            }
+            if (slowestIndex < 0 || interval.getAverageSpeed().toMPS()
+                    < splitIntervals.get(slowestIndex).getAverageSpeed().toMPS()) {
+                slowestIndex = i;
+            }
+        }
+        if (fastestIndex < 0 || slowestIndex < 0 || fastestIndex == slowestIndex) {
+            viewBinding.statsHighlightFastest.setVisibility(View.GONE);
+            viewBinding.statsHighlightSlowest.setVisibility(View.GONE);
+            return;
+        }
+
+        SpeedFormatter speedFormatter = SpeedFormatter.Builder()
+                .setUnit(unitSystem)
+                .setReportSpeedOrPace(preferenceReportSpeed)
+                .build(getContext());
+        DistanceFormatter distanceFormatter = DistanceFormatter.Builder()
+                .setUnit(unitSystem)
+                .setDecimalPlaces(1)
+                .build(getContext());
+
+        viewBinding.statsHighlightFastest.setText(getString(R.string.stats_highlight_fastest,
+                speedFormatter.formatSpeed(splitIntervals.get(fastestIndex).getAverageSpeed()),
+                distanceFormatter.formatDistance(distanceAt(fastestIndex))));
+        viewBinding.statsHighlightFastest.setVisibility(View.VISIBLE);
+
+        Statistics slowest = splitIntervals.get(slowestIndex);
+        String position = distanceFormatter.formatDistance(distanceAt(slowestIndex));
+        String pace = speedFormatter.formatSpeed(slowest.getAverageSpeed());
+        if (slowest.altitudeGainLoss() != null && slowest.altitudeGainLoss().gain_m() > 0) {
+            Pair<String, String> climb = StringUtils.getAltitudeParts(
+                    getContext(), slowest.altitudeGainLoss().gain_m(), unitSystem);
+            viewBinding.statsHighlightSlowest.setText(getString(R.string.stats_highlight_slowest_climb,
+                    pace, position, climb.first + " " + climb.second));
+        } else {
+            viewBinding.statsHighlightSlowest.setText(getString(R.string.stats_highlight_slowest,
+                    pace, position));
+        }
+        viewBinding.statsHighlightSlowest.setVisibility(View.VISIBLE);
+    }
+
+    /** Distance covered through the end of the given split. */
+    private Distance distanceAt(int intervalIndex) {
+        double meters = 0;
+        for (int i = 0; i <= intervalIndex && i < splitIntervals.size(); i++) {
+            Distance distance = splitIntervals.get(i).totalDistance();
+            if (distance != null) {
+                meters += distance.toM();
+            }
+        }
+        return Distance.of(meters);
     }
 
     private void updateSensorUI() {

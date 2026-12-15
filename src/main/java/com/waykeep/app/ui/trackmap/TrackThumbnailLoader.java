@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -36,6 +37,11 @@ public class TrackThumbnailLoader {
 
     /** Target number of points used to draw the route (downsampled). */
     private static final int MAX_POINTS = 300;
+
+    /** Slow end of the pace ramp; fast segments keep the route colour. */
+    private static final int PACE_RAMP_SLOW_COLOR = 0xFFA7B3AD;
+
+    private static final double METERS_PER_DEGREE = 111_320;
 
     private final ContentProviderUtils contentProviderUtils;
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2);
@@ -67,7 +73,7 @@ public class TrackThumbnailLoader {
     }
 
     public void load(@NonNull Track.Id trackId, int widthPx, int heightPx, @NonNull Callback callback) {
-        load(trackId, widthPx, heightPx, paddingPx, strokeWidthPx, callback);
+        load(trackId, widthPx, heightPx, paddingPx, strokeWidthPx, false, callback);
     }
 
     /**
@@ -76,6 +82,20 @@ public class TrackThumbnailLoader {
      */
     public void load(@NonNull Track.Id trackId, int widthPx, int heightPx, int insetPx,
                      int strokePx, @NonNull Callback callback) {
+        load(trackId, widthPx, heightPx, insetPx, strokePx, false, callback);
+    }
+
+    /**
+     * Loads the route coloured by pace: fast segments keep the route colour, slow ones fade
+     * toward muted ink. The start marker stays in the route colour.
+     */
+    public void loadPaceColored(@NonNull Track.Id trackId, int widthPx, int heightPx, int insetPx,
+                                int strokePx, @NonNull Callback callback) {
+        load(trackId, widthPx, heightPx, insetPx, strokePx, true, callback);
+    }
+
+    private void load(@NonNull Track.Id trackId, int widthPx, int heightPx, int insetPx,
+                      int strokePx, boolean paceColored, @NonNull Callback callback) {
         if (widthPx <= 0 || heightPx <= 0) {
             callback.onThumbnail(null);
             return;
@@ -84,7 +104,7 @@ public class TrackThumbnailLoader {
         RouteColor routeColor = PreferencesUtils.getRouteColor();
         int strokeColor = ContextCompat.getColor(appContext, routeColor.colorRes());
         String key = trackId.id() + ":" + widthPx + "x" + heightPx + ":" + routeColor.name()
-                + ":" + insetPx + ":" + strokePx;
+                + ":" + insetPx + ":" + strokePx + (paceColored ? ":pace" : "");
         Bitmap cached = cache.get(key);
         if (cached != null) {
             callback.onThumbnail(cached);
@@ -92,7 +112,7 @@ public class TrackThumbnailLoader {
         }
 
         EXECUTOR.execute(() -> {
-            Bitmap bitmap = render(trackId, widthPx, heightPx, strokeColor, insetPx, strokePx);
+            Bitmap bitmap = render(trackId, widthPx, heightPx, strokeColor, insetPx, strokePx, paceColored);
             if (bitmap != null) {
                 cache.put(key, bitmap);
             }
@@ -105,7 +125,7 @@ public class TrackThumbnailLoader {
     }
 
     private Bitmap render(Track.Id trackId, int widthPx, int heightPx, int strokeColor,
-                          int paddingPx, int strokeWidthPx) {
+                          int paddingPx, int strokeWidthPx, boolean paceColored) {
         List<double[]> points = new ArrayList<>();
         double minLat = Double.MAX_VALUE, maxLat = -Double.MAX_VALUE;
         double minLon = Double.MAX_VALUE, maxLon = -Double.MAX_VALUE;
@@ -124,7 +144,7 @@ public class TrackThumbnailLoader {
                 }
                 double lat = trackPoint.position().latitude();
                 double lon = trackPoint.position().longitude();
-                points.add(new double[]{lat, lon});
+                points.add(new double[]{lat, lon, trackPoint.getTime().toEpochMilli()});
                 minLat = Math.min(minLat, lat);
                 maxLat = Math.max(maxLat, lat);
                 minLon = Math.min(minLon, lon);
@@ -153,15 +173,19 @@ public class TrackThumbnailLoader {
         float offsetY = (float) ((heightPx - routeHeight * scale) / 2.0);
 
         Path path = new Path();
+        float[] xs = new float[points.size()];
+        float[] ys = new float[points.size()];
+        double[] times = new double[points.size()];
         for (int i = 0; i < points.size(); i++) {
             double lat = points.get(i)[0];
             double lon = points.get(i)[1];
-            float x = (float) (offsetX + (lon - minLon) * lonScale * scale);
-            float y = (float) (offsetY + (maxLat - lat) * scale);
+            xs[i] = (float) (offsetX + (lon - minLon) * lonScale * scale);
+            ys[i] = (float) (offsetY + (maxLat - lat) * scale);
+            times[i] = points.get(i)[2];
             if (i == 0) {
-                path.moveTo(x, y);
+                path.moveTo(xs[i], ys[i]);
             } else {
-                path.lineTo(x, y);
+                path.lineTo(xs[i], ys[i]);
             }
         }
 
@@ -174,20 +198,54 @@ public class TrackThumbnailLoader {
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setColor(strokeColor);
-        canvas.drawPath(path, paint);
-
-        // Start marker
-        double startLat = points.get(0)[0];
-        double startLon = points.get(0)[1];
-        float startX = (float) (offsetX + (startLon - minLon) * lonScale * scale);
-        float startY = (float) (offsetY + (maxLat - startLat) * scale);
+        if (paceColored) {
+            drawPaceSegments(canvas, paint, xs, ys, times, METERS_PER_DEGREE / scale, strokeColor);
+        } else {
+            canvas.drawPath(path, paint);
+        }
 
         Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         dot.setStyle(Paint.Style.FILL);
         dot.setColor(strokeColor);
-        canvas.drawCircle(startX, startY, strokeWidthPx, dot);
+        canvas.drawCircle(xs[0], ys[0], strokeWidthPx, dot);
 
         return bitmap;
+    }
+
+    /**
+     * Draws each segment in a colour from the pace ramp. Percentiles (10th/90th) set the ends
+     * so one outlier cannot wash out the whole route.
+     */
+    private static void drawPaceSegments(Canvas canvas, Paint paint, float[] xs, float[] ys,
+                                         double[] times, double metersPerPixel, int strokeColor) {
+        int segments = xs.length - 1;
+        double[] paces = new double[segments];
+        int valid = 0;
+        for (int i = 0; i < segments; i++) {
+            double meters = Math.hypot(xs[i + 1] - xs[i], ys[i + 1] - ys[i]) * metersPerPixel;
+            paces[i] = PaceRamp.secondsPerKm(meters, (long) (times[i + 1] - times[i]));
+            if (!Double.isNaN(paces[i])) {
+                valid++;
+            }
+        }
+        double[] sorted = new double[valid];
+        for (int i = 0, j = 0; i < segments; i++) {
+            if (!Double.isNaN(paces[i])) {
+                sorted[j++] = paces[i];
+            }
+        }
+        Arrays.sort(sorted);
+        double fast = PaceRamp.percentile(sorted, 0.10);
+        double slow = PaceRamp.percentile(sorted, 0.90);
+
+        for (int i = 0; i < segments; i++) {
+            if (Double.isNaN(paces[i])) {
+                continue;
+            }
+            paint.setColor(PaceRamp.blend(strokeColor, PACE_RAMP_SLOW_COLOR,
+                    PaceRamp.fraction(paces[i], fast, slow)));
+            canvas.drawLine(xs[i], ys[i], xs[i + 1], ys[i + 1], paint);
+        }
     }
 
     /**

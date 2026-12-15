@@ -224,7 +224,7 @@ public class TrackRecordedActivity extends AbstractTrackDeleteActivity implement
             int width = viewBinding.trackDetailHeroImage.getWidth();
             int height = viewBinding.trackDetailHeroImage.getHeight();
             float density = getResources().getDisplayMetrics().density;
-            heroThumbnailLoader.load(trackId, width, height,
+            heroThumbnailLoader.loadPaceColored(trackId, width, height,
                     Math.round(28 * density), Math.round(5 * density), bitmap -> {
                 if (viewBinding == null) {
                     return;

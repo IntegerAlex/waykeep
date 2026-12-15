@@ -744,6 +744,9 @@ limitations under the License.
     <string name="stats_strip_moving_pace">Moving pace</string>
     <string name="stats_strip_moving_speed">Moving speed</string>
     <string name="stats_more">All statistics</string>
+    <string name="stats_highlight_fastest">Fastest split %1$s at %2$s</string>
+    <string name="stats_highlight_slowest">Slowest split %1$s at %2$s</string>
+    <string name="stats_highlight_slowest_climb">Slowest split %1$s at %2$s · +%3$s</string>
     <string name="stats_less">Less statistics</string>
     <string name="stats_total_time">Total time</string>
     <string name="stats_split_interval">Split interval</string>

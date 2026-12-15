@@ -247,6 +247,26 @@
                 android:layout_marginTop="8dp"
                 android:visibility="gone"
                 tools:text="GPS signal was weak — distance may be understated." />
+
+            <TextView
+                android:id="@+id/stats_highlight_fastest"
+                style="@style/TextAppearance.OpenTracks.ReadableMetadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                tools:text="Fastest split 3:22 /km at 3.1 km"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/stats_highlight_slowest"
+                style="@style/TextAppearance.OpenTracks.ReadableMetadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:visibility="gone"
+                tools:text="Slowest split 4:24 /km at 5.2 km · +48 m"
+                tools:visibility="visible" />
         </LinearLayout>
 
         <View
