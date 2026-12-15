@@ -11,6 +11,7 @@ import android.widget.Toast;
 import com.google.android.material.snackbar.Snackbar;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.preference.EditTextPreference;
@@ -23,12 +24,24 @@ import java.time.Duration;
 import com.waykeep.app.R;
 import com.waykeep.app.data.models.Distance;
 import com.waykeep.app.data.models.DistanceFormatter;
+import com.waykeep.app.sensors.driver.SensorType;
 import com.waykeep.app.settings.bluetooth.BluetoothLeSensorPreference;
 import com.waykeep.app.util.PermissionRequester;
 
 public class SensorsSettingsFragment extends PreferenceFragmentCompat {
 
     private final static String TAG = SensorsSettingsFragment.class.getSimpleName();
+
+    /** Roster order before pairing state is applied; paired sensors are listed first. */
+    private static final int[] SENSOR_KEYS = {
+            R.string.settings_sensor_bluetooth_heart_rate_key,
+            R.string.settings_sensor_bluetooth_running_speed_and_cadence_key,
+            R.string.settings_sensor_bluetooth_cycling_cadence_key,
+            R.string.settings_sensor_bluetooth_cycling_power_key,
+            R.string.settings_sensor_bluetooth_cycling_speed_key,
+            R.string.settings_sensor_bluetooth_temperature_key,
+            R.string.settings_sensor_bluetooth_pressure_key,
+    };
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -76,6 +89,39 @@ public class SensorsSettingsFragment extends PreferenceFragmentCompat {
 
         ListPreference recordingGpsAccuracy = findPreference(getString(R.string.recording_gps_accuracy_key));
         recordingGpsAccuracy.setEntries(PreferencesUtils.getThresholdHorizontalAccuracyEntries());
+
+        orderSensorsByConnection();
+    }
+
+    /**
+     * Paired sensors lead the roster so the ones actually in use are the first thing on
+     * screen; unpaired slots keep their canonical order below them.
+     */
+    private void orderSensorsByConnection() {
+        int next = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            boolean pairedPass = pass == 0;
+            for (int key : SENSOR_KEYS) {
+                Preference preference = findPreference(getString(key));
+                if (preference != null && isPaired(key) == pairedPass) {
+                    preference.setOrder(next++);
+                }
+            }
+        }
+        Preference wheel = findPreference(getString(R.string.settings_sensor_bluetooth_cycling_speed_wheel_circumference_key));
+        if (wheel != null) {
+            wheel.setOrder(100);
+        }
+    }
+
+    private boolean isPaired(int key) {
+        return isPaired(PreferencesUtils.getString(key, getString(R.string.sensor_type_value_none)),
+                SensorType.NONE.getPreferenceValue());
+    }
+
+    /** A sensor slot is paired when it stores a real device value, not the empty sentinel. */
+    static boolean isPaired(@Nullable String stored, @NonNull String noneValue) {
+        return stored != null && !stored.isEmpty() && !noneValue.equals(stored);
     }
 
     @Override
