@@ -2,17 +2,28 @@ package com.waykeep.app.settings;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceScreen;
 
 import com.waykeep.app.AbstractActivity;
 import com.waykeep.app.R;
 import com.waykeep.app.data.models.ActivityType;
 import com.waykeep.app.databinding.SettingsBinding;
 import com.waykeep.app.fragments.ChooseActivityTypeDialogFragment;
+
+import java.util.Locale;
 
 public class SettingsActivity extends AbstractActivity implements ChooseActivityTypeDialogFragment.ChooseActivityTypeCaller {
 
@@ -113,9 +124,112 @@ public class SettingsActivity extends AbstractActivity implements ChooseActivity
     }
 
     public Fragment openScreen(String key) {
+        clearSearch();
         fragment = getPreferenceScreen(key);
         getSupportFragmentManager().beginTransaction().replace(R.id.settings_fragment, fragment).addToBackStack(key).commit();
         return fragment;
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.settings, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.settings_search) {
+            toggleSearch();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    /** Shows or hides the search field; hiding it restores the full screen. */
+    private void toggleSearch() {
+        boolean show = viewBinding.settingsSearchContainer.getVisibility() != View.VISIBLE;
+        viewBinding.settingsSearchContainer.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            viewBinding.settingsSearchInput.addTextChangedListener(searchWatcher);
+            viewBinding.settingsSearchInput.requestFocus();
+            InputMethodManager keyboard = getSystemService(InputMethodManager.class);
+            if (keyboard != null) {
+                keyboard.showSoftInput(viewBinding.settingsSearchInput, InputMethodManager.SHOW_IMPLICIT);
+            }
+        } else {
+            viewBinding.settingsSearchInput.removeTextChangedListener(searchWatcher);
+            viewBinding.settingsSearchInput.setText("");
+            filterCurrentScreen("");
+        }
+    }
+
+    private final TextWatcher searchWatcher = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+            filterCurrentScreen(s.toString());
+        }
+    };
+
+    private void clearSearch() {
+        if (viewBinding.settingsSearchContainer.getVisibility() == View.VISIBLE) {
+            toggleSearch();
+        }
+    }
+
+    /**
+     * Hides preferences whose title or summary does not contain the query, and categories
+     * that end up empty. Filtering the current screen keeps the preference hierarchy intact.
+     */
+    private void filterCurrentScreen(String query) {
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.settings_fragment);
+        if (!(current instanceof PreferenceFragmentCompat preferenceFragment)) {
+            return;
+        }
+        PreferenceScreen screen = preferenceFragment.getPreferenceScreen();
+        if (screen == null) {
+            return;
+        }
+
+        String needle = query.trim().toLowerCase(Locale.getDefault());
+        boolean empty = needle.isEmpty();
+        boolean anyVisible = false;
+        for (int i = 0; i < screen.getPreferenceCount(); i++) {
+            Preference preference = screen.getPreference(i);
+            if (preference instanceof PreferenceCategory category) {
+                // A matching category title keeps its whole section, like a matching row.
+                boolean categoryMatches = !empty && contains(category.getTitle(), needle);
+                boolean anyInCategory = false;
+                for (int j = 0; j < category.getPreferenceCount(); j++) {
+                    Preference child = category.getPreference(j);
+                    boolean match = empty || categoryMatches || matches(child, needle);
+                    child.setVisible(match);
+                    anyInCategory |= match;
+                }
+                category.setVisible(anyInCategory);
+                anyVisible |= anyInCategory;
+            } else {
+                boolean match = empty || matches(preference, needle);
+                preference.setVisible(match);
+                anyVisible |= match;
+            }
+        }
+        viewBinding.settingsSearchEmpty.setVisibility(anyVisible ? View.GONE : View.VISIBLE);
+    }
+
+    private static boolean matches(@NonNull Preference preference, @NonNull String needle) {
+        return contains(preference.getTitle(), needle) || contains(preference.getSummary(), needle);
+    }
+
+    private static boolean contains(CharSequence text, String needle) {
+        return text != null && text.toString().toLowerCase(Locale.getDefault()).contains(needle);
     }
 
     @Override
