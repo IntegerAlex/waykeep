@@ -114,7 +114,7 @@ public class MarkerListActivity extends AbstractActivity implements DeleteMarker
         trackRecordingServiceConnection = new TrackRecordingServiceConnection(bindCallback);
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
-        adapter = new MarkerListAdapter(this, viewBinding.markerList, null);
+        adapter = new MarkerListAdapter(this, viewBinding.markerList, null, trackId == null);
         viewBinding.markerList.setLayoutManager(layoutManager);
         viewBinding.markerList.setAdapter(adapter);
 

@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
+import android.text.TextUtils;
 import android.util.Log;
 import android.util.LruCache;
 import android.util.SparseBooleanArray;
@@ -30,11 +31,11 @@ import com.waykeep.app.R;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.MarkerIterator;
 import com.waykeep.app.data.models.Marker;
+import com.waykeep.app.data.models.Track;
 import com.waykeep.app.databinding.MarkerListItemBinding;
 import com.waykeep.app.ui.util.ActivityUtils;
 import com.waykeep.app.ui.util.ExecutorListViewService;
 import com.waykeep.app.ui.util.ListItemUtils;
-import com.waykeep.app.ui.util.ThemeUtils;
 import com.waykeep.app.util.IntentUtils;
 
 public class MarkerListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> implements ActionMode.Callback {
@@ -43,6 +44,7 @@ public class MarkerListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     private final AppCompatActivity context;
     private final RecyclerView recyclerView;
+    private final boolean showTrackName;
     private MarkerIterator markerIterator;
     private final SparseBooleanArray selection;
     private boolean selectionMode;
@@ -53,10 +55,11 @@ public class MarkerListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     private final LruCache<Marker.Id, Bitmap> memoryCache;
 
-    public MarkerListAdapter(AppCompatActivity context, RecyclerView recyclerView, MarkerIterator markerIterator) {
+    public MarkerListAdapter(AppCompatActivity context, RecyclerView recyclerView, MarkerIterator markerIterator, boolean showTrackName) {
         this.context = context;
         this.recyclerView = recyclerView;
         this.markerIterator = markerIterator;
+        this.showTrackName = showTrackName;
 
         selection = new SparseBooleanArray();
         selectionMode = false;
@@ -181,24 +184,25 @@ public class MarkerListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         public void bind(Marker marker) {
             this.marker = marker;
 
-            viewBinding.markerListItemPhoto.setVisibility(marker.photoUrl() != null ? View.VISIBLE : View.GONE);
-            if (marker.photoUrl() != null) {
-                int height = ThemeUtils.getPhotoHeight(context);
-                ViewGroup.LayoutParams params = viewBinding.markerListItemPhoto.getLayoutParams();
-                params.height = height;
-                viewBinding.markerListItemPhoto.setLayoutParams(params);
-
+            boolean hasPhoto = marker.photoUrl() != null;
+            viewBinding.markerListItemPhoto.setVisibility(hasPhoto ? View.VISIBLE : View.GONE);
+            viewBinding.markerListItemBadge.setVisibility(hasPhoto ? View.GONE : View.VISIBLE);
+            if (hasPhoto) {
                 asyncLoadPhoto(viewBinding.markerListItemPhoto, marker.photoUrl(), marker.id());
             }
 
             viewBinding.markerListItemName.setText(marker.name());
 
             {
-                ZoneOffset timeZone = new ContentProviderUtils(context).getTrack(marker.trackId()).zoneOffset();
+                Track track = new ContentProviderUtils(context).getTrack(marker.trackId());
+                ZoneOffset timeZone = track != null ? track.zoneOffset() : ZoneOffset.UTC;
                 ListItemUtils.setDateAndTime(context, viewBinding.markerListItemDate, viewBinding.markerListItemTime, marker.position().time(), timeZone);
+                viewBinding.markerListItemTrack.setText(track != null ? track.name() : "");
+                viewBinding.markerListItemTrack.setVisibility(showTrackName ? View.VISIBLE : View.GONE);
             }
 
             viewBinding.markerListItemDescription.setText(marker.description());
+            viewBinding.markerListItemDescription.setVisibility(TextUtils.isEmpty(marker.description()) ? View.GONE : View.VISIBLE);
             viewBinding.markerListItemTypeLocalized.setText(marker.typeLocalized());
 
             setSelected(selection.get((int) getId()));
@@ -256,9 +260,8 @@ public class MarkerListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         executorService.execute(id, () -> {
             try (InputStream inputStream = context.getContentResolver().openInputStream(photoUri)) {
                 Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
-                int height = ThemeUtils.getPhotoHeight(context);
-                Log.d(TAG, "Width : " + (bitmap.getWidth() / (bitmap.getHeight() / height)) + " | Height: " + height);
-                final Bitmap finalPhoto = ThumbnailUtils.extractThumbnail(bitmap, bitmap.getWidth() / (bitmap.getHeight() / height), height);
+                int size = Math.round(44 * context.getResources().getDisplayMetrics().density);
+                final Bitmap finalPhoto = ThumbnailUtils.extractThumbnail(bitmap, size, size);
                 context.runOnUiThread(() -> imageView.setImageBitmap(finalPhoto));
                 memoryCache.put(id, finalPhoto);
             } catch (IOException e) {

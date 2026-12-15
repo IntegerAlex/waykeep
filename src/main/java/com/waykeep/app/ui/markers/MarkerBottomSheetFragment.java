@@ -80,6 +80,11 @@ public class MarkerBottomSheetFragment extends BottomSheetDialogFragment {
                     .putExtra(MarkerDetailActivity.EXTRA_MARKER_ID, markerId));
             dismiss();
         });
+        viewBinding.markerSheetEdit.setOnClickListener(v -> {
+            startActivity(IntentUtils.newIntent(requireContext(), MarkerEditActivity.class)
+                    .putExtra(MarkerEditActivity.EXTRA_MARKER_ID, markerId));
+            dismiss();
+        });
     }
 
     @Override

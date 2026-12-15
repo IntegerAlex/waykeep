@@ -5,91 +5,129 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/activated_background"
-    android:paddingTop="8dp"
-    android:paddingHorizontal="8dp">
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
-    <!-- Photo -->
-    <ImageView
-        android:id="@+id/marker_list_item_photo"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/image_photo_marker"
-        android:scaleType="centerCrop"
-        app:layout_constraintBottom_toTopOf="@id/marker_list_item_bottom_line"
-        app:layout_constraintEnd_toEndOf="parent"
+    <!-- Always present: the photo, or a pin badge when the marker has none. -->
+    <FrameLayout
+        android:id="@+id/marker_list_item_lead"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:importantForAccessibility="no"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <!-- Name -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/marker_list_item_photo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/image_photo_marker"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Waykeep.Thumb"
+            tools:src="@tools:sample/avatars" />
+
+        <LinearLayout
+            android:id="@+id/marker_list_item_badge"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_marker_badge"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_marker_show_24dp"
+                app:tint="?attr/colorPrimary" />
+        </LinearLayout>
+    </FrameLayout>
+
     <TextView
         android:id="@+id/marker_list_item_name"
-        style="?attr/textAppearanceBody1"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:singleLine="true"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
+        app:layout_constraintEnd_toStartOf="@id/marker_list_item_time"
+        app:layout_constraintStart_toEndOf="@id/marker_list_item_lead"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="Main text" />
+        tools:text="Coffee stop" />
 
-    <!-- Date -->
     <TextView
-        android:id="@+id/marker_list_item_date"
-        style="?attr/textAppearanceBodySmall"
+        android:id="@+id/marker_list_item_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="end"
+        android:layout_marginStart="8dp"
+        android:fontFamily="@font/jetbrains_mono"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="10sp"
+        app:layout_constraintBaseline_toBaselineOf="@id/marker_list_item_name"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="2022-02-17" />
+        tools:text="10:10:10" />
 
-    <!-- Total time and distance -->
     <TextView
         android:id="@+id/marker_list_item_type_localized"
-        style='?attr/textAppearanceBodySmall'
+        style="@style/Widget.Waykeep.TypeChip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="5dp"
+        app:layout_constraintStart_toEndOf="@id/marker_list_item_lead"
+        app:layout_constraintTop_toBottomOf="@id/marker_list_item_name"
+        tools:text="Cafe" />
+
+    <TextView
+        android:id="@+id/marker_list_item_track"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="@+id/marker_list_item_name"
-        app:layout_constraintTop_toBottomOf="@+id/marker_list_item_name"
-        tools:text="Mountain" />
+        android:layout_marginStart="6dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintBaseline_toBaselineOf="@id/marker_list_item_type_localized"
+        app:layout_constraintEnd_toStartOf="@id/marker_list_item_date"
+        app:layout_constraintStart_toEndOf="@id/marker_list_item_type_localized"
+        tools:text="Sapporo Half Marathon" />
+
+    <TextView
+        android:id="@+id/marker_list_item_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintBaseline_toBaselineOf="@id/marker_list_item_type_localized"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:text="12 Dec" />
 
     <TextView
         android:id="@+id/marker_list_item_description"
-        style="?attr/textAppearanceBodySmall"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="end"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="4dp"
         android:ellipsize="end"
-        android:maxLines="2"
-        app:layout_constraintStart_toStartOf="@+id/marker_list_item_name"
-        app:layout_constraintTop_toBottomOf="@+id/marker_list_item_type_localized"
-        tools:text="Some wonderful mountain" />
-
-    <!-- Time -->
-    <TextView
-        android:id="@+id/marker_list_item_time"
-        style="?attr/textAppearanceBodySmall"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="end"
+        android:maxLines="1"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/marker_list_item_name"
-        tools:text="10:10:10" />
+        app:layout_constraintStart_toEndOf="@id/marker_list_item_lead"
+        app:layout_constraintTop_toBottomOf="@id/marker_list_item_type_localized"
+        tools:text="Flat white, too long a stop" />
 
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/marker_list_item_barrier"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:barrierDirection="bottom"
-        app:layout_constraintTop_toBottomOf="@+id/marker_list_item_description"
-
-        app:constraint_referenced_ids="marker_list_item_photo,marker_list_item_name,marker_list_item_date,marker_list_item_type_localized" />
-
-    <!-- Bottom Line -->
     <View
         android:id="@+id/marker_list_item_bottom_line"
         style="@style/HorizontalLine"
+        android:layout_marginTop="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/marker_list_item_barrier" />
+        app:layout_constraintTop_toBottomOf="@id/marker_list_item_description" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

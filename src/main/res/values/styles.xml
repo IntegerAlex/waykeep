@@ -181,9 +181,25 @@ limitations under the License.
         <item name="android:paddingBottom">6dp</item>
     </style>
 
+    <!-- Marker type as a quiet outlined tag. -->
+    <style name="Widget.Waykeep.TypeChip" parent="">
+        <item name="android:background">@drawable/bg_marker_type_chip</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:paddingTop">1dp</item>
+        <item name="android:paddingBottom">1dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="ShapeAppearance.Waykeep.Thumb" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
     <!-- Quiet tag pill: says what a value reaches without competing with it. -->
-    <style name="Widget.Waykeep.TagChip" parent="Widget.Material3.Chip.Suggestion">
-        <item name="android:clickable">false</item>
+    <style name="Widget.Waykeep.TagChip" parent="Widget.Material3.Chip.Suggestion">        <item name="android:clickable">false</item>
         <item name="android:checkable">false</item>
         <item name="chipBackgroundColor">@android:color/transparent</item>
         <item name="chipStrokeColor">?attr/colorOutlineVariant</item>
