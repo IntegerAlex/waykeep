@@ -2,6 +2,7 @@ package com.waykeep.app.ui.monthlyRecap;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
@@ -12,6 +13,7 @@ import android.util.Pair;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -428,9 +430,10 @@ public class MonthlyRecapActivity extends AbstractActivity {
         final List<Track> tracks;
         final Distance distance;
         final int level;
+        final float fraction;
 
         DayCell(LocalDate date, boolean inMonth, boolean today, boolean future,
-                List<Track> tracks, Distance distance, int level) {
+                List<Track> tracks, Distance distance, int level, float fraction) {
             this.date = date;
             this.inMonth = inMonth;
             this.today = today;
@@ -438,6 +441,7 @@ public class MonthlyRecapActivity extends AbstractActivity {
             this.tracks = tracks;
             this.distance = distance;
             this.level = level;
+            this.fraction = fraction;
         }
 
         boolean active() {
@@ -481,8 +485,10 @@ public class MonthlyRecapActivity extends AbstractActivity {
                 List<Track> dayTracks = inMonth ? tracksByDay.get(date.getDayOfMonth()) : null;
                 Distance dayDistance = inMonth ? distanceByDay.get(date.getDayOfMonth()) : null;
                 int level = dayDistance == null ? 0 : heatLevel(dayDistance.toM(), maxDayM);
+                float fraction = dayDistance == null || maxDayM <= 0
+                        ? 0f : (float) (dayDistance.toM() / maxDayM);
                 days.add(new DayCell(date, inMonth, inMonth && date.equals(today),
-                        date.isAfter(today), dayTracks, dayDistance, level));
+                        date.isAfter(today), dayTracks, dayDistance, level, fraction));
             }
         }
 
@@ -515,6 +521,12 @@ public class MonthlyRecapActivity extends AbstractActivity {
         @Override
         public int getItemCount() {
             return days.size();
+        }
+
+        private static void setWeight(View view, float weight) {
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) view.getLayoutParams();
+            params.weight = weight;
+            view.setLayoutParams(params);
         }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
@@ -566,6 +578,14 @@ public class MonthlyRecapActivity extends AbstractActivity {
                 binding.calendarDay.setTextColor(textColor);
                 binding.calendarDay.setAlpha(alpha);
 
+                if (cell.active()) {
+                    binding.calendarDayBarRow.setVisibility(View.VISIBLE);
+                    setWeight(binding.calendarDayBar, Math.max(0.05f, cell.fraction));
+                    setWeight(binding.calendarDayBarRest, Math.max(0.05f, 1 - cell.fraction));
+                    binding.calendarDayBar.setBackgroundTintList(ColorStateList.valueOf(textColor));
+                } else {
+                    binding.calendarDayBarRow.setVisibility(View.GONE);
+                }
                 boolean clickable = cell.inMonth && !cell.future && cell.tracks != null && !cell.tracks.isEmpty();
                 root.setClickable(clickable);
                 root.setFocusable(clickable);

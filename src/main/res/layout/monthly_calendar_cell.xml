@@ -10,12 +10,42 @@
     app:cardCornerRadius="10dp"
     app:cardElevation="0dp">
 
-    <TextView
-        android:id="@+id/calendar_day"
-        style="@style/TextAppearance.OpenTracks.RecapCellDay"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        android:layout_height="match_parent">
+
+        <TextView
+            android:id="@+id/calendar_day"
+            style="@style/TextAppearance.OpenTracks.RecapCellDay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- Distance bar: magnitude without relying on the tint alone. -->
+        <LinearLayout
+            android:id="@+id/calendar_day_bar_row"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="5dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/calendar_day_bar"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <View
+                android:id="@+id/calendar_day_bar_rest"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="9" />
+        </LinearLayout>
+    </FrameLayout>
 
 </com.google.android.material.card.MaterialCardView>
