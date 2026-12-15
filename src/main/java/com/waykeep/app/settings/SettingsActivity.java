@@ -159,6 +159,11 @@ public class SettingsActivity extends AbstractActivity implements ChooseActivity
         } else {
             viewBinding.settingsSearchInput.removeTextChangedListener(searchWatcher);
             viewBinding.settingsSearchInput.setText("");
+            viewBinding.settingsSearchInput.clearFocus();
+            InputMethodManager keyboard = getSystemService(InputMethodManager.class);
+            if (keyboard != null) {
+                keyboard.hideSoftInputFromWindow(viewBinding.settingsSearchInput.getWindowToken(), 0);
+            }
             filterCurrentScreen("");
         }
     }
