@@ -1,34 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
-    android:layout_marginTop="8dp"
-    app:cardCornerRadius="16dp"
-    app:strokeWidth="0dp">
+    android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/memory_item_root"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:baselineAligned="false"
+        android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
+        android:minHeight="76dp"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
 
-        <ImageView
-            android:id="@+id/memory_item_mood"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:contentDescription="@null" />
+        <FrameLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp">
 
-        <ImageView
-            android:id="@+id/memory_item_photo"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginStart="10dp"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop" />
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/memory_item_route"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Waykeep.Thumb" />
+
+            <ImageView
+                android:id="@+id/memory_item_mood"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_mood_badge"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:padding="2dp"
+                tools:src="@drawable/mood_good_static" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -41,27 +55,36 @@
                 android:id="@+id/memory_item_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                tools:text="Sapporo Half Marathon" />
 
             <TextView
                 android:id="@+id/memory_item_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?android:attr/textColorSecondary" />
-
-            <TextView
-                android:id="@+id/memory_item_count"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:layout_marginTop="1dp"
+                android:fontFamily="@font/jetbrains_mono"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="9.5sp"
+                tools:text="SAT 12 DEC · 21.22 KM" />
         </LinearLayout>
 
-        <ImageView
-            android:id="@+id/memory_item_route"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:contentDescription="@null" />
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/memory_item_photo"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Waykeep.Thumb"
+            tools:src="@tools:sample/avatars" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant" />
+</LinearLayout>

@@ -1082,6 +1082,7 @@ limitations under the License.
     </plurals>
     <string name="memories_title">Memories</string>
     <string name="memories_empty">Runs you give a mood land here — a private timeline of how they felt.</string>
+    <string name="memories_empty_title">No memories yet</string>
     <string name="memory_prompt_title">How was it?</string>
     <string name="track_stopped_saved_on_device">Saved on this device · no upload</string>
     <string name="track_stopped_paused">paused</string>

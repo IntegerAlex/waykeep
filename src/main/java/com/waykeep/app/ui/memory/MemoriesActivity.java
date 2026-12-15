@@ -1,11 +1,10 @@
 package com.waykeep.app.ui.memory;
 
 import android.content.Context;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,28 +12,32 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.io.File;
+import java.time.ZonedDateTime;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.waykeep.app.R;
+import com.waykeep.app.TrackRecordedActivity;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.RunMemoryStore;
 import com.waykeep.app.data.TrackListIterator;
 import com.waykeep.app.data.models.DistanceFormatter;
 import com.waykeep.app.data.models.RunMemory;
 import com.waykeep.app.databinding.ActivityMemoriesBinding;
+import com.waykeep.app.databinding.MemoryItemBinding;
+import com.waykeep.app.databinding.MemoryMonthHeaderBinding;
 import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.ui.trackmap.TrackThumbnailLoader;
 import com.waykeep.app.util.FileUtils;
 import com.waykeep.app.util.IntentUtils;
-import com.waykeep.app.util.StringUtils;
-import com.waykeep.app.TrackRecordedActivity;
 
 /**
- * Private timeline of how runs felt: mood sticker, optional photo and the route,
- * newest first. Tapping a memory opens the track.
+ * Private timeline of how runs felt: route, mood badge and an optional photo,
+ * newest first and grouped by month. Tapping a memory opens the track.
  */
 public class MemoriesActivity extends AppCompatActivity {
 
@@ -48,6 +51,8 @@ public class MemoriesActivity extends AppCompatActivity {
         setContentView(viewBinding.getRoot());
 
         thumbnailLoader = new TrackThumbnailLoader(this);
+
+        viewBinding.memoriesToolbar.setNavigationOnClickListener(v -> finish());
 
         viewBinding.memoriesList.setLayoutManager(new LinearLayoutManager(this));
         loadMemories();
@@ -70,64 +75,107 @@ public class MemoriesActivity extends AppCompatActivity {
                 .toList());
         Collections.reverse(withMemories); // newest first
 
+        List<Row> rows = new ArrayList<>();
+        String lastMonth = null;
+        for (TrackListIterator.Item item : withMemories) {
+            String month = monthLabel(item);
+            if (!month.equals(lastMonth)) {
+                rows.add(Row.header(month));
+                lastMonth = month;
+            }
+            rows.add(Row.memory(item));
+        }
+
         viewBinding.memoriesEmpty.setVisibility(withMemories.isEmpty() ? View.VISIBLE : View.GONE);
-        viewBinding.memoriesList.setAdapter(new MemoriesAdapter(withMemories, memories));
+        viewBinding.memoriesList.setAdapter(new MemoriesAdapter(rows, memories));
     }
 
-    private class MemoriesAdapter extends RecyclerView.Adapter<MemoryViewHolder> {
+    private static String monthLabel(TrackListIterator.Item item) {
+        ZonedDateTime time = item.startTime().atZone(item.zoneOffset());
+        return time.getMonth().getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + time.getYear();
+    }
 
-        private final List<TrackListIterator.Item> items;
+    private static String dayLabel(TrackListIterator.Item item) {
+        ZonedDateTime time = item.startTime().atZone(item.zoneOffset());
+        return time.getDayOfMonth() + " "
+                + time.getMonth().getDisplayName(TextStyle.SHORT, Locale.getDefault());
+    }
+
+    /** A list row: either a month header or one memory. */
+    private record Row(int type, String header, TrackListIterator.Item item) {
+        static final int TYPE_HEADER = 0;
+        static final int TYPE_MEMORY = 1;
+
+        static Row header(String label) {
+            return new Row(TYPE_HEADER, label, null);
+        }
+
+        static Row memory(TrackListIterator.Item item) {
+            return new Row(TYPE_MEMORY, null, item);
+        }
+    }
+
+    private class MemoriesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+        private final List<Row> rows;
         private final Map<Long, RunMemory> memories;
 
-        MemoriesAdapter(List<TrackListIterator.Item> items, Map<Long, RunMemory> memories) {
-            this.items = items;
+        MemoriesAdapter(List<Row> rows, Map<Long, RunMemory> memories) {
+            this.rows = rows;
             this.memories = memories;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return rows.get(position).type();
         }
 
         @NonNull
         @Override
-        public MemoryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new MemoryViewHolder(LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.memory_item, parent, false));
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+            if (viewType == Row.TYPE_HEADER) {
+                return new MonthViewHolder(MemoryMonthHeaderBinding.inflate(inflater, parent, false));
+            }
+            return new MemoryViewHolder(MemoryItemBinding.inflate(inflater, parent, false));
         }
 
         @Override
-        public void onBindViewHolder(@NonNull MemoryViewHolder holder, int position) {
-            TrackListIterator.Item item = items.get(position);
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            Row row = rows.get(position);
+            if (holder instanceof MonthViewHolder monthHolder) {
+                monthHolder.binding.memoryMonthTitle.setText(row.header());
+                return;
+            }
+
+            TrackListIterator.Item item = row.item();
             RunMemory memory = memories.get(item.id().id());
             Context context = holder.itemView.getContext();
+            MemoryItemBinding binding = ((MemoryViewHolder) holder).binding;
 
-            holder.name.setText(item.name());
-            holder.detail.setText(StringUtils.formatDateTimeWithOffset(item.startTime().atOffset(item.zoneOffset())) + " · "
-                    + DistanceFormatter.Builder().setUnit(PreferencesUtils.getUnitSystem()).build(context)
-                    .formatDistance(item.totalDistance()));
+            binding.memoryItemName.setText(item.name());
+            DistanceFormatter formatter = DistanceFormatter.Builder()
+                    .setUnit(PreferencesUtils.getUnitSystem())
+                    .build(context);
+            binding.memoryItemDetail.setText(dayLabel(item) + " · "
+                    + formatter.formatDistance(item.totalDistance()));
 
-            holder.mood.setImageResource(moodDrawable(memory != null ? memory.mood() : -1));
+            binding.memoryItemMood.setImageResource(moodDrawable(memory != null ? memory.mood() : -1));
 
             List<String> photoNames = memory != null ? memory.photoNames() : List.of();
-            if (!photoNames.isEmpty()) {
-                File photo = new File(FileUtils.getPhotoDir(context, item.id()), photoNames.get(0));
-                if (photo.isFile()) {
-                    holder.photo.setImageURI(android.net.Uri.fromFile(photo));
-                    holder.photo.setVisibility(View.VISIBLE);
-                } else {
-                    holder.photo.setVisibility(View.GONE);
-                }
+            File photo = photoNames.isEmpty() ? null
+                    : new File(FileUtils.getPhotoDir(context, item.id()), photoNames.get(0));
+            if (photo != null && photo.isFile()) {
+                binding.memoryItemPhoto.setImageURI(Uri.fromFile(photo));
+                binding.memoryItemPhoto.setVisibility(View.VISIBLE);
             } else {
-                holder.photo.setVisibility(View.GONE);
-            }
-            if (photoNames.size() > 1) {
-                holder.count.setVisibility(View.VISIBLE);
-                holder.count.setText(context.getString(R.string.memory_photo_count, photoNames.size()));
-            } else {
-                holder.count.setVisibility(View.GONE);
+                binding.memoryItemPhoto.setImageDrawable(null);
+                binding.memoryItemPhoto.setVisibility(View.GONE);
             }
 
-            int side = Math.round(72 * context.getResources().getDisplayMetrics().density);
-            thumbnailLoader.load(item.id(), side, side, bitmap -> {
-                holder.route.setImageBitmap(bitmap);
-                holder.route.setVisibility(bitmap != null ? View.VISIBLE : View.GONE);
-            });
+            int side = Math.round(56 * context.getResources().getDisplayMetrics().density);
+            thumbnailLoader.load(item.id(), side, side, bitmap ->
+                    binding.memoryItemRoute.setImageBitmap(bitmap));
 
             holder.itemView.setOnClickListener(v -> startActivity(
                     IntentUtils.newIntent(MemoriesActivity.this, TrackRecordedActivity.class)
@@ -136,7 +184,7 @@ public class MemoriesActivity extends AppCompatActivity {
 
         @Override
         public int getItemCount() {
-            return items.size();
+            return rows.size();
         }
     }
 
@@ -151,23 +199,23 @@ public class MemoriesActivity extends AppCompatActivity {
         };
     }
 
+    private static class MonthViewHolder extends RecyclerView.ViewHolder {
+
+        final MemoryMonthHeaderBinding binding;
+
+        MonthViewHolder(@NonNull MemoryMonthHeaderBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+
     private static class MemoryViewHolder extends RecyclerView.ViewHolder {
 
-        final ImageView mood;
-        final ImageView photo;
-        final TextView name;
-        final TextView detail;
-        final TextView count;
-        final ImageView route;
+        final MemoryItemBinding binding;
 
-        MemoryViewHolder(@NonNull View itemView) {
-            super(itemView);
-            mood = itemView.findViewById(R.id.memory_item_mood);
-            photo = itemView.findViewById(R.id.memory_item_photo);
-            name = itemView.findViewById(R.id.memory_item_name);
-            detail = itemView.findViewById(R.id.memory_item_detail);
-            count = itemView.findViewById(R.id.memory_item_count);
-            route = itemView.findViewById(R.id.memory_item_route);
+        MemoryViewHolder(@NonNull MemoryItemBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }
