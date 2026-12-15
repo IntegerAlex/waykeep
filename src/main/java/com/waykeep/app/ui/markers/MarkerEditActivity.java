@@ -245,7 +245,7 @@ public class MarkerEditActivity extends AbstractActivity {
             insertPhotoMenuItem.setVisible(!isPhotoSet);
             insertGalleryImgMenuItem.setVisible(!isPhotoSet);
         }
-        viewBinding.markerEditPhotoDelete.setVisibility(isPhotoSet ? View.VISIBLE : View.GONE);
+        viewBinding.markerEditPhotoContainer.setVisibility(isPhotoSet ? View.VISIBLE : View.GONE);
     }
 
     /**

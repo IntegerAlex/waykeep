@@ -44,7 +44,9 @@ limitations under the License.
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="8dp">
+                android:paddingStart="16dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
@@ -100,36 +102,32 @@ limitations under the License.
 
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <RelativeLayout
-                    android:layout_width="wrap_content"
+                <FrameLayout
+                    android:id="@+id/marker_edit_photo_container"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
+                    android:layout_marginTop="8dp">
 
-                    <ImageView
+                    <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/marker_edit_photo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentTop="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentBottom="true"
-                        android:adjustViewBounds="true"
+                        android:layout_width="match_parent"
+                        android:layout_height="160dp"
                         android:contentDescription="@string/image_photo_marker"
-                        android:scaleType="fitStart" />
+                        android:scaleType="centerCrop"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Waykeep.Thumb" />
 
                     <ImageView
                         android:id="@+id/marker_edit_photo_delete"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:layout_alignParentTop="true"
-                        android:layout_alignParentEnd="true"
+                        android:layout_gravity="top|end"
                         android:layout_marginTop="8dp"
                         android:layout_marginEnd="8dp"
                         android:background="@drawable/shape_circle_darkgray"
                         android:contentDescription="@string/marker_photo_remove"
                         android:padding="12dp"
                         android:src="@drawable/ic_delete_forever_24dp" />
-                </RelativeLayout>
+                </FrameLayout>
             </LinearLayout>
         </ScrollView>
 

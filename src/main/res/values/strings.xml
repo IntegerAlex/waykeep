@@ -828,6 +828,7 @@ limitations under the License.
     <string name="map_cache_size">%1$s used</string>
     <string name="map_cache_cleared">Tile cache cleared.</string>
     <string name="marker_sheet_open_details">Open details</string>
+    <string name="marker_detail_track_meta">%1$s · %2$s</string>
     <string name="marker_sheet_photo">Marker photo</string>
     <!-- Track Edit -->
     <string name="track_edit_activity_type">Activity type (e.g. hiking)</string>

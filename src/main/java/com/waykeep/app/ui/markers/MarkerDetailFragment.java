@@ -28,15 +28,21 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.core.view.MenuProvider;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.Lifecycle;
 
 import com.waykeep.app.R;
+import com.waykeep.app.TrackRecordedActivity;
 import com.waykeep.app.data.ContentProviderUtils;
+import com.waykeep.app.data.models.DistanceFormatter;
 import com.waykeep.app.data.models.Marker;
+import com.waykeep.app.data.models.Track;
 import com.waykeep.app.databinding.MarkerDetailFragmentBinding;
+import com.waykeep.app.settings.PreferencesUtils;
 import com.waykeep.app.share.ShareUtils;
+import com.waykeep.app.ui.trackmap.TrackThumbnailLoader;
 import com.waykeep.app.util.IntentUtils;
 import com.waykeep.app.util.StringUtils;
 
@@ -56,6 +62,8 @@ public class MarkerDetailFragment extends Fragment {
 
     private Marker.Id markerId;
     private Marker marker;
+
+    private TrackThumbnailLoader routeLoader;
 
     private MarkerDetailFragmentBinding viewBinding;
 
@@ -79,6 +87,7 @@ public class MarkerDetailFragment extends Fragment {
             return;
         }
         contentProviderUtils = new ContentProviderUtils(getContext());
+        routeLoader = new TrackThumbnailLoader(requireContext());
     }
 
     @Override
@@ -152,6 +161,9 @@ public class MarkerDetailFragment extends Fragment {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (routeLoader != null) {
+            routeLoader.evictAll();
+        }
         markerId = null;
         marker = null;
     }
@@ -167,7 +179,7 @@ public class MarkerDetailFragment extends Fragment {
     }
 
     private void updateMenuItems() {
-        if (shareMarkerImageMenuItem != null) { // MenuProvider might not yet been initialized.
+        if (shareMarkerImageMenuItem != null && marker != null) { // MenuProvider might not yet been initialized.
             shareMarkerImageMenuItem.setEnabled(marker.photoUrl() != null);
         }
     }
@@ -181,15 +193,86 @@ public class MarkerDetailFragment extends Fragment {
     }
 
     private void updateUi() {
-        if (marker.photoUrl() != null) {
-            viewBinding.markerDetailMarkerPhoto.setImageURI(marker.photoUrl());
-        } else {
-            viewBinding.markerDetailMarkerPhoto.setImageDrawable(MarkerUtils.getDefaultPhoto(getContext()));
+        if (viewBinding == null || marker == null) {
+            return;
         }
 
+        viewBinding.markerDetailMarkerName.setText(marker.name());
         viewBinding.markerDetailMarkerTypeLocalized.setText(marker.typeLocalized());
-        viewBinding.markerDetailMarkerDescription.setText(marker.description());
-
         viewBinding.markerDetailMarkerLocation.setText(StringUtils.formatCoordinate(getContext(), marker.position()));
+
+        if (marker.position().time() != null) {
+            java.time.Instant time = marker.position().time();
+            viewBinding.markerDetailMarkerTime.setText(StringUtils.formatDateTimeWithOffset(
+                    time.atOffset(java.time.ZoneId.systemDefault().getRules().getOffset(time))));
+            viewBinding.markerDetailMarkerTime.setVisibility(View.VISIBLE);
+        } else {
+            viewBinding.markerDetailMarkerTime.setVisibility(View.GONE);
+        }
+
+        String description = marker.description();
+        viewBinding.markerDetailMarkerDescription.setText(description);
+        viewBinding.markerDetailMarkerDescription.setVisibility(
+                description == null || description.isEmpty() ? View.GONE : View.VISIBLE);
+
+        if (marker.photoUrl() != null) {
+            viewBinding.markerDetailMarkerPhoto.setImageURI(marker.photoUrl());
+            viewBinding.markerDetailMarkerPhoto.setVisibility(View.VISIBLE);
+        } else {
+            viewBinding.markerDetailMarkerPhoto.setImageDrawable(null);
+            viewBinding.markerDetailMarkerPhoto.setVisibility(View.GONE);
+        }
+
+        bindTrackRow();
+        loadRoute();
+    }
+
+    /** The track the marker belongs to, as one tappable row back to the track. */
+    private void bindTrackRow() {
+        Track track = contentProviderUtils.getTrack(marker.trackId());
+        if (track == null) {
+            viewBinding.markerDetailOpenTrack.setVisibility(View.GONE);
+            return;
+        }
+        viewBinding.markerDetailOpenTrack.setVisibility(View.VISIBLE);
+        viewBinding.markerDetailTrackName.setText(track.name());
+
+        DistanceFormatter formatter = DistanceFormatter.Builder()
+                .setUnit(PreferencesUtils.getUnitSystem())
+                .setDecimalPlaces(2)
+                .build(requireContext());
+        viewBinding.markerDetailTrackMeta.setText(getString(R.string.marker_detail_track_meta,
+                formatter.formatDistance(track.statistics().totalDistance()),
+                StringUtils.formatElapsedTime(track.statistics().movingDuration())));
+        viewBinding.markerDetailOpenTrack.setOnClickListener(v ->
+                startActivity(IntentUtils.newIntent(requireContext(), TrackRecordedActivity.class)
+                        .putExtra(TrackRecordedActivity.EXTRA_TRACK_ID, track.id())));
+    }
+
+    /** Route banner with the marker pinned where it actually is on the track. */
+    private void loadRoute() {
+        if (viewBinding == null) {
+            return;
+        }
+        OneShotPreDrawListener.add(viewBinding.markerDetailMarkerRoute, () -> {
+            if (viewBinding == null) {
+                return;
+            }
+            int width = viewBinding.markerDetailMarkerRoute.getWidth();
+            int height = viewBinding.markerDetailMarkerRoute.getHeight();
+            if (width <= 0 || height <= 0) {
+                return;
+            }
+            float density = getResources().getDisplayMetrics().density;
+            routeLoader.loadWithPin(marker.trackId(), width, height,
+                    Math.round(16 * density), Math.round(3 * density), marker.position(), bitmap -> {
+                        if (viewBinding == null) {
+                            return;
+                        }
+                        View banner = (View) viewBinding.markerDetailMarkerRoute.getParent();
+                        banner.setVisibility(bitmap != null ? View.VISIBLE : View.GONE);
+                        viewBinding.markerDetailMarkerRoute.setImageBitmap(bitmap);
+                    });
+        });
     }
 }

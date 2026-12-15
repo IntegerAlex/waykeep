@@ -19,8 +19,10 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import com.waykeep.app.R;
 import com.waykeep.app.data.ContentProviderUtils;
 import com.waykeep.app.data.TrackPointIterator;
+import com.waykeep.app.data.models.Position;
 import com.waykeep.app.data.models.Track;
 import com.waykeep.app.data.models.TrackPoint;
 import com.waykeep.app.settings.PreferencesUtils;
@@ -73,7 +75,7 @@ public class TrackThumbnailLoader {
     }
 
     public void load(@NonNull Track.Id trackId, int widthPx, int heightPx, @NonNull Callback callback) {
-        load(trackId, widthPx, heightPx, paddingPx, strokeWidthPx, false, callback);
+        load(trackId, widthPx, heightPx, paddingPx, strokeWidthPx, false, null, callback);
     }
 
     /**
@@ -82,7 +84,7 @@ public class TrackThumbnailLoader {
      */
     public void load(@NonNull Track.Id trackId, int widthPx, int heightPx, int insetPx,
                      int strokePx, @NonNull Callback callback) {
-        load(trackId, widthPx, heightPx, insetPx, strokePx, false, callback);
+        load(trackId, widthPx, heightPx, insetPx, strokePx, false, null, callback);
     }
 
     /**
@@ -91,11 +93,21 @@ public class TrackThumbnailLoader {
      */
     public void loadPaceColored(@NonNull Track.Id trackId, int widthPx, int heightPx, int insetPx,
                                 int strokePx, @NonNull Callback callback) {
-        load(trackId, widthPx, heightPx, insetPx, strokePx, true, callback);
+        load(trackId, widthPx, heightPx, insetPx, strokePx, true, null, callback);
+    }
+
+    /**
+     * Pace-coloured route with a pin at {@code pinPosition} - used where the route is shown
+     * as context for one point (a marker detail).
+     */
+    public void loadWithPin(@NonNull Track.Id trackId, int widthPx, int heightPx, int insetPx,
+                            int strokePx, @NonNull Position pinPosition, @NonNull Callback callback) {
+        load(trackId, widthPx, heightPx, insetPx, strokePx, true, pinPosition, callback);
     }
 
     private void load(@NonNull Track.Id trackId, int widthPx, int heightPx, int insetPx,
-                      int strokePx, boolean paceColored, @NonNull Callback callback) {
+                      int strokePx, boolean paceColored, @Nullable Position pinPosition,
+                      @NonNull Callback callback) {
         if (widthPx <= 0 || heightPx <= 0) {
             callback.onThumbnail(null);
             return;
@@ -103,8 +115,11 @@ public class TrackThumbnailLoader {
 
         RouteColor routeColor = PreferencesUtils.getRouteColor();
         int strokeColor = ContextCompat.getColor(appContext, routeColor.colorRes());
+        String pin = pinPosition != null && pinPosition.hasLocation()
+                ? ":" + Math.round(pinPosition.latitude() * 1e5) + "," + Math.round(pinPosition.longitude() * 1e5)
+                : "";
         String key = trackId.id() + ":" + widthPx + "x" + heightPx + ":" + routeColor.name()
-                + ":" + insetPx + ":" + strokePx + (paceColored ? ":pace" : "");
+                + ":" + insetPx + ":" + strokePx + (paceColored ? ":pace" : "") + pin;
         Bitmap cached = cache.get(key);
         if (cached != null) {
             callback.onThumbnail(cached);
@@ -112,7 +127,8 @@ public class TrackThumbnailLoader {
         }
 
         EXECUTOR.execute(() -> {
-            Bitmap bitmap = render(trackId, widthPx, heightPx, strokeColor, insetPx, strokePx, paceColored);
+            Bitmap bitmap = render(trackId, widthPx, heightPx, strokeColor, insetPx, strokePx,
+                    paceColored, pinPosition);
             if (bitmap != null) {
                 cache.put(key, bitmap);
             }
@@ -125,7 +141,8 @@ public class TrackThumbnailLoader {
     }
 
     private Bitmap render(Track.Id trackId, int widthPx, int heightPx, int strokeColor,
-                          int paddingPx, int strokeWidthPx, boolean paceColored) {
+                          int paddingPx, int strokeWidthPx, boolean paceColored,
+                          @Nullable Position pinPosition) {
         List<double[]> points = new ArrayList<>();
         double minLat = Double.MAX_VALUE, maxLat = -Double.MAX_VALUE;
         double minLon = Double.MAX_VALUE, maxLon = -Double.MAX_VALUE;
@@ -209,7 +226,31 @@ public class TrackThumbnailLoader {
         dot.setColor(strokeColor);
         canvas.drawCircle(xs[0], ys[0], strokeWidthPx, dot);
 
+        if (pinPosition != null && pinPosition.hasLocation()) {
+            drawPin(canvas, (float) (offsetX + (pinPosition.longitude() - minLon) * lonScale * scale),
+                    (float) (offsetY + (maxLat - pinPosition.latitude()) * scale));
+        }
+
         return bitmap;
+    }
+
+    /** Marker pin: asphalt halo, light ring, accent dot - readable on any route colour. */
+    private void drawPin(Canvas canvas, float x, float y) {
+        float density = appContext.getResources().getDisplayMetrics().density;
+        Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        halo.setStyle(Paint.Style.FILL);
+        halo.setColor(0xFF0E1623);
+        canvas.drawCircle(x, y, 8 * density, halo);
+
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(Paint.Style.FILL);
+        ring.setColor(0xFFE8EDEA);
+        canvas.drawCircle(x, y, 5.5f * density, ring);
+
+        Paint pin = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pin.setStyle(Paint.Style.FILL);
+        pin.setColor(appContext.getColor(R.color.waykeep_cyan));
+        canvas.drawCircle(x, y, 3.5f * density, pin);
     }
 
     /**
