@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decorative location line for the first-run permission page. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="150dp"
+    android:viewportWidth="320"
+    android:viewportHeight="150">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M40,110 C90,60 150,120 200,70 S270,40 285,80"
+        android:strokeColor="@color/waykeep_cyan"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <path
+        android:fillAlpha="0.18"
+        android:fillColor="@color/waykeep_cyan"
+        android:pathData="M158,82 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0" />
+    <path
+        android:fillColor="@color/waykeep_cyan"
+        android:pathData="M172,82 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+</vector>

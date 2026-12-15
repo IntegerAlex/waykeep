@@ -33,16 +33,6 @@ public class IntroductionActivity extends AbstractActivity {
             finish();
         }
 
-        viewBinding.nextButton.setOnClickListener(v -> {
-            int nextItemId = viewBinding.introductionViewPager.getCurrentItem() + 1;
-            if (nextItemId < viewBinding.introductionViewPager.getAdapter().getItemCount()) {
-                viewBinding.introductionViewPager.setCurrentItem(nextItemId);
-            } else {
-                PreferencesUtils.setShowIntroduction(false);
-                startActivity(IntentUtils.newIntent(this, TrackListActivity.class));
-                finish();
-            }
-        });
         viewBinding.introductionViewPager.setAdapter(new CustomFragmentPagerAdapter(this));
         viewBinding.introductionViewPager.setUserInputEnabled(false);
     }
@@ -52,6 +42,23 @@ public class IntroductionActivity extends AbstractActivity {
     protected View createRootView() {
         viewBinding = IntroductionBinding.inflate(getLayoutInflater());
         return viewBinding.getRoot();
+    }
+
+    /** Moves to the next page, or finishes onboarding after the last one. */
+    void advance() {
+        int nextItemId = viewBinding.introductionViewPager.getCurrentItem() + 1;
+        if (viewBinding.introductionViewPager.getAdapter() != null
+                && nextItemId < viewBinding.introductionViewPager.getAdapter().getItemCount()) {
+            viewBinding.introductionViewPager.setCurrentItem(nextItemId);
+        } else {
+            finishIntroduction();
+        }
+    }
+
+    void finishIntroduction() {
+        PreferencesUtils.setShowIntroduction(false);
+        startActivity(IntentUtils.newIntent(this, TrackListActivity.class));
+        finish();
     }
 
     @Override
@@ -64,7 +71,7 @@ public class IntroductionActivity extends AbstractActivity {
 
         private static final List<FragmentCreator> fragmentCreators = List.of(
                 WelcomeFragment::newInstance,
-                OSMDashboardFragment::newInstance
+                LocationPermissionFragment::newInstance
         );
 
         public CustomFragmentPagerAdapter(@NonNull FragmentActivity fa) {

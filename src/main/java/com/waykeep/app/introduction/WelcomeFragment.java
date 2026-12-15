@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment;
 
 import com.waykeep.app.databinding.WelcomeBinding;
 
+/** First-run page one: what Waykeep is and the three facts that define it. */
 public class WelcomeFragment extends Fragment {
 
     public static WelcomeFragment newInstance() {
@@ -19,19 +20,29 @@ public class WelcomeFragment extends Fragment {
     private WelcomeBinding viewBinding;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
-
-    @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         viewBinding = WelcomeBinding.inflate(inflater, container, false);
         return viewBinding.getRoot();
     }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        viewBinding.welcomeContinue.setOnClickListener(v -> {
+            if (getActivity() instanceof IntroductionActivity activity) {
+                activity.advance();
+            }
+        });
+        viewBinding.welcomeSkip.setOnClickListener(v -> {
+            if (getActivity() instanceof IntroductionActivity activity) {
+                activity.finishIntroduction();
+            }
+        });
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
         viewBinding = null;
     }
 }
