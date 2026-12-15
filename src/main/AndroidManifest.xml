@@ -397,7 +397,9 @@ limitations under the License.
 
         <activity android:name=".io.file.exporter.ExportActivity" />
 
-        <activity android:name=".settings.SettingsActivity" />
+        <activity
+            android:name=".settings.SettingsActivity"
+            android:theme="@style/ThemeOverlay.Waykeep.Settings" />
         <activity
             android:name=".settings.CustomActivityTypesActivity"
             android:exported="false"

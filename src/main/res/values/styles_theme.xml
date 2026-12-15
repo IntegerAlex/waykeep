@@ -95,6 +95,18 @@
     <style name="Widget.OpenTracks.BottomAppBarOled" parent="Widget.Material3.BottomAppBar">
         <item name="elevation">0dp</item>
     </style>
+
+    <!-- Settings: preference rows speak the app's type and ink, not the platform's. -->
+    <style name="ThemeOverlay.Waykeep.Settings" parent="">
+        <item name="android:textAppearanceListItem">@style/TextAppearance.Waykeep.PreferenceTitle</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.Waykeep.PreferenceTitle" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
     <style name="SplashTheme" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splashscreen_background</item>
 
