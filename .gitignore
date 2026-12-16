@@ -93,3 +93,6 @@ node_modules/
 
 # Agent scratch (plans, ledgers, review packages)
 .superpowers/
+
+# Local research notes (untracked by design)
+docs/research/1.6-research.md
