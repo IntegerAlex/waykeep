@@ -46,6 +46,7 @@ public class TourOverlay extends FrameLayout {
     private static final int SCRIM_COLOR = 0xB3000000;
 
     private final Activity activity;
+    private final String surface;
     private final List<Step> steps;
     private final OnFinish onFinish;
 
@@ -59,9 +60,11 @@ public class TourOverlay extends FrameLayout {
 
     private int index = 0;
 
-    public TourOverlay(@NonNull Activity activity, @NonNull List<Step> steps, @Nullable OnFinish onFinish) {
+    public TourOverlay(@NonNull Activity activity, @NonNull String surface,
+                       @NonNull List<Step> steps, @Nullable OnFinish onFinish) {
         super(activity);
         this.activity = activity;
+        this.surface = surface;
         this.steps = steps;
         this.onFinish = onFinish;
 
@@ -109,7 +112,7 @@ public class TourOverlay extends FrameLayout {
 
         Rect spotlight = targetRect(target);
         spotlightView.setSpotlight(spotlight);
-        stepLabel.setText(getContext().getString(R.string.tour_step, i + 1, steps.size()));
+        stepLabel.setText(getContext().getString(R.string.tour_step, i + 1, steps.size(), surface));
         title.setText(step.title());
         body.setText(step.body());
         renderDots(i);

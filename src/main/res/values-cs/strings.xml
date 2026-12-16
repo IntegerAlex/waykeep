@@ -520,7 +520,6 @@ limitations under the License.
     <string name="settings_stats_units_nautical">Námořní (NM, ft)</string>
     <string name="report_bug">Nahlásit chybu</string>
     <string name="settings_announcements_lap_heart_rate">Srdeční tep kola</string>
-    <string name="introduction_osm_dashboard">OpenTracks sám o sobě mapu neposkytuje. Pro zobrazení záznamů na mapě si nainstalujte OSMDashboard.</string>
     <string name="help_data_google_play_services_content">Ne</string>
     <string name="description_speed_nautical">Rychlost (uzly)</string>
     <string name="settings_export_filename_title">Formát názvu souboru</string>

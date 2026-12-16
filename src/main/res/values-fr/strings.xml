@@ -612,7 +612,6 @@ Si le dispositif GPS signale des données inexactes (par exemple, la localisatio
     </string>
     <string name="settings_public_api_package_title">Nom du paquet pour l\'API Publique</string>
     <string name="track_delete_number_of_tracks">%1$d tracés</string>
-    <string name="introduction_osm_dashboard">OpenTracks ne fournit pas de carte en tant que telle. Veuillez installer OSMDashboard pour visualiser vos tracés sur une carte.</string>
     <string name="help_data_google_play_services_content">Non</string>
     <string name="settings_stats_units_imperial_meter">Unités impériales (miles, m)</string>
     <string name="menu_export_all_one_file">Tout exporter (En un seul fichier)</string>

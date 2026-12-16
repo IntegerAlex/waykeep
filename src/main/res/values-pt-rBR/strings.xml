@@ -472,7 +472,6 @@
     <string name="settings_announcements_average_heart_rate">Frequência cardíaca média</string>
     <string name="settings_announcements_lap_heart_rate">Frequência cardíaca da volta</string>
     <string name="track_delete_number_of_tracks">%1$d trilhas</string>
-    <string name="introduction_osm_dashboard">O próprio OpenTracks não fornece um mapa. Instale o OSMDashboard para visualizar suas gravações em um mapa.</string>
     <string name="description_pace_nautical">Ritmo (min/NM)</string>
     <string name="settings_public_api_package_title">Nome do pacote para API pública</string>
     <string name="value_float_knots_recommended">%1$.1f nós (recomendado)</string>

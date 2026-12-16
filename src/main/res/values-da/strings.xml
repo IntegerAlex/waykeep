@@ -592,7 +592,6 @@ limitations under the License.
     <string name="error_crash_title">%1$s gik ned</string>
     <string name="share_crash_report">Del fejlrapport</string>
     <string name="report_bug">Rapporter fejl</string>
-    <string name="introduction_osm_dashboard">OpenTracks indeholder ikke selv et kort. Installer venligst OSMDashboard for at se registreringer på et kort.</string>
     <string name="settings_recording_location_distance_summary">%1$s mellem registrerede lokationer</string>
     <string name="settings_announcements_lap_power">Omgangseffekt</string>
     <string name="power_x_watt">Power {x, plural, =1 {1 watt} other {# watt} }</string>

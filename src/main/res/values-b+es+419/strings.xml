@@ -567,7 +567,6 @@
     <string name="report_bug">Reportar fallo</string>
     <string name="show_on_dashboard">API del panel de control de OpenTracks</string>
     <string name="show_on_dashboard_not_installed">No se encontró instalada alguna aplicación que soporte la API del panel de control de OpenTracks.</string>
-    <string name="introduction_osm_dashboard">OpenTracks no provee mapas por sí mismo. Instala OSMDashboard para ver tus registros en un mapa.</string>
     <string name="settings_recording_min_sampling_interval_title">Intervalo de tiempo de muestreo</string>
     <string name="settings_recording_location_distance_summary">%1$s entre ubicaciones registradas</string>
     <string name="settings_announcements_lap_power">Potencia por vuelta</string>

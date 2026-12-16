@@ -536,7 +536,6 @@ limitations under the License.
     <string name="total_distance">Загальна відстань</string>
     <string name="current_heart_rate">Поточний пульс</string>
     <string name="show_on_dashboard">OpenTracks Dashboard API</string>
-    <string name="introduction_osm_dashboard">Сам OpenTracks не надає карти. Установіть OSMDashboard, щоб переглядати свої записи на карті.</string>
     <string name="show_on_dashboard_not_installed">Не встановлено програму, що підтримує OpenTracks Dashboard API.</string>
     <string name="value_float_knots_recommended">%1$.1f вузлів (рекомендовано)</string>
     <string name="sensor_state_power_max">Макс. потужність</string>

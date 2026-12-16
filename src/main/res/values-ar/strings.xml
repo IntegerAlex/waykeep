@@ -374,7 +374,6 @@ limitations under the License.
     <string name="instant_export_enabled_title">التصدير الفوري بعد التمرين</string>
     <string name="no_compatible_file_manager_installed">لا يوجد مدير ملفات متوافق مثبت</string>
     <string name="no_compatible_gallery_installed">لا يوجد تطبيق معرض صور متوافق مثبت</string>
-    <string name="introduction_osm_dashboard">المسارات المفتوحة نفسه لا يوفر خريطة. يرجى تثبيت OSMDashboard لعرض تسجيلاتك على خريطة.</string>
     <plurals name="generic_completed_with_errors">
         <item quantity="zero">اكتمل مع واحد</item>
         <item quantity="one">اكتمل مع %1$d خطأ</item>

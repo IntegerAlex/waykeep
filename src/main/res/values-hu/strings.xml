@@ -501,7 +501,6 @@ limitations under the License.
     <string name="settings_import_export_summary">Importálás, exportálás, automatikus Exportálás</string>
     <string name="settings_ui_dynamic_colors_title">Dinamikus színek</string>
     <string name="settings_recording_min_required_accuracy_summary">A hely figyelmen kívül marad, ha a pontossága nagyobb, mint %1$s</string>
-    <string name="introduction_osm_dashboard">Az OpenTracks önmagában nem szolgáltat térképet. Telepítse az OSMDashboardot a felvételek térképen történő megjelenítéséhez.</string>
     <string name="settings_recording_idle_timeout_title">Tétlenségi küszöbérték</string>
     <string name="settings_announcements_totaltime_frequency">Időintervallum</string>
     <string name="settings_sensor_bluetooth_service_filter_off">Az összes felderíthető Bluetooth-eszköz megjelenítése</string>

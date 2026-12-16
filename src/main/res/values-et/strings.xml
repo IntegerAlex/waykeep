@@ -588,7 +588,6 @@ limitations under the License.
     <string name="voiceDistance">{n, plural, =1 {1 } other {{n,number,#.0}} }</string>
     <string name="show_on_dashboard">OpenTracksi juhtpaneeli API</string>
     <string name="show_on_dashboard_not_installed">Pole paigaldatud ühtegi rakendust, mis toetaks OpenTracksi juhtpaneeli API-t.</string>
-    <string name="introduction_osm_dashboard">Kaardi kuvamine pole OpenTracks-i automaatselt lisatud. Oma salvestiste kaardil vaatamiseks palun paigalda OSMDashboard.</string>
     <string name="settings_recording_min_sampling_interval_title">Proovivõtu ajavahemik</string>
     <string name="description_sensor_temperature">Temperatuur (Celsius)</string>
     <string name="sensor_state_temperature">Termomeeter</string>

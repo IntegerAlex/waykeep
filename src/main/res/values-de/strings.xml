@@ -567,7 +567,6 @@ Meldet das GPS-Gerät ungenaue Daten (z.B. Standort, Geschwindigkeit, Höhe), ka
     <string name="unit_knots">kn</string>
     <string name="voice_per_nautical_mile">pro nautische Meile</string>
     <string name="show_on_dashboard">OpenTracks Dashboard API</string>
-    <string name="introduction_osm_dashboard">OpenTracks selbst stellt keine Karte bereit. Bitte installieren Sie OSMDashboard, um Ihre Aufnahmen auf einer Karte anzuzeigen.</string>
     <string name="value_float_mile_hour">%1$.1f mi/h</string>
     <string name="voiceDistanceNauticalMilesPlural">{n, plural, =1 {1 nautische Meile} other {{n,number,#.0} nautische Meilen} }</string>
     <string name="value_float_knots">%1$.1f Knoten</string>

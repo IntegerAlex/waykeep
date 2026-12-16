@@ -495,7 +495,7 @@ public class TrackListActivity extends AbstractTrackDeleteActivity implements Co
                 new TourOverlay.Step(R.id.track_list_fab_action, getString(R.string.tour_record_title), getString(R.string.tour_record_body))
         );
         // The targets need to be laid out before their position can be read.
-        viewBinding.getRoot().post(() -> new TourOverlay(this, steps, null).show());
+        viewBinding.getRoot().post(() -> new TourOverlay(this, getString(R.string.tour_surface_home), steps, null).show());
     }
 
     @Override

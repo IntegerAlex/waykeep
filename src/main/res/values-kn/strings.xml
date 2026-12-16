@@ -527,7 +527,6 @@
     <string name="voiceSpeedKilometersPerHourPlural">{n, ಬಹುವಚನ, =1 {1 ಕಿಲೋಮೀಟರ್ ಪ್ರತಿ ಗಂಟೆಗೆ} ಇತರೆ {{n,ಸಂಖ್ಯೆ,#.0} ಗಂಟೆಗೆ ಕಿಲೋಮೀಟರ್}}</string>
     <string name="voiceSpeedMKnotsPlural">{n, ಬಹುವಚನ, =1 {1 ಗಂಟು} ಇತರ {{n,ಸಂಖ್ಯೆ,#.0} ಗಂಟುಗಳು}}</string>
     <string name="waypoint_type_gas_station">ಅನಿಲ ನಿಲ್ದಾಣ</string>
-    <string name="introduction_osm_dashboard">OpenTracks ಸ್ವತಃ ನಕ್ಷೆಯನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ. ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ರೆಕಾರ್ಡಿಂಗ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು OSMDashboard ಅನ್ನು ಸ್ಥಾಪಿಸಿ.</string>
     <string name="settings_recording_min_sampling_interval_title">ಮಾದರಿ ಸಮಯದ ಮಧ್ಯಂತರ</string>
     <string name="settings_recording_location_distance_summary">ರೆಕಾರ್ಡ್ ಮಾಡಿದ ಸ್ಥಳಗಳ ನಡುವೆ %1$s</string>
 </resources>

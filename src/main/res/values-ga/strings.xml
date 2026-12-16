@@ -282,7 +282,6 @@
     <string name="report_bug">Tuairiscigh fabht</string>
     <string name="share_crash_report">Comhroinn tuairisc tuairteála</string>
     <string name="no_compatible_file_manager_installed">Níl aon bhainisteoir comhad comhoiriúnach suiteáilte</string>
-    <string name="introduction_osm_dashboard">OpenTracks féin nach bhfuil a chur ar fáil léarscáil. Suiteáilsdashboard chun do thaifeadtaí a fheiceáil ar léarscáil.</string>
     <string name="about_third_party_data">Sonraí tríú páirtí</string>
     <string name="help_feature_content">* cruthaigh rianta GPS
 \n * úsáid braiteoir ráta croí (Bluetooth le amháin)

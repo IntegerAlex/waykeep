@@ -495,5 +495,4 @@
     <string name="report_bug">Relatório de problema</string>
     <string name="show_on_dashboard">Painel API do OpenTracks</string>
     <string name="show_on_dashboard_not_installed">Nenhuma aplicação compatível com o painel API do OpenTracks instalado.</string>
-    <string name="introduction_osm_dashboard">O próprio OpenTracks não fornece um mapa. Instale o OSMDashboard para visualizar as suas gravações num mapa.</string>
 </resources>

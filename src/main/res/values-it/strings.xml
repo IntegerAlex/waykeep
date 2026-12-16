@@ -526,7 +526,6 @@ Infatti, un\'applicazione deve supportare <i>ACTION_VIEW</i> con MIME <i>applica
     <string name="share_crash_report">Condividi il report d\'errore</string>
     <string name="report_bug">Segnala un problema</string>
     <string name="show_on_dashboard">OpenTracks Dashboard API</string>
-    <string name="introduction_osm_dashboard">OpenTracks non fornisce mappe. Installa OSMDashboard per visualizzare le tue registrazioni su una mappa.</string>
     <string name="show_on_dashboard_not_installed">Nessuna delle applicazioni installate supporta l\'API di OpenTracks Dashboard.</string>
     <string name="settings_locale_title">Lingua</string>
     <string name="settings_locale_system_default">Default di sistema</string>

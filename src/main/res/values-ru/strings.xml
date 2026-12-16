@@ -569,7 +569,6 @@ limitations under the License.
     <string name="permission_recording_failed">OpenTracks требуется разрешение на доступ к информации о вашем местоположении и устройствах поблизости.</string>
     <string name="sensor_state_cadence_unit">об/мин</string>
     <string name="voiceIdle">Переход в режим без движения.</string>
-    <string name="introduction_osm_dashboard">В OpenTracks не предусмотрена карта. Пожалуйста, установите OSMDashboard для просмотра ваших записей на карте.</string>
     <string name="voiceHoursPlural">{n, plural, =1 {1 час} few {{n,number} часа} other {{n,number} часов} }</string>
     <string name="settings_announcements_idle_title">Без движения</string>
     <string name="settings_recording_idle_timeout_title">Предел периода без движения</string>

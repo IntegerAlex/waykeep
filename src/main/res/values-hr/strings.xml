@@ -494,7 +494,6 @@ limitations under the License.
     <string name="generic_dismiss">Odbaci</string>
     <string name="pace">Tempo</string>
     <string name="instant_export_enabled_title">Direktan izvoz nakon treninga</string>
-    <string name="introduction_osm_dashboard">OpenTracks sam po sebi ne nudi kartu. Instaliraj OSMDashboard za prikaz tvojih snimki na karti.</string>
     <string name="report_bug">Prijavi grešku</string>
     <string name="value_float_knots">%1$.1f čvorova</string>
     <string name="stats_custom_layout_default_layout">Standardni raspored</string>

@@ -603,5 +603,4 @@ limitations under the License.
     <string name="error_crash_title">%1$s falharam</string>
     <string name="share_crash_report">Compartilhar relatório de falha</string>
     <string name="show_on_dashboard_not_installed">Nenhuma aplicação compatível com o painel API do OpenTracks instalado.</string>
-    <string name="introduction_osm_dashboard">O próprio OpenTracks não fornece um mapa. Instale o OSMDashboard para visualizar as suas gravações num mapa.</string>
 </resources>

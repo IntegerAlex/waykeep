@@ -529,7 +529,6 @@ limitations under the License.
     <string name="report_bug">Informar do problema</string>
     <string name="settings_public_api_package_title">Nome do paquete para Public API</string>
     <string name="track_delete_number_of_tracks">%1$d rutas</string>
-    <string name="introduction_osm_dashboard">OpenTracks non proporciona un mapa. Instala OSMDashboard para ver as gravacións nun mapa.</string>
     <string name="help_data_google_play_services_content">Non</string>
     <string name="settings_sensor_heart_rate_max">Zonas: Pulso máximo (lpm)</string>
     <string name="settings_api_summary">Control remoto e API de estatísticas para outras apps</string>

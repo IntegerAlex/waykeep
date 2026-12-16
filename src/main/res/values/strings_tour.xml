@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Tooltip kicker: current step and total step count. -->
-    <string name="tour_step">Step %1$d of %2$d</string>
+    <!-- Tooltip kicker: current step, total step count and the screen being toured. -->
+    <string name="tour_step">Step %1$d of %2$d · %3$s</string>
+
+    <string name="tour_surface_home">Home</string>
 
     <string name="tour_skip">Skip</string>
 </resources>

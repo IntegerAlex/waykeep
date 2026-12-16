@@ -565,7 +565,6 @@ limitations under the License.
     <string name="settings_sensor_bluetooth_service_filter_off">Hiển thị tất cả các thiết bị Bluetooth có thể khám phá</string>
     <string name="sensor_state_cadence_unit">rpm</string>
     <string name="voiceIdle">Trở nên nhàn rỗi.</string>
-    <string name="introduction_osm_dashboard">Bản thân OpenTracks không cung cấp bản đồ. Vui lòng cài đặt OSMDashboard để xem các bản ghi của bạn trên bản đồ.</string>
     <string name="voiceHoursPlural">{n, số nhiều, =1 {1 giờ} khác {{n,số} giờ} }</string>
     <string name="settings_announcements_idle_title">Nhàn rỗi</string>
     <string name="settings_recording_idle_timeout_title">Ngưỡng nhàn rỗi</string>
