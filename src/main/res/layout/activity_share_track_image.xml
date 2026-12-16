@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
     android:paddingTop="12dp"
-    android:paddingBottom="12dp">
+    android:paddingBottom="8dp">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -31,7 +31,7 @@
 
     </FrameLayout>
 
-    <!-- Size: one segmented control; the exact pixels sit beside the label. -->
+    <!-- Size: one segmented control; the exact pixels sit beside it. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -39,53 +39,46 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            style="@style/TextAppearance.OpenTracks.SecondaryHeader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/share_image_section_size" />
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/share_image_aspect_group"
+            style="@style/Widget.Waykeep.SegmentedGroup"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            app:checkedButton="@id/share_image_aspect_feed">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/share_image_aspect_feed"
+                style="@style/Widget.Waykeep.SegmentedButton"
+                android:contentDescription="@string/share_image_aspect_portrait"
+                android:text="@string/share_image_aspect_ratio_portrait" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/share_image_aspect_square"
+                style="@style/Widget.Waykeep.SegmentedButton"
+                android:contentDescription="@string/share_image_aspect_square"
+                android:text="@string/share_image_aspect_ratio_square" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/share_image_aspect_story"
+                style="@style/Widget.Waykeep.SegmentedButton"
+                android:contentDescription="@string/share_image_aspect_story"
+                android:text="@string/share_image_aspect_ratio_story" />
+
+        </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <TextView
             android:id="@+id/share_image_aspect_dimensions"
             style="@style/TextAppearance.OpenTracks.ReadableMetadata"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:gravity="end"
+            android:layout_marginStart="8dp"
             tools:text="1080 × 1350 px" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/share_image_aspect_group"
-        style="@style/Widget.Waykeep.SegmentedGroup"
-        android:layout_marginTop="6dp"
-        app:checkedButton="@id/share_image_aspect_feed">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/share_image_aspect_feed"
-            style="@style/Widget.Waykeep.SegmentedButton"
-            android:contentDescription="@string/share_image_aspect_portrait"
-            android:text="@string/share_image_aspect_ratio_portrait" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/share_image_aspect_square"
-            style="@style/Widget.Waykeep.SegmentedButton"
-            android:contentDescription="@string/share_image_aspect_square"
-            android:text="@string/share_image_aspect_ratio_square" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/share_image_aspect_story"
-            style="@style/Widget.Waykeep.SegmentedButton"
-            android:contentDescription="@string/share_image_aspect_story"
-            android:text="@string/share_image_aspect_ratio_story" />
-
-    </com.google.android.material.button.MaterialButtonToggleGroup>
-
-    <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/share_image_style_group"
         style="@style/Widget.Waykeep.SegmentedGroup"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         app:checkedButton="@id/share_image_style_stats">
 
         <com.google.android.material.button.MaterialButton
@@ -105,7 +98,7 @@
         style="?attr/materialButtonOutlinedStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         android:ellipsize="end"
         android:gravity="start|center_vertical"
         android:maxLines="1"
@@ -121,7 +114,7 @@
         android:id="@+id/share_image_bg_group"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -130,8 +123,8 @@
             android:contentDescription="@string/share_image_bg_dark">
 
             <View
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_share_swatch"
                 android:backgroundTint="@color/share_swatch_dark"
                 android:duplicateParentState="true"
@@ -153,8 +146,8 @@
             android:contentDescription="@string/share_image_bg_light">
 
             <View
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_share_swatch"
                 android:backgroundTint="@color/track_surface"
                 android:duplicateParentState="true"
@@ -176,8 +169,8 @@
             android:contentDescription="@string/share_image_bg_transparent">
 
             <View
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_share_swatch_clear"
                 android:duplicateParentState="true"
                 android:foreground="@drawable/bg_share_swatch_ring" />
@@ -198,8 +191,8 @@
             android:contentDescription="@string/share_image_bg_map">
 
             <View
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="@drawable/bg_share_swatch"
                 android:backgroundTint="@color/share_swatch_map"
                 android:duplicateParentState="true"
@@ -221,13 +214,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:minHeight="40dp"
+        android:minHeight="36dp"
         android:text="@string/share_image_include_title" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
