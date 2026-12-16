@@ -3,15 +3,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Waykeep "Sealed Path" W: continuous track with rounded outer corners, sharp inner vertices. -->
+    <!-- Waykeep route-W: the trace starts at a filled dot and finishes at an open ring. -->
     <path
-        android:pathData="M24,34 L38,74 L54,50 L70,74 L84,34"
+        android:pathData="M24.6,36.2 L38.5,70.2 L50.9,47 L63.3,73.3 L83.4,34.7"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="8"
+        android:strokeWidth="5.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <!-- The protected data dot, detached from the boundary. -->
     <path
-        android:pathData="M54,74 m-6,0 a6,6 0 1,1 12,0 a6,6 0 1,1 -12,0"
+        android:pathData="M24.6,36.2 m-5,0 a5,5 0 1,1 10,0 a5,5 0 1,1 -10,0"
         android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M83.4,34.7 m-4.3,0 a4.3,4.3 0 1,1 8.6,0 a4.3,4.3 0 1,1 -8.6,0"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.7" />
 </vector>

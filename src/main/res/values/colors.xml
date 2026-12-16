@@ -42,7 +42,7 @@ limitations under the License.
     <color name="route_color_blue">@color/chart_speed_border</color>
     <color name="route_color_white">@android:color/white</color>
 
-    <color name="ic_launcher_background">#000000</color>
+    <color name="ic_launcher_background">#05090F</color>
 
     <!-- Chart colors (vivid, legible on light and OLED-dark backgrounds) -->
     <color name="chart_cadence_border">#FFFFB020</color> <!-- amber -->
@@ -69,7 +69,7 @@ limitations under the License.
     <color name="stats_separator">#99999999</color> <!-- light gray -->
     <color name="text_gradient_center">#B2000000</color> <!-- black 70% opacity -->
 
-    <color name="splashscreen_background">#000000</color>
+    <color name="splashscreen_background">#05090F</color>
 
     <!-- Redesign tokens -->
     <color name="thumb_gradient_start">#22304A</color>
