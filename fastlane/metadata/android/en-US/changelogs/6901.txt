@@ -1,0 +1,14 @@
+Waykeep 1.5.0-rc1
+
+- Share card: the Waykeep mark and wordmark now sign the card, bottom-left, with the stats row hugging it. Route fills the space above the stats.
+- Share sheet: pick which stats go on the card (Distance, Moving time, Pace/Speed, Elevation when the track has it) in a dialog; at least one always stays. The preview keeps over half the screen.
+- Identity: launcher icon, splash, toolbar, About and the recording notification all carry the Waykeep mark.
+- Settings: regrouped and searchable, segmented controls for units and rate, theme as a mode control, sensor roster first.
+- Small screens: widgets, stats filter, custom layouts, Health Connect, error screens, the tour and the public API rehauled.
+- Home: the week drawn as a daily terrain profile, search on the home bar.
+- Memories: a month-grouped journal.
+- Markers: route banner in the detail, readable rows, an actionable sheet.
+- Charts: the axis choice is a segmented control; the detail route is drawn by pace, with fastest and slowest split named.
+- Help: a searchable, grouped FAQ. About: identity plus actionable rows.
+- First run: a welcome and one primed permission.
+- Import and export share one transfer language.
