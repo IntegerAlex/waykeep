@@ -278,24 +278,25 @@ public class TrackShareImageGenerator {
 
         float padding = 48 * density;
 
-        // Header layout: masthead lockup, optional title, timestamp. The route starts under it.
+        // Header layout: optional title, timestamp. The brand lockup sits at the bottom edge.
         float mastheadSize = 19 * scaledDensity;
         float markSize = mastheadSize * 1.2f;
+        float brandBand = Math.max(markSize, mastheadSize) + 20 * scaledDensity;
         float titleSize = 46 * scaledDensity;
         float stampSize = 14 * scaledDensity;
-        float y = padding + Math.max(markSize, mastheadSize) + 28 * scaledDensity;
+        float y = padding;
         float titleTop = y;
         if (!title.isEmpty()) {
             y += titleSize + 12 * scaledDensity;
         }
         float stampTop = y;
-        y += stampSize + 28 * scaledDensity;
+        y += stampSize + 24 * scaledDensity;
 
         // Layout first: the map is fetched for the whole card, but the route stays in the
         // composition area above the stats.
         float routeTop = y;
         // Strava composition: map fills the top half, stats the bottom half.
-        float routeBottom = routeOnly || cards.isEmpty() ? heightPx - padding - 40 * scaledDensity : heightPx * 0.52f;
+        float routeBottom = routeOnly || cards.isEmpty() ? heightPx - padding - brandBand : heightPx * 0.52f;
 
         // MAP_TINT is a full-bleed background like LIGHT/DARK, not a thumbnail inside the card.
         Bitmap mapBitmap = null;
@@ -331,11 +332,6 @@ public class TrackShareImageGenerator {
             inter = Typeface.DEFAULT;
         }
 
-        Paint brandPaint = textPaint(theme.textPrimary(), mastheadSize, barlow, shadowed, density);
-        brandPaint.setLetterSpacing(0.16f);
-        drawWordmark(canvas, theme, context.getString(R.string.app_name).toUpperCase(Locale.ENGLISH),
-                padding, padding, mastheadSize, brandPaint, shadowed, density);
-
         Paint titlePaint = textPaint(theme.textPrimary(), titleSize, barlow, shadowed, density);
         if (!title.isEmpty()) {
             canvas.drawText(fitText(titlePaint, title.toUpperCase(Locale.ENGLISH), widthPx - 2 * padding, 24 * scaledDensity),
@@ -356,8 +352,13 @@ public class TrackShareImageGenerator {
 
         if (!cards.isEmpty()) {
             drawStatsGrid(canvas, cards, padding, y,
-                    widthPx - padding, heightPx - padding - 40 * scaledDensity, theme, barlow, inter, scaledDensity, density, shadowed);
+                    widthPx - padding, heightPx - padding - brandBand, theme, barlow, inter, scaledDensity, density, shadowed);
         }
+
+        Paint brandPaint = textPaint(theme.textPrimary(), mastheadSize, barlow, shadowed, density);
+        brandPaint.setLetterSpacing(0.16f);
+        drawWordmark(canvas, theme, context.getString(R.string.app_name).toUpperCase(Locale.ENGLISH),
+                padding, heightPx - padding - markSize, mastheadSize, brandPaint, shadowed, density);
 
         if (attribution != null) {
             Paint attributionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -366,7 +367,8 @@ public class TrackShareImageGenerator {
             if (background == Background.TRANSPARENT) {
                 attributionPaint.setShadowLayer(4 * density, 0, 2 * density, 0xCC000000);
             }
-            canvas.drawText(attribution, padding, heightPx - padding, attributionPaint);
+            canvas.drawText(attribution, widthPx - padding - attributionPaint.measureText(attribution),
+                    heightPx - padding, attributionPaint);
         }
 
         return bitmap;
