@@ -265,10 +265,13 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         };
     }
 
-    /** The stats picker only makes sense for a track's stats card. */
+    /**
+     * The stats picker only makes sense for a track's stats card. The row stays in place and
+     * greys out instead of disappearing, so switching the style never shifts the sheet.
+     */
     private void syncStatsSection() {
-        boolean visible = !weeklySummary && style == TrackShareImageGenerator.Style.STATS_CARD;
-        viewBinding.shareImageStatsButton.setVisibility(visible ? View.VISIBLE : View.GONE);
+        viewBinding.shareImageStatsButton.setVisibility(weeklySummary ? View.GONE : View.VISIBLE);
+        viewBinding.shareImageStatsButton.setEnabled(style == TrackShareImageGenerator.Style.STATS_CARD);
     }
 
     private void loadTrackAsync() {
