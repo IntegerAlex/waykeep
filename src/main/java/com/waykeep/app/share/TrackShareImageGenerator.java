@@ -495,7 +495,8 @@ public class TrackShareImageGenerator {
         float gap = 12 * density;
         float cellWidth = (right - left - gap * (columns - 1)) / columns;
         float cellHeight = Math.min(bottom - top, 170 * density);
-        float contentTop = top + Math.max(0, (bottom - top - cellHeight) / 2f);
+        // Sit the row on the bottom edge so it hugs the brand lockup instead of floating.
+        float contentTop = bottom - cellHeight;
 
         Paint valuePaint = textPaint(theme.textPrimary(), 34 * scaledDensity, barlow, shadowed, density);
         Paint unitPaint = textPaint(theme.textPrimary(), 15 * scaledDensity, barlow, shadowed, density);
