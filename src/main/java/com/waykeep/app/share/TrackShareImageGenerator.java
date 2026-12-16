@@ -454,7 +454,7 @@ public class TrackShareImageGenerator {
 
             // Reset per cell: fitText shrinks the paint to fit the widest value so far.
             valuePaint.setTextSize(26 * scaledDensity);
-            String value = fitText(valuePaint, card.value(), cellWidth - 8 * density, 16 * scaledDensity);
+            String value = fitStatValue(valuePaint, card.value(), cellWidth - 8 * density, 14 * scaledDensity);
             float valueWidth = valuePaint.measureText(value);
             float valueBaseline = cellTop + cellHeight / 2f - 2 * density;
             canvas.drawText(value, centerX - valueWidth / 2f, valueBaseline, valuePaint);
@@ -490,6 +490,45 @@ public class TrackShareImageGenerator {
         }
         paint.setTextSize(minSize);
         return ellipsize(text, paint, maxWidth);
+    }
+
+    /**
+     * Like {@link #fitText}, but a unit is never chopped mid-word: when even the floor
+     * size cannot hold the whole value, falls back to the first candidate from
+     * {@link #statValueCandidates} that fits ("6:10 min/km" -> "6:10 min" -> "6:10").
+     */
+    private static String fitStatValue(Paint paint, String text, float maxWidth, float minSize) {        String fitted = fitText(paint, text, maxWidth, minSize);
+        if (!fitted.endsWith("…")) {
+            return fitted;
+        }
+        for (String candidate : statValueCandidates(text)) {
+            if (paint.measureText(candidate) <= maxWidth) {
+                return candidate;
+            }
+        }
+        return fitted;
+    }
+
+    /**
+     * Progressively shorter forms of a stat value, most complete first: the full text, then
+     * the value with the pace unit's leading token ("min/km" -> "min"), then the value alone.
+     * Only minute-based units are shortened: "12.3 km/h" must never become "12.3 km".
+     */
+    static java.util.List<String> statValueCandidates(String text) {
+        java.util.List<String> candidates = new java.util.ArrayList<>();
+        candidates.add(text);
+        int split = text.lastIndexOf(' ');
+        if (split <= 0) {
+            return candidates;
+        }
+        String value = text.substring(0, split);
+        String unit = text.substring(split + 1);
+        int slash = unit.indexOf('/');
+        if (slash > 0 && unit.substring(0, slash).endsWith("min")) {
+            candidates.add(value + " " + unit.substring(0, slash));
+        }
+        candidates.add(value);
+        return candidates;
     }
 
     /**
