@@ -402,7 +402,8 @@ public class TrackShareImageGenerator {
 
     /**
      * Stats as a race-results table: Barlow Condensed values over lowercase labels, one
-     * centered cell per column. Spacing alone separates the cells - no rules, no boxes.
+     * centered cell per column, always a single row. Spacing alone separates the cells -
+     * no rules, no boxes. One shared value size keeps the row consistent.
      */
     private static void drawStatsGrid(Canvas canvas, List<StatCard> cards,
                                      float left, float top, float right, float bottom,
@@ -411,32 +412,52 @@ public class TrackShareImageGenerator {
         if (cards.isEmpty()) {
             return;
         }
-        int columns;
-        if (cards.size() <= 3) {
-            columns = cards.size();
-        } else if (cards.size() == 4) {
-            columns = 2;
-        } else {
-            columns = 3;
-        }
-        int rows = (int) Math.ceil(cards.size() / (double) columns);
+        int columns = cards.size();
         float gap = 12 * density;
         float cellWidth = (right - left - gap * (columns - 1)) / columns;
-        // Fill the remaining space instead of huddling at the top: rows share it.
-        float cellHeight = Math.min((bottom - top - gap * Math.max(rows - 1, 0)) / rows, 170 * density);
-        float blockHeight = rows * cellHeight + (rows - 1) * gap;
-        float contentTop = top + Math.max(0, (bottom - top - blockHeight) / 2f);
+        float cellHeight = Math.min(bottom - top, 170 * density);
+        float contentTop = top + Math.max(0, (bottom - top - cellHeight) / 2f);
 
         Paint valuePaint = textPaint(theme.textPrimary(), 34 * scaledDensity, barlow, shadowed, density);
         Paint unitPaint = textPaint(theme.textPrimary(), 15 * scaledDensity, barlow, shadowed, density);
         Paint labelPaint = textPaint(theme.textSecondary(), 11 * scaledDensity, inter, shadowed, density);
 
-        for (int i = 0; i < cards.size(); i++) {
-            float cellLeft = left + (i % columns) * (cellWidth + gap);
-            float cellTop = contentTop + (i / columns) * cellHeight;
-            drawStatCell(canvas, cards.get(i), cellLeft, cellTop, cellWidth, cellHeight,
-                    valuePaint, unitPaint, labelPaint, scaledDensity, density);
+        // Share the tightest cell's size so no two values in the row differ in size.
+        float sharedScale = 1f;
+        for (StatCard card : cards) {
+            sharedScale = Math.min(sharedScale,
+                    cellScale(card.value(), cellWidth, valuePaint, unitPaint, scaledDensity, density));
         }
+
+        for (int i = 0; i < cards.size(); i++) {
+            float cellLeft = left + i * (cellWidth + gap);
+            drawStatCell(canvas, cards.get(i), cellLeft, contentTop, cellWidth, cellHeight,
+                    sharedScale, valuePaint, unitPaint, labelPaint, scaledDensity, density);
+        }
+    }
+
+    /**
+     * How much the value type has to shrink to fit one cell, 1 when it fits at full size.
+     */
+    private static float cellScale(String text, float width, Paint valuePaint, Paint unitPaint,
+                                   float scaledDensity, float density) {
+        float numberSize = valuePaint.getTextSize();
+        float unitSize = unitPaint.getTextSize();
+        float minNumberSize = 16 * scaledDensity;
+        float unitGap = 5 * density;
+        float scale = 1f;
+        for (String candidate : statValueCandidates(text)) {
+            String[] parts = splitValueUnit(candidate);
+            valuePaint.setTextSize(numberSize);
+            unitPaint.setTextSize(unitSize);
+            float candidateWidth = valuePaint.measureText(parts[0])
+                    + (parts[1].isEmpty() ? 0 : unitGap + unitPaint.measureText(parts[1]));
+            if (candidateWidth <= width) {
+                return scale;
+            }
+            scale = Math.min(1f, Math.max(minNumberSize / numberSize, width / candidateWidth));
+        }
+        return scale;
     }
 
     /**
@@ -444,20 +465,20 @@ public class TrackShareImageGenerator {
      * them. The unit is never chopped: shorter forms are tried first, then the cell shrinks.
      */
     private static void drawStatCell(Canvas canvas, StatCard card, float left, float top,
-                                    float width, float height, Paint valuePaint, Paint unitPaint,
+                                    float width, float height, float sharedScale,
+                                    Paint valuePaint, Paint unitPaint,
                                     Paint labelPaint, float scaledDensity, float density) {
         float numberSize = valuePaint.getTextSize();
         float unitSize = unitPaint.getTextSize();
-        float minNumberSize = 16 * scaledDensity;
         float unitGap = 5 * density;
 
         String number = null;
         String unit = null;
-        float scale = 1f;
+        float scale = sharedScale;
         for (String candidate : statValueCandidates(card.value())) {
             String[] parts = splitValueUnit(candidate);
-            valuePaint.setTextSize(numberSize);
-            unitPaint.setTextSize(unitSize);
+            valuePaint.setTextSize(numberSize * sharedScale);
+            unitPaint.setTextSize(unitSize * sharedScale);
             float candidateWidth = valuePaint.measureText(parts[0])
                     + (parts[1].isEmpty() ? 0 : unitGap + unitPaint.measureText(parts[1]));
             if (candidateWidth <= width) {
@@ -466,10 +487,10 @@ public class TrackShareImageGenerator {
                 break;
             }
             if (number == null) {
-                // Remember the fullest form so it can be shrunk when nothing fits at full size.
+                // Remember the fullest form so it can be shrunk further when nothing fits.
                 number = parts[0];
                 unit = parts[1];
-                scale = Math.min(1f, Math.max(minNumberSize / numberSize, width / candidateWidth));
+                scale = Math.min(sharedScale, Math.max(0.6f * sharedScale, width / candidateWidth * sharedScale));
             }
         }
         valuePaint.setTextSize(numberSize * scale);
