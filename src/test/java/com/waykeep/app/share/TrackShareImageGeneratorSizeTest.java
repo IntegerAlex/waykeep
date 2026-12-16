@@ -1,5 +1,6 @@
 package com.waykeep.app.share;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -47,5 +48,22 @@ public class TrackShareImageGeneratorSizeTest {
     public void unitlessValueHasNoShorterCandidates() {
         assertEquals(List.of("00:16:16"),
                 TrackShareImageGenerator.statValueCandidates("00:16:16"));
+    }
+
+    @Test
+    public void valueAndUnitAreSplitAtTheLastSpace() {
+        assertArrayEquals(new String[]{"6:12", "min/km"},
+                TrackShareImageGenerator.splitValueUnit("6:12 min/km"));
+        assertArrayEquals(new String[]{"142", "bpm"},
+                TrackShareImageGenerator.splitValueUnit("142 bpm"));
+    }
+
+    @Test
+    public void digitLedTailStaysInTheValue() {
+        // "04m" is part of the duration, not a unit to set smaller.
+        assertArrayEquals(new String[]{"1h 04m", ""},
+                TrackShareImageGenerator.splitValueUnit("1h 04m"));
+        assertArrayEquals(new String[]{"00:16:16", ""},
+                TrackShareImageGenerator.splitValueUnit("00:16:16"));
     }
 }

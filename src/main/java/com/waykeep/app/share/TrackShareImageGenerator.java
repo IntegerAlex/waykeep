@@ -12,9 +12,10 @@ import android.util.Pair;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.waykeep.app.R;
 import com.waykeep.app.data.models.DistanceFormatter;
@@ -50,9 +51,16 @@ public class TrackShareImageGenerator {
 
     /**
      * Resolved colors for one background. Text is derived per background, never user-picked.
+     * The palette is the Waykeep share-card identity: midnight/off-white grounds, cyan route.
      */
-    private record CardTheme(int textPrimary, int textSecondary, int cardFill, int placeholder) {
+    private record CardTheme(int textPrimary, int textSecondary, int cardFill, int placeholder, int route) {
     }
+
+    // Share-card identity, fixed on purpose: an exported image does not follow the app theme.
+    private static final int MIDNIGHT = 0xFF05090F;
+    private static final int OFF_WHITE = 0xFFF6F4EF;
+    private static final int CYAN_DARK = 0xFF00E5FF;
+    private static final int CYAN_LIGHT = 0xFF007A87;
 
     private TrackShareImageGenerator() {
     }
@@ -134,8 +142,7 @@ public class TrackShareImageGenerator {
                                @NonNull RouteSampler.Route route, @NonNull Style style,
                                @NonNull Background background, boolean includeTitle,
                                int widthPx, int heightPx) {
-        String subtitle = ShareHeader.subtitle(StringUtils.formatDateTimeWithOffset(track.startTime()),
-                track.activityTypeLocalized());
+        String subtitle = ShareHeader.timestamp(track.startTime());
         List<StatCard> cards = style == Style.STATS_CARD ? buildStats(context, track) : List.of();
         return renderCard(context, ShareHeader.title(track.name(), includeTitle), subtitle, route.points(), cards,
                 style == Style.ROUTE_ONLY, background,
@@ -154,9 +161,9 @@ public class TrackShareImageGenerator {
 
     private static CardTheme themeFor(Background background) {
         return switch (background) {
-            case LIGHT -> new CardTheme(0xFF1A1A1A, 0x8A000000, 0x14000000, 0x59000000);
-            case TRANSPARENT -> new CardTheme(0xFFFFFFFF, 0xE6FFFFFF, 0x40000000, 0x59FFFFFF);
-            case DARK, MAP_TINT -> new CardTheme(0xFFFFFFFF, 0xB3FFFFFF, 0x26FFFFFF, 0x59FFFFFF);
+            case LIGHT -> new CardTheme(0xFF0B1218, 0xFF68737A, 0x14000000, 0x5968737A, CYAN_LIGHT);
+            case TRANSPARENT -> new CardTheme(0xFFFFFFFF, 0xE6FFFFFF, 0x40000000, 0x59FFFFFF, CYAN_DARK);
+            case DARK, MAP_TINT -> new CardTheme(0xFFEDF4F5, 0xFF7C8F99, 0x26FFFFFF, 0x59FFFFFF, CYAN_DARK);
         };
     }
 
@@ -166,13 +173,7 @@ public class TrackShareImageGenerator {
             return;
         }
         Paint paint = new Paint();
-        if (background == Background.LIGHT) {
-            paint.setShader(new LinearGradient(0, 0, 0, heightPx, 0xFFFFFFFF, 0xFFE4E4E4, Shader.TileMode.CLAMP));
-        } else {
-            int top = ContextCompat.getColor(context, R.color.thumb_gradient_start);
-            int bottom = ContextCompat.getColor(context, R.color.thumb_gradient_end);
-            paint.setShader(new LinearGradient(0, 0, 0, heightPx, top, bottom, Shader.TileMode.CLAMP));
-        }
+        paint.setColor(background == Background.LIGHT ? OFF_WHITE : MIDNIGHT);
         canvas.drawRect(0, 0, widthPx, heightPx, paint);
     }
 
@@ -199,11 +200,23 @@ public class TrackShareImageGenerator {
         Canvas canvas = new Canvas(bitmap);
 
         float padding = 48 * density;
-        float y = padding;
+
+        // Header layout: masthead lockup, optional title, timestamp. The route starts under it.
+        float mastheadSize = 19 * scaledDensity;
+        float markSize = mastheadSize * 1.2f;
+        float titleSize = 46 * scaledDensity;
+        float stampSize = 14 * scaledDensity;
+        float y = padding + Math.max(markSize, mastheadSize) + 28 * scaledDensity;
+        float titleTop = y;
+        if (!title.isEmpty()) {
+            y += titleSize + 12 * scaledDensity;
+        }
+        float stampTop = y;
+        y += stampSize + 28 * scaledDensity;
 
         // Layout first: the map is fetched for the whole card, but the route stays in the
         // composition area above the stats.
-        float routeTop = y + 88 * scaledDensity;
+        float routeTop = y;
         // Strava composition: map fills the top half, stats the bottom half.
         float routeBottom = routeOnly || cards.isEmpty() ? heightPx - padding - 40 * scaledDensity : heightPx * 0.52f;
 
@@ -228,54 +241,46 @@ public class TrackShareImageGenerator {
             canvas.drawBitmap(mapBitmap, 0, 0, null);
             mapBitmap.recycle();
             drawMapScrim(canvas, widthPx, heightPx);
-            drawRouteMercator(canvas, routePoints, mapFit, 0, 0,
-                    ContextCompat.getColor(context, R.color.opentracks), density);
+            drawRouteMercator(canvas, routePoints, mapFit, 0, 0, theme.route(), density);
         }
 
-        Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        titlePaint.setColor(theme.textPrimary());
-        titlePaint.setTextSize(34 * scaledDensity);
-        titlePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        Paint subtitlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        subtitlePaint.setColor(theme.textSecondary());
-        subtitlePaint.setTextSize(16 * scaledDensity);
-        if (background == Background.TRANSPARENT) {
-            // Readable over any photo.
-            titlePaint.setShadowLayer(4 * density, 0, 2 * density, 0xCC000000);
-            subtitlePaint.setShadowLayer(4 * density, 0, 2 * density, 0xCC000000);
+        boolean shadowed = background == Background.TRANSPARENT;
+        Typeface barlow = ResourcesCompat.getFont(context, R.font.barlow_condensed_bold);
+        Typeface inter = ResourcesCompat.getFont(context, R.font.inter);
+        if (barlow == null) {
+            barlow = Typeface.create(Typeface.DEFAULT, Typeface.BOLD);
         }
+        if (inter == null) {
+            inter = Typeface.DEFAULT;
+        }
+
+        Paint brandPaint = textPaint(theme.textPrimary(), mastheadSize, barlow, shadowed, density);
+        brandPaint.setLetterSpacing(0.16f);
+        drawWordmark(canvas, theme, context.getString(R.string.app_name).toUpperCase(Locale.ENGLISH),
+                padding, padding, mastheadSize, brandPaint, shadowed, density);
+
+        Paint titlePaint = textPaint(theme.textPrimary(), titleSize, barlow, shadowed, density);
         if (!title.isEmpty()) {
-            canvas.drawText(fitText(titlePaint, title, widthPx - 2 * padding, 24 * scaledDensity),
-                    padding, y + 34 * scaledDensity, titlePaint);
-            y += 48 * scaledDensity;
+            canvas.drawText(fitText(titlePaint, title.toUpperCase(Locale.ENGLISH), widthPx - 2 * padding, 24 * scaledDensity),
+                    padding, titleTop + titleSize, titlePaint);
         }
 
-        canvas.drawText(fitText(subtitlePaint, subtitle, widthPx - 2 * padding, 12 * scaledDensity),
-                padding, y + 16 * scaledDensity, subtitlePaint);
-        y += 40 * scaledDensity;
+        Paint subtitlePaint = textPaint(theme.textSecondary(), stampSize, inter, shadowed, density);
+        canvas.drawText(fitText(subtitlePaint, subtitle, widthPx - 2 * padding, 10 * scaledDensity),
+                padding, stampTop + stampSize, subtitlePaint);
 
         if (!routePoints.isEmpty() || routeOnly) {
             if (mapBitmap == null) {
                 drawRoute(canvas, routePoints, padding, routeTop, widthPx - padding, routeBottom,
-                        ContextCompat.getColor(context, R.color.opentracks), theme.placeholder(), density);
+                        theme.route(), theme.placeholder(), density);
             }
             y = routeBottom + 24 * density;
         }
 
         if (!cards.isEmpty()) {
             drawStatsGrid(canvas, cards, padding, y,
-                    widthPx - padding, heightPx - padding - 40 * scaledDensity, theme, scaledDensity, density);
+                    widthPx - padding, heightPx - padding, theme, barlow, inter, scaledDensity, density, shadowed);
         }
-
-        Paint brandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        brandPaint.setColor(theme.textSecondary());
-        brandPaint.setTextSize(14 * scaledDensity);
-        if (background == Background.TRANSPARENT) {
-            brandPaint.setShadowLayer(4 * density, 0, 2 * density, 0xCC000000);
-        }
-        String brand = context.getString(R.string.app_name);
-        float brandWidth = brandPaint.measureText(brand);
-        canvas.drawText(brand, widthPx - padding - brandWidth, heightPx - padding, brandPaint);
 
         if (attribution != null) {
             Paint attributionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -337,8 +342,8 @@ public class TrackShareImageGenerator {
         glow.setStrokeCap(Paint.Cap.ROUND);
         glow.setStrokeJoin(Paint.Join.ROUND);
         glow.setColor(color);
-        glow.setAlpha(70);
-        glow.setStrokeWidth(14 * density);
+        glow.setAlpha(45);
+        glow.setStrokeWidth(5 * density);
         canvas.drawPath(path, glow);
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -346,16 +351,8 @@ public class TrackShareImageGenerator {
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setColor(color);
-        paint.setStrokeWidth(6 * density);
+        paint.setStrokeWidth(1.6f * density);
         canvas.drawPath(path, paint);
-
-        // Start dot.
-        float startX = (float) (offsetX + (points.get(0).longitude() - minLon) * lonScale * scale);
-        float startY = (float) (offsetY + (maxLat - points.get(0).latitude()) * scale);
-        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-        dot.setStyle(Paint.Style.FILL);
-        dot.setColor(color);
-        canvas.drawCircle(startX, startY, 5 * density, dot);
     }
 
     /**
@@ -386,7 +383,7 @@ public class TrackShareImageGenerator {
         casing.setStrokeCap(Paint.Cap.ROUND);
         casing.setStrokeJoin(Paint.Join.ROUND);
         casing.setColor(0xE6FFFFFF);
-        casing.setStrokeWidth(9 * density);
+        casing.setStrokeWidth(6 * density);
         canvas.drawPath(path, casing);
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -394,22 +391,26 @@ public class TrackShareImageGenerator {
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setColor(color);
-        paint.setStrokeWidth(5 * density);
+        paint.setStrokeWidth(3 * density);
         canvas.drawPath(path, paint);
 
         Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         dot.setStyle(Paint.Style.FILL);
         dot.setColor(color);
-        canvas.drawCircle(startX, startY, 5 * density, dot);
+        canvas.drawCircle(startX, startY, 4 * density, dot);
     }
 
+    /**
+     * Stats as a race-results table: Barlow Condensed values over lowercase labels, aligned on
+     * a column grid. Spacing alone separates the cells - no rules, no boxes.
+     */
     private static void drawStatsGrid(Canvas canvas, List<StatCard> cards,
                                      float left, float top, float right, float bottom,
-                                     CardTheme theme, float scaledDensity, float density) {
+                                     CardTheme theme, Typeface barlow, Typeface inter,
+                                     float scaledDensity, float density, boolean shadowed) {
         if (cards.isEmpty()) {
             return;
         }
-        // Strava-like strata: value over label, hairline dividers, no boxes.
         int columns;
         if (cards.size() <= 3) {
             columns = cards.size();
@@ -419,54 +420,137 @@ public class TrackShareImageGenerator {
             columns = 3;
         }
         int rows = (int) Math.ceil(cards.size() / (double) columns);
-        float gap = 12 * density;
-        float cellWidth = (right - left - gap * (columns - 1)) / columns;
+        float columnGap = 16 * density;
+        float rowGap = 28 * density;
+        float cellWidth = (right - left - columnGap * (columns - 1)) / columns;
         // Fill the remaining space instead of huddling at the top: rows share it.
-        float cellHeight = Math.min((bottom - top - gap * Math.max(rows - 1, 0)) / rows, 170 * density);
-        float blockHeight = rows * cellHeight + (rows - 1) * gap;
+        float cellHeight = Math.min((bottom - top - rowGap * Math.max(rows - 1, 0)) / rows, 150 * density);
+        float blockHeight = rows * cellHeight + (rows - 1) * rowGap;
         float contentTop = top + Math.max(0, (bottom - top - blockHeight) / 2f);
 
-        Paint valuePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        valuePaint.setColor(theme.textPrimary());
-        valuePaint.setTextSize(26 * scaledDensity);
-        valuePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-
-        Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        labelPaint.setColor(theme.textSecondary());
-        labelPaint.setTextSize(13 * scaledDensity);
-
-        Paint dividerPaint = new Paint();
-        dividerPaint.setColor(theme.textSecondary());
-        dividerPaint.setAlpha(70);
-        dividerPaint.setStrokeWidth(Math.max(1, density / 2));
-
-        // Hairline above the block.
-        canvas.drawLine(left, contentTop, right, contentTop, dividerPaint);
+        Paint valuePaint = textPaint(theme.textPrimary(), 34 * scaledDensity, barlow, shadowed, density);
+        Paint unitPaint = textPaint(theme.textPrimary(), 15 * scaledDensity, barlow, shadowed, density);
+        Paint labelPaint = textPaint(theme.textSecondary(), 11 * scaledDensity, inter, shadowed, density);
 
         for (int i = 0; i < cards.size(); i++) {
-            int row = i / columns;
-            int col = i % columns;
-            float cellLeft = left + col * (cellWidth + gap);
-            float cellTop = contentTop + row * cellHeight;
+            float cellLeft = left + (i % columns) * (cellWidth + columnGap);
+            float cellTop = contentTop + (i / columns) * (cellHeight + rowGap);
+            drawStatCell(canvas, cards.get(i), cellLeft, cellTop, cellWidth, cellHeight,
+                    valuePaint, unitPaint, labelPaint, scaledDensity, density);
+        }
+    }
 
-            StatCard card = cards.get(i);
-            float centerX = cellLeft + cellWidth / 2f;
+    /**
+     * One stat: number and unit share a baseline, the unit set smaller; the label sits under
+     * them. The unit is never chopped: shorter forms are tried first, then the cell shrinks.
+     */
+    private static void drawStatCell(Canvas canvas, StatCard card, float left, float top,
+                                    float width, float height, Paint valuePaint, Paint unitPaint,
+                                    Paint labelPaint, float scaledDensity, float density) {
+        float numberSize = valuePaint.getTextSize();
+        float unitSize = unitPaint.getTextSize();
+        float minNumberSize = 16 * scaledDensity;
+        float unitGap = 5 * density;
 
-            // Reset per cell: fitText shrinks the paint to fit the widest value so far.
-            valuePaint.setTextSize(26 * scaledDensity);
-            String value = fitStatValue(valuePaint, card.value(), cellWidth - 8 * density, 14 * scaledDensity);
-            float valueWidth = valuePaint.measureText(value);
-            float valueBaseline = cellTop + cellHeight / 2f - 2 * density;
-            canvas.drawText(value, centerX - valueWidth / 2f, valueBaseline, valuePaint);
-            float labelWidth = labelPaint.measureText(card.label());
-            canvas.drawText(card.label(), centerX - labelWidth / 2f, valueBaseline + 22 * scaledDensity, labelPaint);
-
-            // Thin vertical divider between columns.
-            if (col > 0) {
-                float dividerX = cellLeft - gap / 2f;
-                canvas.drawLine(dividerX, cellTop + 6 * density, dividerX, cellTop + cellHeight - 16 * density, dividerPaint);
+        String number = null;
+        String unit = null;
+        float scale = 1f;
+        for (String candidate : statValueCandidates(card.value())) {
+            String[] parts = splitValueUnit(candidate);
+            valuePaint.setTextSize(numberSize);
+            unitPaint.setTextSize(unitSize);
+            float candidateWidth = valuePaint.measureText(parts[0])
+                    + (parts[1].isEmpty() ? 0 : unitGap + unitPaint.measureText(parts[1]));
+            if (candidateWidth <= width) {
+                number = parts[0];
+                unit = parts[1];
+                break;
+            }
+            if (number == null) {
+                // Remember the fullest form so it can be shrunk when nothing fits at full size.
+                number = parts[0];
+                unit = parts[1];
+                scale = Math.min(1f, Math.max(minNumberSize / numberSize, width / candidateWidth));
             }
         }
+        valuePaint.setTextSize(numberSize * scale);
+        unitPaint.setTextSize(unitSize * scale);
+
+        float numberWidth = valuePaint.measureText(number);
+        if (numberWidth + (unit.isEmpty() ? 0 : unitGap + unitPaint.measureText(unit)) > width) {
+            number = ellipsize(number, valuePaint, width);
+        }
+        float baseline = top + height / 2f - 2 * density;
+        canvas.drawText(number, left, baseline, valuePaint);
+        if (!unit.isEmpty()) {
+            canvas.drawText(unit, left + numberWidth + unitGap, baseline, unitPaint);
+        }
+        canvas.drawText(card.label().toLowerCase(Locale.ENGLISH), left, baseline + 18 * scaledDensity, labelPaint);
+    }
+
+    /**
+     * Splits "142 bpm" into number and unit. A trailing token that starts with a digit
+     * ("1h 04m") belongs to the value, not the unit.
+     */
+    static String[] splitValueUnit(String text) {
+        int split = text.lastIndexOf(' ');
+        if (split > 0 && split < text.length() - 1 && Character.isLetter(text.charAt(split + 1))) {
+            return new String[]{text.substring(0, split), text.substring(split + 1)};
+        }
+        return new String[]{text, ""};
+    }
+
+    private static Paint textPaint(int color, float size, Typeface typeface, boolean shadowed, float density) {
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(color);
+        paint.setTextSize(size);
+        paint.setTypeface(typeface);
+        if (shadowed) {
+            // Keeps text readable over any photo in the transparent export.
+            paint.setShadowLayer(4 * density, 0, 2 * density, 0xCC000000);
+        }
+        return paint;
+    }
+
+    /**
+     * The Waykeep lockup: the route-W mark beside the wordmark. The mark is drawn from a
+     * 100x100 design box so it scales with the wordmark text. The start is a filled dot,
+     * the finish an open ring.
+     */
+    private static void drawWordmark(Canvas canvas, CardTheme theme, String wordmark,
+                                     float left, float top, float textSize, Paint wordmarkPaint,
+                                     boolean shadowed, float density) {
+        float markSize = textSize * 1.2f;
+        float s = markSize / 100f;
+
+        Paint markPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        markPaint.setColor(theme.textPrimary());
+        markPaint.setStyle(Paint.Style.STROKE);
+        markPaint.setStrokeCap(Paint.Cap.ROUND);
+        markPaint.setStrokeJoin(Paint.Join.ROUND);
+        markPaint.setStrokeWidth(7.5f * s);
+        if (shadowed) {
+            markPaint.setShadowLayer(4 * density, 0, 2 * density, 0xCC000000);
+        }
+
+        Path path = new Path();
+        path.moveTo(left + 12 * s, top + 30 * s);
+        path.lineTo(left + 30 * s, top + 74 * s);
+        path.lineTo(left + 46 * s, top + 44 * s);
+        path.lineTo(left + 62 * s, top + 78 * s);
+        path.lineTo(left + 88 * s, top + 28 * s);
+        canvas.drawPath(path, markPaint);
+
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(theme.textPrimary());
+        dot.setStyle(Paint.Style.FILL);
+        canvas.drawCircle(left + 12 * s, top + 30 * s, 6.5f * s, dot);
+        markPaint.setStrokeWidth(3.5f * s);
+        canvas.drawCircle(left + 88 * s, top + 28 * s, 5.5f * s, markPaint);
+
+        Paint.FontMetrics metrics = wordmarkPaint.getFontMetrics();
+        float baseline = top + markSize / 2f - (metrics.ascent + metrics.descent) / 2f;
+        canvas.drawText(wordmark, left + markSize + textSize * 0.45f, baseline, wordmarkPaint);
     }
 
     /**
@@ -490,23 +574,6 @@ public class TrackShareImageGenerator {
         }
         paint.setTextSize(minSize);
         return ellipsize(text, paint, maxWidth);
-    }
-
-    /**
-     * Like {@link #fitText}, but a unit is never chopped mid-word: when even the floor
-     * size cannot hold the whole value, falls back to the first candidate from
-     * {@link #statValueCandidates} that fits ("6:10 min/km" -> "6:10 min" -> "6:10").
-     */
-    private static String fitStatValue(Paint paint, String text, float maxWidth, float minSize) {        String fitted = fitText(paint, text, maxWidth, minSize);
-        if (!fitted.endsWith("…")) {
-            return fitted;
-        }
-        for (String candidate : statValueCandidates(text)) {
-            if (paint.measureText(candidate) <= maxWidth) {
-                return candidate;
-            }
-        }
-        return fitted;
     }
 
     /**

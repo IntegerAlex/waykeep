@@ -1,10 +1,14 @@
 package com.waykeep.app.share;
 
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 /**
  * Share card header.
  *
- * <p>The optional title is the user's private activity name. The date line always keeps the
- * activity type beside the date — it does not change when the title is switched off.</p>
+ * <p>The optional title is the user's private activity name. The timestamp stays short on
+ * purpose - the full localized date was long enough to be truncated on the card.</p>
  */
 public final class ShareHeader {
 
@@ -17,7 +21,8 @@ public final class ShareHeader {
         return includeTitle ? trackName : "";
     }
 
-    public static String subtitle(String date, String activityType) {
-        return date + " · " + activityType;
+    /** Short, readable stamp: "16 Dec 2026 · 7:23 AM". */
+    public static String timestamp(OffsetDateTime time) {
+        return time.format(DateTimeFormatter.ofPattern("d MMM yyyy · h:mm a", Locale.getDefault()));
     }
 }
