@@ -295,8 +295,12 @@ public class TrackShareImageGenerator {
         // Layout first: the map is fetched for the whole card, but the route stays in the
         // composition area above the stats.
         float routeTop = y;
-        // Strava composition: map fills the top half, stats the bottom half.
-        float routeBottom = routeOnly || cards.isEmpty() ? heightPx - padding - brandBand : heightPx * 0.52f;
+        float statsBottom = heightPx - padding - brandBand;
+        // The route fills down to the stats row (up to the grid's max cell height), so no
+        // dead band opens between the two; on short cards the grid compresses instead.
+        float routeBottom = routeOnly || cards.isEmpty()
+                ? statsBottom
+                : Math.max(heightPx * 0.52f, statsBottom - 170 * density - 24 * density);
 
         // MAP_TINT is a full-bleed background like LIGHT/DARK, not a thumbnail inside the card.
         Bitmap mapBitmap = null;
@@ -352,7 +356,7 @@ public class TrackShareImageGenerator {
 
         if (!cards.isEmpty()) {
             drawStatsGrid(canvas, cards, padding, y,
-                    widthPx - padding, heightPx - padding - brandBand, theme, barlow, inter, scaledDensity, density, shadowed);
+                    widthPx - padding, statsBottom, theme, barlow, inter, scaledDensity, density, shadowed);
         }
 
         Paint brandPaint = textPaint(theme.textPrimary(), mastheadSize, barlow, shadowed, density);
