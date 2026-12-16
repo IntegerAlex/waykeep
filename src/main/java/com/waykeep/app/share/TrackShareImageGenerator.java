@@ -16,6 +16,7 @@ import androidx.core.content.res.ResourcesCompat;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import com.waykeep.app.R;
 import com.waykeep.app.data.models.DistanceFormatter;
@@ -68,6 +69,7 @@ public class TrackShareImageGenerator {
     private static final String PREFS = "share_image_options";
     private static final String PREF_BACKGROUND = "background";
     private static final String PREF_INCLUDE_TITLE = "include_title";
+    private static final String PREF_STATS = "stats";
 
     public static Background loadBackground(@NonNull Context context) {
         try {
@@ -93,45 +95,110 @@ public class TrackShareImageGenerator {
                 .edit().putBoolean(PREF_INCLUDE_TITLE, includeTitle).apply();
     }
 
+    /**
+     * The stats this track can offer, in display order: the three headline numbers, plus
+     * elevation when the track has altitude data. Heart rate is never offered
+     * ({@link ShareStatsPolicy#includeHeartRate()}).
+     */
+    public static List<ShareStat> availableStats(@NonNull Track track) {
+        List<ShareStat> stats = new java.util.ArrayList<>(
+                List.of(ShareStat.DISTANCE, ShareStat.MOVING_TIME, ShareStat.PACE));
+        if (track.statistics().altitudeGainLoss() != null) {
+            stats.add(ShareStat.ELEVATION);
+        }
+        return stats;
+    }
+
+    private static final Set<ShareStat> DEFAULT_STATS =
+            java.util.EnumSet.of(ShareStat.DISTANCE, ShareStat.MOVING_TIME, ShareStat.PACE);
+
+    public static Set<ShareStat> loadStats(@NonNull Context context) {
+        Set<String> stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getStringSet(PREF_STATS, null);
+        if (stored == null) {
+            return java.util.EnumSet.copyOf(DEFAULT_STATS);
+        }
+        return parseStats(stored);
+    }
+
+    /**
+     * Stored names to stats, in display order. Unknown names are ignored (a stat can be
+     * removed in a later version); an empty result falls back to the defaults.
+     */
+    static Set<ShareStat> parseStats(@NonNull Set<String> stored) {
+        Set<ShareStat> stats = java.util.EnumSet.noneOf(ShareStat.class);
+        for (String name : stored) {
+            try {
+                stats.add(ShareStat.valueOf(name));
+            } catch (IllegalArgumentException ignored) {
+                // Unknown stat from another version.
+            }
+        }
+        return stats.isEmpty() ? java.util.EnumSet.copyOf(DEFAULT_STATS) : stats;
+    }
+
+    public static void saveStats(@NonNull Context context, @NonNull Set<ShareStat> stats) {
+        Set<String> names = new java.util.HashSet<>();
+        for (ShareStat stat : stats) {
+            names.add(stat.name());
+        }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putStringSet(PREF_STATS, names).apply();
+    }
+
     public static List<StatCard> buildStats(@NonNull Context context, @NonNull Track track) {
+        return buildStats(context, track, null);
+    }
+
+    /**
+     * @param selectedStats which stats to keep, or null for all available ones
+     */
+    public static List<StatCard> buildStats(@NonNull Context context, @NonNull Track track,
+                                            @Nullable Set<ShareStat> selectedStats) {
         Statistics stats = track.statistics();
         UnitSystem unitSystem = PreferencesUtils.getUnitSystem();
         boolean reportSpeed = PreferencesUtils.isReportSpeed(track);
+        List<ShareStat> available = availableStats(track);
 
         List<StatCard> cards = new java.util.ArrayList<>();
         DistanceFormatter distanceFormatter = DistanceFormatter.Builder().setUnit(unitSystem).build(context);
-        cards.add(new StatCard(
-                distanceFormatter.formatDistance(stats.totalDistance()),
-                context.getString(R.string.stats_distance)));
+        if (isSelected(ShareStat.DISTANCE, available, selectedStats)) {
+            cards.add(new StatCard(
+                    distanceFormatter.formatDistance(stats.totalDistance()),
+                    context.getString(R.string.stats_distance)));
+        }
 
-        cards.add(new StatCard(
-                StringUtils.formatElapsedTime(stats.movingDuration()),
-                context.getString(R.string.stats_moving_time)));
+        if (isSelected(ShareStat.MOVING_TIME, available, selectedStats)) {
+            cards.add(new StatCard(
+                    StringUtils.formatElapsedTime(stats.movingDuration()),
+                    context.getString(R.string.stats_moving_time)));
+        }
 
-        Speed moving = stats.getAverageMovingSpeed();
-        SpeedFormatter paceFormatter = SpeedFormatter.Builder()
-                .setUnit(unitSystem)
-                .setReportSpeedOrPace(reportSpeed)
-                .build(context);
-        Pair<String, String> paceParts = paceFormatter.getSpeedParts(moving);
-        cards.add(new StatCard(
-                context.getString(R.string.speed_with_unit, paceParts.first, paceParts.second),
-                context.getString(reportSpeed ? R.string.stats_speed : R.string.stats_pace)));
+        if (isSelected(ShareStat.PACE, available, selectedStats)) {
+            Speed moving = stats.getAverageMovingSpeed();
+            SpeedFormatter paceFormatter = SpeedFormatter.Builder()
+                    .setUnit(unitSystem)
+                    .setReportSpeedOrPace(reportSpeed)
+                    .build(context);
+            Pair<String, String> paceParts = paceFormatter.getSpeedParts(moving);
+            cards.add(new StatCard(
+                    context.getString(R.string.speed_with_unit, paceParts.first, paceParts.second),
+                    context.getString(reportSpeed ? R.string.stats_speed : R.string.stats_pace)));
+        }
 
-        if (ShareStatsPolicy.includeElevation() && stats.altitudeGainLoss() != null) {
+        if (isSelected(ShareStat.ELEVATION, available, selectedStats)) {
             Pair<String, String> altitudeParts = StringUtils.getAltitudeParts(
                     context, (float) stats.altitudeGainLoss().gain_m(), unitSystem);
             cards.add(new StatCard(
                     context.getString(R.string.altitude_with_unit, altitudeParts.first, altitudeParts.second),
                     context.getString(R.string.share_image_stat_elevation_gain)));
         }
-
-        if (ShareStatsPolicy.includeHeartRate() && stats.avgHeartRate() != null) {
-            cards.add(new StatCard(
-                    context.getString(R.string.sensor_state_heart_rate_value, Math.round(stats.avgHeartRate().getBPM())),
-                    context.getString(R.string.sensor_state_heart_rate_avg)));
-        }
         return cards;
+    }
+
+    private static boolean isSelected(ShareStat stat, List<ShareStat> available,
+                                      @Nullable Set<ShareStat> selectedStats) {
+        return available.contains(stat) && (selectedStats == null || selectedStats.contains(stat));
     }
 
     /**
@@ -142,8 +209,18 @@ public class TrackShareImageGenerator {
                                @NonNull RouteSampler.Route route, @NonNull Style style,
                                @NonNull Background background, boolean includeTitle,
                                int widthPx, int heightPx) {
+        return render(context, track, route, style, background, includeTitle, null, widthPx, heightPx);
+    }
+
+    /**
+     * @param selectedStats which stats to keep, or null for all available ones
+     */
+    public static Bitmap render(@NonNull Context context, @NonNull Track track,
+                               @NonNull RouteSampler.Route route, @NonNull Style style,
+                               @NonNull Background background, boolean includeTitle,
+                               @Nullable Set<ShareStat> selectedStats, int widthPx, int heightPx) {
         String subtitle = ShareHeader.timestamp(track.startTime());
-        List<StatCard> cards = style == Style.STATS_CARD ? buildStats(context, track) : List.of();
+        List<StatCard> cards = style == Style.STATS_CARD ? buildStats(context, track, selectedStats) : List.of();
         return renderCard(context, ShareHeader.title(track.name(), includeTitle), subtitle, route.points(), cards,
                 style == Style.ROUTE_ONLY, background,
                 background == Background.MAP_TINT ? MapTileFetcher.attribution() : null,

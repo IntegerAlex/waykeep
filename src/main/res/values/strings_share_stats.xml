@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Share sheet: which stats go on the card. -->
+    <string name="share_image_section_stats">Stats</string>
+    <string name="share_image_stat_elevation">Elevation</string>
+    <string name="share_image_stats_keep_one">Keep at least one stat on the card</string>
+
+</resources>

@@ -12,6 +12,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.io.File;
@@ -19,7 +21,9 @@ import java.io.OutputStream;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -65,6 +69,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     private TrackShareImageGenerator.Background background = TrackShareImageGenerator.Background.DARK;
     private boolean weeklySummary;
     private boolean includeTitle;
+    private Set<ShareStat> selectedStats;
     private InsightSummary weeklyInsight;
     private WeeklyShareStats.Week weeklyWeek;
 
@@ -96,6 +101,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         viewBinding.shareImageDownloadButton.setOnClickListener(v -> downloadImage());
         background = TrackShareImageGenerator.loadBackground(this);
         includeTitle = TrackShareImageGenerator.loadIncludeTitle(this);
+        selectedStats = TrackShareImageGenerator.loadStats(this);
         if (weeklySummary) {
             // Route-only and the map backdrop need a track; the weekly card has neither.
             if (background == TrackShareImageGenerator.Background.MAP_TINT) {
@@ -115,6 +121,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         });
         syncToggleGroups();
         syncBackgroundSelection();
+        syncStatsSection();
         updateDimensions();
 
         loadTrackAsync();
@@ -144,6 +151,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
 
     private void setStyle(TrackShareImageGenerator.Style selected) {
         style = selected;
+        syncStatsSection();
         renderPreview();
     }
 
@@ -189,6 +197,73 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 ? R.id.share_image_style_route : R.id.share_image_style_stats);
     }
 
+    /**
+     * One filter chip per stat this track can offer. The selection is persisted and applies
+     * to every share card; {@code selectionRequired} keeps at least one chip checked.
+     */
+    private void buildStatChips() {
+        ChipGroup group = viewBinding.shareImageStatsGroup;
+        group.removeAllViews();
+        List<ShareStat> available = TrackShareImageGenerator.availableStats(track);
+        boolean anySelected = false;
+        for (ShareStat stat : available) {
+            anySelected |= selectedStats.contains(stat);
+        }
+        if (!anySelected) {
+            selectedStats.add(available.get(0));
+            TrackShareImageGenerator.saveStats(this, selectedStats);
+        }
+        for (ShareStat stat : available) {
+            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_share_stat_chip, group, false);
+            chip.setText(statLabel(stat));
+            chip.setChecked(selectedStats.contains(stat));
+            chip.setOnCheckedChangeListener((button, checked) -> {
+                if (checked == selectedStats.contains(stat)) {
+                    // The group re-checked the last chip; nothing changed.
+                    return;
+                }
+                if (!checked && checkedChipCount(group) == 0) {
+                    Snackbar.make(viewBinding.getRoot(), R.string.share_image_stats_keep_one, Snackbar.LENGTH_SHORT).show();
+                    return;
+                }
+                if (checked) {
+                    selectedStats.add(stat);
+                } else {
+                    selectedStats.remove(stat);
+                }
+                TrackShareImageGenerator.saveStats(this, selectedStats);
+                renderPreview();
+            });
+            group.addView(chip);
+        }
+    }
+
+    private static int checkedChipCount(ChipGroup group) {
+        int count = 0;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (((Chip) group.getChildAt(i)).isChecked()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private String statLabel(ShareStat stat) {
+        return switch (stat) {
+            case DISTANCE -> getString(R.string.stats_distance);
+            case MOVING_TIME -> getString(R.string.stats_moving_time);
+            case PACE -> getString(PreferencesUtils.isReportSpeed(track) ? R.string.stats_speed : R.string.stats_pace);
+            case ELEVATION -> getString(R.string.share_image_stat_elevation);
+        };
+    }
+
+    /** The stats picker only makes sense for a track's stats card. */
+    private void syncStatsSection() {
+        boolean visible = !weeklySummary && style == TrackShareImageGenerator.Style.STATS_CARD;
+        viewBinding.shareImageSectionStats.setVisibility(visible ? View.VISIBLE : View.GONE);
+        viewBinding.shareImageStatsGroup.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
     private void loadTrackAsync() {
         if (weeklySummary) {
             loadWeeklyAsync();
@@ -215,6 +290,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 }
                 track = loaded;
                 route = sampled;
+                buildStatChips();
                 renderPreview();
             });
         });
@@ -264,6 +340,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         TrackShareImageGenerator.Style selectedStyle = style;
         Aspect selectedAspect = aspect;
         TrackShareImageGenerator.Background selectedBackground = background;
+        Set<ShareStat> selectedStatsSnapshot = new HashSet<>(selectedStats);
         executor.execute(() -> {
             Bitmap rendered;
             try {
@@ -271,7 +348,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                         ? WeeklyShareImage.render(this, weeklyInsight, weeklyWeek, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect))
                         : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
-                        includeTitle, IMAGE_WIDTH_PX, heightFor(selectedAspect));
+                        includeTitle, selectedStatsSnapshot, IMAGE_WIDTH_PX, heightFor(selectedAspect));
             } catch (RuntimeException e) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
@@ -312,6 +389,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
         TrackShareImageGenerator.Style selectedStyle = style;
         Aspect selectedAspect = aspect;
         TrackShareImageGenerator.Background selectedBackground = background;
+        Set<ShareStat> selectedStatsSnapshot = new HashSet<>(selectedStats);
         executor.execute(() -> {
             Bitmap bitmap;
             try {
@@ -319,7 +397,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                         ? WeeklyShareImage.render(this, weeklyInsight, weeklyWeek, selectedBackground,
                         IMAGE_WIDTH_PX, heightFor(selectedAspect))
                         : TrackShareImageGenerator.render(this, track, route, selectedStyle, selectedBackground,
-                        includeTitle, IMAGE_WIDTH_PX, heightFor(selectedAspect));
+                        includeTitle, selectedStatsSnapshot, IMAGE_WIDTH_PX, heightFor(selectedAspect));
             } catch (RuntimeException e) {
                 reportShareError();
                 return;

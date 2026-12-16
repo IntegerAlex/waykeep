@@ -107,6 +107,24 @@
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <TextView
+        android:id="@+id/share_image_section_stats"
+        style="@style/TextAppearance.OpenTracks.SecondaryHeader"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/share_image_section_stats" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/share_image_stats_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleLine="false"
+        app:singleSelection="false" />
+
+    <TextView
         style="@style/TextAppearance.OpenTracks.SecondaryHeader"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
