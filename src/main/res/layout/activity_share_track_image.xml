@@ -5,7 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -33,7 +35,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -80,18 +82,10 @@
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <TextView
-        android:id="@+id/share_image_section_content"
-        style="@style/TextAppearance.OpenTracks.SecondaryHeader"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="@string/share_image_section_content" />
-
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/share_image_style_group"
         style="@style/Widget.Waykeep.SegmentedGroup"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="10dp"
         app:checkedButton="@id/share_image_style_stats">
 
         <com.google.android.material.button.MaterialButton
@@ -106,37 +100,28 @@
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <TextView
-        android:id="@+id/share_image_section_stats"
-        style="@style/TextAppearance.OpenTracks.SecondaryHeader"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="@string/share_image_section_stats" />
-
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/share_image_stats_group"
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/share_image_stats_button"
+        style="?attr/materialButtonOutlinedStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        app:chipSpacingHorizontal="8dp"
-        app:selectionRequired="true"
-        app:singleLine="false"
-        app:singleSelection="false" />
-
-    <TextView
-        style="@style/TextAppearance.OpenTracks.SecondaryHeader"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="@string/share_image_section_background" />
+        android:layout_marginTop="10dp"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:textAllCaps="false"
+        android:text="@string/share_image_section_stats"
+        app:icon="@drawable/ic_edit_24dp"
+        app:iconGravity="textStart"
+        app:iconTint="?attr/colorPrimary" />
 
     <!-- Background is a colour choice, so each option shows the colour it produces. -->
     <LinearLayout
         android:id="@+id/share_image_bg_group"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -236,13 +221,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:minHeight="48dp"
+        android:minHeight="40dp"
         android:text="@string/share_image_include_title" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton

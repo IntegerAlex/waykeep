@@ -10,10 +10,10 @@ import android.provider.MediaStore;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.io.File;
@@ -108,7 +108,6 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 background = TrackShareImageGenerator.Background.DARK;
             }
             aspect = Aspect.PORTRAIT_4_5;
-            viewBinding.shareImageSectionContent.setVisibility(View.GONE);
             viewBinding.shareImageStyleGroup.setVisibility(View.GONE);
             viewBinding.shareImageBgMap.setVisibility(View.GONE);
         }
@@ -198,12 +197,10 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     }
 
     /**
-     * One filter chip per stat this track can offer. The selection is persisted and applies
-     * to every share card; {@code selectionRequired} keeps at least one chip checked.
+     * The stats row opens a dialog listing every stat this track can offer. The selection is
+     * persisted and applies to every share card; at least one stat always stays selected.
      */
-    private void buildStatChips() {
-        ChipGroup group = viewBinding.shareImageStatsGroup;
-        group.removeAllViews();
+    private void buildStatsRow() {
         List<ShareStat> available = TrackShareImageGenerator.availableStats(track);
         boolean anySelected = false;
         for (ShareStat stat : available) {
@@ -213,39 +210,50 @@ public class ShareTrackImageActivity extends AppCompatActivity {
             selectedStats.add(available.get(0));
             TrackShareImageGenerator.saveStats(this, selectedStats);
         }
-        for (ShareStat stat : available) {
-            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_share_stat_chip, group, false);
-            chip.setText(statLabel(stat));
-            chip.setChecked(selectedStats.contains(stat));
-            chip.setOnCheckedChangeListener((button, checked) -> {
-                if (checked == selectedStats.contains(stat)) {
-                    // The group re-checked the last chip; nothing changed.
-                    return;
-                }
-                if (!checked && checkedChipCount(group) == 0) {
-                    Snackbar.make(viewBinding.getRoot(), R.string.share_image_stats_keep_one, Snackbar.LENGTH_SHORT).show();
-                    return;
-                }
-                if (checked) {
-                    selectedStats.add(stat);
-                } else {
-                    selectedStats.remove(stat);
-                }
-                TrackShareImageGenerator.saveStats(this, selectedStats);
-                renderPreview();
-            });
-            group.addView(chip);
-        }
+        viewBinding.shareImageStatsButton.setOnClickListener(view -> showStatsDialog());
+        updateStatsButton();
     }
 
-    private static int checkedChipCount(ChipGroup group) {
-        int count = 0;
-        for (int i = 0; i < group.getChildCount(); i++) {
-            if (((Chip) group.getChildAt(i)).isChecked()) {
-                count++;
+    private void updateStatsButton() {
+        List<String> labels = new ArrayList<>();
+        for (ShareStat stat : TrackShareImageGenerator.availableStats(track)) {
+            if (selectedStats.contains(stat)) {
+                labels.add(statLabel(stat));
             }
         }
-        return count;
+        viewBinding.shareImageStatsButton.setText(
+                getString(R.string.share_image_stats_summary, String.join(" · ", labels)));
+    }
+
+    private void showStatsDialog() {
+        List<ShareStat> available = TrackShareImageGenerator.availableStats(track);
+        String[] labels = new String[available.size()];
+        boolean[] checked = new boolean[available.size()];
+        for (int i = 0; i < available.size(); i++) {
+            labels[i] = statLabel(available.get(i));
+            checked[i] = selectedStats.contains(available.get(i));
+        }
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.share_image_section_stats)
+                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> {
+                    ShareStat stat = available.get(which);
+                    if (isChecked) {
+                        selectedStats.add(stat);
+                    } else if (selectedStats.size() == 1) {
+                        // Re-check: the card always keeps one stat.
+                        ((AlertDialog) d).getListView().setItemChecked(which, true);
+                        Toast.makeText(this, R.string.share_image_stats_keep_one, Toast.LENGTH_SHORT).show();
+                        return;
+                    } else {
+                        selectedStats.remove(stat);
+                    }
+                    TrackShareImageGenerator.saveStats(this, selectedStats);
+                    updateStatsButton();
+                    renderPreview();
+                })
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
+        dialog.show();
     }
 
     private String statLabel(ShareStat stat) {
@@ -260,8 +268,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
     /** The stats picker only makes sense for a track's stats card. */
     private void syncStatsSection() {
         boolean visible = !weeklySummary && style == TrackShareImageGenerator.Style.STATS_CARD;
-        viewBinding.shareImageSectionStats.setVisibility(visible ? View.VISIBLE : View.GONE);
-        viewBinding.shareImageStatsGroup.setVisibility(visible ? View.VISIBLE : View.GONE);
+        viewBinding.shareImageStatsButton.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
     private void loadTrackAsync() {
@@ -290,7 +297,7 @@ public class ShareTrackImageActivity extends AppCompatActivity {
                 }
                 track = loaded;
                 route = sampled;
-                buildStatChips();
+                buildStatsRow();
                 renderPreview();
             });
         });
