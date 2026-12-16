@@ -279,7 +279,7 @@ public class TrackShareImageGenerator {
 
         if (!cards.isEmpty()) {
             drawStatsGrid(canvas, cards, padding, y,
-                    widthPx - padding, heightPx - padding, theme, barlow, inter, scaledDensity, density, shadowed);
+                    widthPx - padding, heightPx - padding - 40 * scaledDensity, theme, barlow, inter, scaledDensity, density, shadowed);
         }
 
         if (attribution != null) {
@@ -401,8 +401,8 @@ public class TrackShareImageGenerator {
     }
 
     /**
-     * Stats as a race-results table: Barlow Condensed values over lowercase labels, aligned on
-     * a column grid. Spacing alone separates the cells - no rules, no boxes.
+     * Stats as a race-results table: Barlow Condensed values over lowercase labels, one
+     * centered cell per column. Spacing alone separates the cells - no rules, no boxes.
      */
     private static void drawStatsGrid(Canvas canvas, List<StatCard> cards,
                                      float left, float top, float right, float bottom,
@@ -420,12 +420,11 @@ public class TrackShareImageGenerator {
             columns = 3;
         }
         int rows = (int) Math.ceil(cards.size() / (double) columns);
-        float columnGap = 16 * density;
-        float rowGap = 28 * density;
-        float cellWidth = (right - left - columnGap * (columns - 1)) / columns;
+        float gap = 12 * density;
+        float cellWidth = (right - left - gap * (columns - 1)) / columns;
         // Fill the remaining space instead of huddling at the top: rows share it.
-        float cellHeight = Math.min((bottom - top - rowGap * Math.max(rows - 1, 0)) / rows, 150 * density);
-        float blockHeight = rows * cellHeight + (rows - 1) * rowGap;
+        float cellHeight = Math.min((bottom - top - gap * Math.max(rows - 1, 0)) / rows, 170 * density);
+        float blockHeight = rows * cellHeight + (rows - 1) * gap;
         float contentTop = top + Math.max(0, (bottom - top - blockHeight) / 2f);
 
         Paint valuePaint = textPaint(theme.textPrimary(), 34 * scaledDensity, barlow, shadowed, density);
@@ -433,8 +432,8 @@ public class TrackShareImageGenerator {
         Paint labelPaint = textPaint(theme.textSecondary(), 11 * scaledDensity, inter, shadowed, density);
 
         for (int i = 0; i < cards.size(); i++) {
-            float cellLeft = left + (i % columns) * (cellWidth + columnGap);
-            float cellTop = contentTop + (i / columns) * (cellHeight + rowGap);
+            float cellLeft = left + (i % columns) * (cellWidth + gap);
+            float cellTop = contentTop + (i / columns) * cellHeight;
             drawStatCell(canvas, cards.get(i), cellLeft, cellTop, cellWidth, cellHeight,
                     valuePaint, unitPaint, labelPaint, scaledDensity, density);
         }
@@ -477,15 +476,21 @@ public class TrackShareImageGenerator {
         unitPaint.setTextSize(unitSize * scale);
 
         float numberWidth = valuePaint.measureText(number);
-        if (numberWidth + (unit.isEmpty() ? 0 : unitGap + unitPaint.measureText(unit)) > width) {
+        float unitWidth = unit.isEmpty() ? 0 : unitGap + unitPaint.measureText(unit);
+        if (numberWidth + unitWidth > width) {
             number = ellipsize(number, valuePaint, width);
+            numberWidth = valuePaint.measureText(number);
         }
+        float centerX = left + width / 2f;
+        float startX = centerX - (numberWidth + unitWidth) / 2f;
         float baseline = top + height / 2f - 2 * density;
-        canvas.drawText(number, left, baseline, valuePaint);
+        canvas.drawText(number, startX, baseline, valuePaint);
         if (!unit.isEmpty()) {
-            canvas.drawText(unit, left + numberWidth + unitGap, baseline, unitPaint);
+            canvas.drawText(unit, startX + numberWidth + unitGap, baseline, unitPaint);
         }
-        canvas.drawText(card.label().toLowerCase(Locale.ENGLISH), left, baseline + 18 * scaledDensity, labelPaint);
+        String label = card.label().toLowerCase(Locale.ENGLISH);
+        canvas.drawText(label, centerX - labelPaint.measureText(label) / 2f,
+                baseline + 18 * scaledDensity, labelPaint);
     }
 
     /**
