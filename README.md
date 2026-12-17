@@ -5,15 +5,15 @@ _Waykeep_ is a privacy-respecting sport tracker for Android. It is a fork of [_O
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Source: GitHub](https://img.shields.io/badge/source-IntegerAlex%2Fwaykeep-black.svg)](https://github.com/IntegerAlex/waykeep)
 
-> **Status:** under active development. Distributed as signed APKs from [GitHub releases](https://github.com/IntegerAlex/waykeep/releases); no Google Play or F-Droid listing.
+> **Status:** under active development. Distributed as signed APKs from [GitHub releases](https://github.com/IntegerAlex/waykeep/releases) (current: v1.5.0); no F-Droid listing.
 > Build from source: `./gradlew :assembleIrreproducibleDebug`
 > (flavor names in [`AGENTS.md`](AGENTS.md)).
 > Bug reports and feature requests belong in the [Waykeep issue tracker](https://github.com/IntegerAlex/waykeep/issues).
 
 <table>
   <tr>
-    <td align="center"><a href="screenshots-marketing/track-detail-map-cyclosm.png"><img src="screenshots-marketing/featured-map.png" width="300" alt="Real marathon route on the offline CyclOSM map"></a><br><sub><b>Real routes, offline maps</b></sub></td>
-    <td align="center"><a href="screenshots-marketing/share-editor-portrait-dark.png"><img src="screenshots-marketing/featured-card.png" width="300" alt="Shareable route and stats card"></a><br><sub><b>Share-ready stats</b></sub></td>
+    <td align="center"><a href="screenshots-marketing/15-map.png"><img src="screenshots-marketing/15-map.png" width="300" alt="Real marathon route on the offline map"></a><br><sub><b>Real routes, offline maps</b></sub></td>
+    <td align="center"><a href="screenshots-marketing/15-share-sheet.png"><img src="screenshots-marketing/15-share-sheet.png" width="300" alt="Share sheet with the card preview"></a><br><sub><b>Share-ready stats</b></sub></td>
   </tr>
 </table>
 
@@ -23,32 +23,28 @@ _Waykeep_ is a privacy-respecting sport tracker for Android. It is a fork of [_O
 * **Offline-capable in-app map** (CyclOSM by default, HOT and minimal canvas alternatives, via [osmdroid](https://github.com/osmdroid/osmdroid)); viewed tiles are cached
 * **Activity feed** with generated route thumbnails, stats, personal bests, monthly recap, and a private mood/photo memory strip
 * **Home-screen stats widget** (weekly/monthly totals)
-* **Export** as KMZ 2.3 (incl. photos), KML 2.3, or GPX 1.1, manually or automatically after each recording; share cards can be produced in portrait, square, or story formats
+* **Export** as KMZ 2.3 (incl. photos), KML 2.3, or GPX 1.1, manually or automatically after each recording; share cards carry the Waykeep mark, let you pick which stats appear, and come in portrait, square or story over light, dark, transparent or map backdrops
 * **Altitude** gain/loss via barometer or BLE; **Bluetooth LE sensors** (HR, speed, cadence, power) — [tested sensors](README_TESTED_SENSORS.md)
 * **Gadgetbridge** integration for live stats on wearables
+* **One identity** across the launcher icon, splash, toolbar, About screen and recording notification; settings searchable from the current screen
 
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="screenshots-marketing/home-screen.png" width="220" alt="Activity feed"><br><sub><b>Activity feed</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/track-detail-stats.png" width="220" alt="Track statistics"><br><sub><b>Track statistics</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/track-detail-intervals.png" width="220" alt="Kilometre splits"><br><sub><b>Kilometre splits</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-home.png" width="220" alt="Activity feed"><br><sub><b>Activity feed</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-track-stats.png" width="220" alt="Track statistics"><br><sub><b>Track statistics</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-chart.png" width="220" alt="Interactive chart"><br><sub><b>Interactive charts</b></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots-marketing/track-detail-chart-pace-distance.png" width="220" alt="Interactive pace chart"><br><sub><b>Interactive charts</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/track-detail-map-cyclosm.png" width="220" alt="CyclOSM map"><br><sub><b>Offline CyclOSM map</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/track-detail-map-minimal.png" width="220" alt="Minimal map style"><br><sub><b>Minimal basemap</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-map.png" width="220" alt="Offline map"><br><sub><b>Offline map</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-share-sheet.png" width="220" alt="Share sheet"><br><sub><b>Share editor</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-share-stats.png" width="220" alt="Stats picker dialog"><br><sub><b>Pick your stats</b></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots-marketing/personal-bests.png" width="220" alt="Personal bests"><br><sub><b>Personal bests</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/track-detail-share-sheet.png" width="220" alt="Share sheet"><br><sub><b>Export &amp; share</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/aggregated-stats-year.png" width="220" alt="Activity totals"><br><sub><b>Activity totals</b></sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots-marketing/share-editor-portrait-dark.png" width="220" alt="Feed-format share card"><br><sub><b>Share cards</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/share-editor-story-light.png" width="220" alt="Story-format share card"><br><sub><b>Story format</b></sub></td>
-    <td align="center"><img src="screenshots-marketing/monthly-recap.png" width="220" alt="Monthly recap"><br><sub><b>Monthly recap</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-monthly-recap.png" width="220" alt="Monthly recap"><br><sub><b>Monthly recap</b></sub></td>
+    <td align="center"><img src="screenshots-marketing/15-settings.png" width="220" alt="Settings"><br><sub><b>Settings</b></sub></td>
+    <td></td>
   </tr>
 </table>
 
